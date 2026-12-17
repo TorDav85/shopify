@@ -1,0 +1,581 @@
+{% comment %}
+  Site header (direction "Moonly épurée"): 60px white bar, thin line icons.
+  Left: "Menu" button, search link (setting), and the back link on product
+  pages; centre: logo (image setting, otherwise the shop name in bold);
+  right: account (setting, only when customer accounts exist) and cart.
+
+  Sticky at the top of the page. On the home page, when the first section
+  is a hero with a photo or a video (it carries `data-hero-overlay`) and the
+  setting "En-tête transparent sur l'accueil" is on, the bar is transparent
+  over the photo with white icons; it turns white again as soon as the page
+  scrolls (class `is-scrolled`, set by `<sticky-header>`), when the menu is
+  open, or without JavaScript (the overlay needs `html.js`).
+
+  Mobile menu: modal <dialog> (focus kept inside, Escape and the close button
+  close it, focus returns to the "Menu" button, aria-expanded kept in sync).
+  Without JavaScript the "Menu" control is a plain link to the footer
+  navigation, which lists every page.
+
+  Links: menu chosen in the editor (default "main-menu"); when it is missing
+  or empty, fallback links to the product and pages chosen in
+  Theme settings > Navigation (only the ones that are defined).
+  From 990px the same links are shown inline and the "Menu" button is hidden.
+
+  The cart link leads to /cart without JavaScript; the cart drawer turns it
+  into a drawer opener when JS runs.
+{% endcomment %}
+
+{%- liquid
+  assign cart_label = 'cart.header_link' | t: count: cart.item_count
+  assign drawer_id = 'MenuDrawer-' | append: section.id
+  assign is_product = false
+  if request.page_type == 'product'
+    assign is_product = true
+  endif
+  assign show_account = false
+  if section.settings.show_account and shop.customer_accounts_enabled
+    assign show_account = true
+  endif
+  assign transparent = false
+  if section.settings.transparent_home and request.page_type == 'index'
+    assign transparent = true
+  endif
+-%}
+
+<sticky-header class="site-header full-width{% if transparent %} site-header--transparent{% endif %}" data-sticky-header>
+  <header class="site-header__inner">
+  <div class="site-header__bar">
+    <div class="site-header__start">
+      <menu-drawer class="site-header__menu-drawer">
+        <button
+          type="button"
+          class="round-button js-only"
+          aria-expanded="false"
+          aria-controls="{{ drawer_id }}"
+          data-menu-open
+        >
+          <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden">{{ 'general.menu' | t }}</span>
+        </button>
+        <a class="round-button no-js-only" href="#SiteFooter">
+          <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden">{{ 'general.menu' | t }}</span>
+        </a>
+
+        <dialog class="menu-drawer" id="{{ drawer_id }}" aria-labelledby="{{ drawer_id }}-title" scroll-lock>
+          <div class="menu-drawer__head">
+            <h2 class="menu-drawer__title" id="{{ drawer_id }}-title">{{ 'general.menu' | t }}</h2>
+            <button type="button" class="round-button" data-menu-close>
+              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="m5.5 5.5 11 11M16.5 5.5l-11 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span class="visually-hidden">{{ 'general.menu_close' | t }}</span>
+            </button>
+          </div>
+          <nav class="menu-drawer__nav" aria-label="{{ 'general.main_menu' | t | escape }}">
+            {% render 'nav-links', menu: section.settings.menu, fallback: 'main', list_class: 'menu-drawer__list', nested: true %}
+          </nav>
+          {%- if section.settings.show_search -%}
+            <a class="menu-drawer__search text-link" href="{{ routes.search_url }}">
+              {%- render 'moonly-icon', name: 'search', size: 22 -%}
+              {{- 'general.search' | t -}}
+            </a>
+          {%- endif -%}
+        </dialog>
+      </menu-drawer>
+
+      {%- if is_product -%}
+        <a class="round-button" href="{{ routes.root_url }}">
+          <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M13.5 5 7.5 11l6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="visually-hidden">{{ 'general.back_home' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_search -%}
+        <a
+          class="round-button site-header__search{% if is_product %} site-header__search--wide{% endif %}"
+          href="{{ routes.search_url }}"
+          {% if request.page_type == 'search' %}
+            aria-current="page"
+          {% endif %}
+        >
+          {%- render 'moonly-icon', name: 'search', size: 22 -%}
+          <span class="visually-hidden">{{ 'general.search' | t }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <a class="site-header__logo" href="{{ routes.root_url }}" {% if request.page_type == 'index' %}aria-current="page"{% endif %}>
+      {%- if section.settings.logo != blank -%}
+        {{
+          section.settings.logo
+          | image_url: width: 300
+          | image_tag:
+            alt: shop.name,
+            widths: '100, 150, 200, 300',
+            sizes: '100px',
+            class: 'site-header__logo-image',
+            loading: 'eager'
+        }}
+      {%- else -%}
+        {{ shop.name | escape }}
+      {%- endif -%}
+    </a>
+
+    <div class="site-header__end">
+      {%- if show_account -%}
+        <a class="round-button site-header__account" href="{{ routes.account_url }}">
+          {{ 'icon-account.svg' | inline_asset_content }}
+          <span class="visually-hidden">{{ 'general.account' | t }}</span>
+        </a>
+      {%- endif -%}
+      <a
+        class="round-button site-header__cart"
+        href="{{ routes.cart_url }}"
+        data-cart-link
+        aria-label="{{ cart_label | escape }}"
+      >
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        <span class="site-header__count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+          {{- cart.item_count -}}
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="site-header__inline-nav" aria-label="{{ 'general.main_menu' | t | escape }}">
+    {% render 'nav-links', menu: section.settings.menu, fallback: 'main', list_class: 'site-header__inline-list' %}
+  </nav>
+  </header>
+</sticky-header>
+
+{% stylesheet %}
+  /* The section wrapper is the sticky element (it is a direct child of <body>). */
+  .section-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .site-header {
+    --icon-stroke-width: 1.3;
+    display: block;
+    border-bottom: 1px solid transparent;
+    background: var(--color-background);
+    color: var(--color-text);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--color-rule);
+  }
+
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    min-height: 60px;
+    padding-inline: max(8px, calc(var(--page-margin) - 12px));
+  }
+
+  .site-header__start,
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .site-header__end {
+    justify-content: flex-end;
+  }
+
+  .site-header__menu-drawer {
+    display: contents;
+  }
+
+  /* On product pages the back link takes the search slot on small screens. */
+  .site-header__search--wide {
+    display: none;
+  }
+
+  .site-header__logo {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    color: inherit;
+    font-family: var(--font-heading--family);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .site-header__logo-image {
+    width: 100px;
+    height: auto;
+  }
+
+  .site-header__count {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-header__inline-nav {
+    display: none;
+  }
+
+  .nav-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  /*
+   * Transparent over the home hero (only with JS, only when the first section
+   * is a hero with media). White icons and text, white focus ring; the hero
+   * adds a discreet dark gradient at the top for contrast.
+   */
+  html.js body:has([data-hero-overlay]) .section-header:has(.site-header--transparent) {
+    margin-bottom: calc(var(--header-height) * -1);
+  }
+
+  html.js body:has([data-hero-overlay]) .site-header--transparent:not(.is-scrolled):not(.is-menu-open) {
+    --color-focus: #fff;
+    background: transparent;
+    color: #fff;
+  }
+
+  html.js body:has([data-hero-overlay]) .site-header--transparent:not(.is-scrolled):not(.is-menu-open) .site-header__count {
+    background: #fff;
+    color: #000;
+  }
+
+  html.js body:has([data-hero-overlay]) .site-header--transparent:not(.is-scrolled):not(.is-menu-open) .site-header__logo-image {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Mobile menu (modal dialog sliding from the left) */
+  .menu-drawer {
+    --color-focus: var(--color-button);
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(380px, 100%);
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 8px var(--page-margin) calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .menu-drawer[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: menu-drawer-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .menu-drawer::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  @keyframes menu-drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .menu-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    margin-right: -12px;
+  }
+
+  .menu-drawer__title {
+    font-size: 18px;
+  }
+
+  .menu-drawer__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-drawer__list > li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .menu-drawer__list .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    font-family: var(--font-heading--family);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .menu-drawer__list .nav-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .nav-sublist {
+    margin: 0 0 12px;
+    padding: 0 0 0 16px;
+    list-style: none;
+  }
+
+  .menu-drawer__list .nav-link--child {
+    min-height: 44px;
+    font-family: var(--font-body--family);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .menu-drawer__search svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @media (min-width: 750px) {
+    .site-header__search--wide {
+      display: inline-grid;
+    }
+  }
+
+  @media (min-width: 990px) {
+    .site-header__menu-drawer [data-menu-open],
+    .site-header__menu-drawer > a {
+      display: none !important;
+    }
+
+    .site-header__inline-nav {
+      display: block;
+      padding-bottom: 8px;
+    }
+
+    .site-header__inline-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 28px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .site-header__inline-list .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .site-header__inline-list .nav-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('sticky-header')) {
+    // Adds `is-scrolled` once the page has scrolled: the transparent home
+    // header turns white again. `is-menu-open` keeps it white while the menu is open.
+    class StickyHeader extends HTMLElement {
+      connectedCallback() {
+        this.ticking = false;
+        this.onScroll = () => {
+          if (this.ticking) return;
+          this.ticking = true;
+          window.requestAnimationFrame(() => {
+            this.classList.toggle('is-scrolled', window.scrollY > 8);
+            this.ticking = false;
+          });
+        };
+        window.addEventListener('scroll', this.onScroll, { passive: true });
+        this.classList.toggle('is-scrolled', window.scrollY > 8);
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('scroll', this.onScroll);
+      }
+    }
+
+    customElements.define('sticky-header', StickyHeader);
+  }
+
+  if (!customElements.get('menu-drawer')) {
+    class MenuDrawer extends HTMLElement {
+      connectedCallback() {
+        this.button = this.querySelector('[data-menu-open]');
+        this.dialog = this.querySelector('dialog');
+        this.header = this.closest('[data-sticky-header]');
+        if (!this.button || !this.dialog || typeof this.dialog.showModal !== 'function') {
+          // Very old browser: keep the no-JS link to the footer navigation.
+          this.querySelector('a.no-js-only')?.classList.remove('no-js-only');
+          this.button?.setAttribute('hidden', '');
+          return;
+        }
+
+        this.onOpen = () => this.open();
+        this.onClick = this.onClick.bind(this);
+        this.onKeydown = this.onKeydown.bind(this);
+        this.onClose = this.onClose.bind(this);
+        this.onResize = this.onResize.bind(this);
+
+        this.button.addEventListener('click', this.onOpen);
+        this.dialog.addEventListener('click', this.onClick);
+        this.dialog.addEventListener('keydown', this.onKeydown);
+        this.dialog.addEventListener('close', this.onClose);
+        this.desktop = window.matchMedia('(min-width: 990px)');
+        this.desktop.addEventListener('change', this.onResize);
+      }
+
+      disconnectedCallback() {
+        if (!this.onOpen) return;
+        this.button.removeEventListener('click', this.onOpen);
+        this.dialog.removeEventListener('click', this.onClick);
+        this.dialog.removeEventListener('keydown', this.onKeydown);
+        this.dialog.removeEventListener('close', this.onClose);
+        this.desktop.removeEventListener('change', this.onResize);
+      }
+
+      open() {
+        if (this.dialog.open) return;
+        this.dialog.showModal();
+        this.button.setAttribute('aria-expanded', 'true');
+        if (this.header) this.header.classList.add('is-menu-open');
+        const first = this.focusables()[0];
+        if (first) first.focus();
+      }
+
+      close() {
+        if (this.dialog.open) this.dialog.close();
+      }
+
+      onClose() {
+        this.button.setAttribute('aria-expanded', 'false');
+        if (this.header) this.header.classList.remove('is-menu-open');
+        if (this.button.offsetParent !== null) this.button.focus();
+      }
+
+      onResize(event) {
+        if (event.matches) this.close();
+      }
+
+      onClick(event) {
+        // Close button, backdrop click, or a link to an anchor of the current page.
+        if (event.target.closest('[data-menu-close]') || event.target === this.dialog) {
+          this.close();
+          return;
+        }
+        const link = event.target.closest('a[href]');
+        if (link && link.hash && link.pathname === window.location.pathname) this.close();
+      }
+
+      focusables() {
+        return Array.from(
+          this.dialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter((element) => element.offsetParent !== null);
+      }
+
+      // Keeps Tab and Shift+Tab inside the menu. Escape is handled by <dialog>.
+      onKeydown(event) {
+        if (event.key !== 'Tab') return;
+        const items = this.focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    customElements.define('menu-drawer', MenuDrawer);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:labels.logo",
+      "info": "t:info.logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu",
+      "default": "main-menu",
+      "info": "t:info.header_menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:labels.show_search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "t:labels.show_account",
+      "info": "t:info.show_account",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_home",
+      "label": "t:labels.transparent_home",
+      "info": "t:info.transparent_home",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

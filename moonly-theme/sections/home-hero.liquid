@@ -1,0 +1,434 @@
+{% comment %}
+  Home hero (direction "Moonly épurée"): full-bleed photo (or short video),
+  about 85svh high on mobile, with the eyebrow, the page's only H1, the
+  subtitle and one white pill link to the launch sign-up form (#inscription)
+  at the bottom of the picture.
+
+  Contrast: a dark overlay (setting, 0–60 %, 30 % by default) plus a dark
+  scrim that follows the text block keep white text at 4.5:1 or more even on
+  a white picture; a light gradient at the top keeps the transparent header
+  readable. When this hero is the first section and has a picture or a
+  video, it carries `data-hero-overlay`: the header becomes transparent over
+  it (see sections/header.liquid).
+
+  Video (setting): muted, looped, never with sound; it starts on its own only
+  when the visitor does not ask for reduced motion, and a visible button
+  pauses or plays it; its poster is the video's own preview image, and
+  without JavaScript the native controls are shown. The picture setting is
+  used when no video is chosen.
+
+  Without picture nor video: light grey background, black text, black button.
+  The picture alt text comes from the image itself (Content > Files).
+{% endcomment %}
+
+{%- liquid
+  assign anchor = section.settings.button_anchor | default: 'inscription' | remove: '#' | strip
+  assign image = section.settings.image
+  assign video = section.settings.video
+  assign has_media = false
+  if image != blank or video != blank
+    assign has_media = true
+  endif
+  assign first = false
+  if section.index == 1 or section.index == nil
+    assign first = true
+  endif
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if section.index == nil or section.index <= 2
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  assign overlay = section.settings.overlay_opacity | default: 0 | divided_by: 100.0
+  assign below = section.settings.subheading_below_mobile
+-%}
+
+<hero-media
+  class="hero full-width{% if has_media %} hero--media{% else %} hero--plain{% endif %}{% if below %} hero--subtitle-below{% endif %}"
+  style="--hero-overlay: {{ overlay }};"
+  {% if has_media and first %}
+    data-hero-overlay
+  {% endif %}
+>
+  <div class="hero__stage">
+    {%- if has_media -%}
+      <div class="hero__media">
+        {%- if video != blank -%}
+          {{
+            video
+            | video_tag:
+              class: 'hero__video',
+              image_size: '1600x',
+              muted: true,
+              loop: true,
+              playsinline: true,
+              controls: true,
+              preload: 'metadata'
+          }}
+        {%- else -%}
+          {{
+            image
+            | image_url: width: 2400
+            | image_tag:
+              widths: '375, 550, 750, 1000, 1250, 1500, 1800, 2100, 2400',
+              sizes: '100vw',
+              loading: loading,
+              fetchpriority: priority,
+              class: 'hero__image'
+          }}
+        {%- endif -%}
+        <span class="hero__shade" aria-hidden="true"></span>
+      </div>
+    {%- endif -%}
+
+    <div class="hero__content{% if has_media %} on-dark{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="hero__title">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <div class="hero__subtitle hero__subtitle--in">{{ section.settings.subheading }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a
+          class="{% if has_media %}button-light{% else %}button-primary{% endif %} hero__button"
+          href="#{{ anchor | escape }}"
+        >
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if video != blank -%}
+      <button type="button" class="hero__toggle on-dark js-only" data-hero-toggle hidden>
+        <svg class="hero__toggle-icon hero__toggle-icon--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l10.5-6.5z"/>
+        </svg>
+        <svg class="hero__toggle-icon hero__toggle-icon--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+        </svg>
+        <span class="visually-hidden" data-hero-toggle-label data-play="{{ 'media.play' | t | escape }}" data-pause="{{ 'media.pause' | t | escape }}">
+          {{- 'media.play' | t -}}
+        </span>
+      </button>
+    {%- endif -%}
+  </div>
+
+  {%- if below and section.settings.subheading != blank -%}
+    <div class="hero__subtitle hero__subtitle--below">{{ section.settings.subheading }}</div>
+  {%- endif -%}
+</hero-media>
+
+{% stylesheet %}
+  .hero {
+    display: block;
+  }
+
+  .hero__stage {
+    position: relative;
+    display: grid;
+  }
+
+  .hero__media,
+  .hero__content {
+    grid-area: 1 / 1;
+  }
+
+  .hero--media .hero__stage {
+    min-height: 85svh;
+    background: #1a1a1a;
+  }
+
+  .hero__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero__image,
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Overlay (setting) + a light gradient at the top behind the transparent header. */
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.55) 0, rgb(0 0 0 / 0) 160px),
+      rgb(0 0 0 / var(--hero-overlay, 0.3));
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 32px max(var(--page-margin), calc((100% - var(--page-width)) / 2 + var(--page-margin))) 28px;
+  }
+
+  /*
+   * Scrim that follows the text block, whatever its height: transparent above,
+   * at least 55 % black from the first line of text down. With the default
+   * overlay (30 %) white text stays at 4.5:1 or more even on a white picture,
+   * and still does with the overlay at 0.
+   */
+  .hero--media .hero__content {
+    padding-top: 88px;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0) 0, rgb(0 0 0 / 0.55) 80px, rgb(0 0 0 / 0.7) 100%);
+    color: #fff;
+  }
+
+  .hero--plain .hero__stage {
+    background: var(--color-surface);
+  }
+
+  .hero--plain .hero__content {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: 56px var(--page-margin) 40px;
+    color: var(--color-text);
+  }
+
+  .hero__eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .hero__title {
+    max-width: 14ch;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .hero__subtitle {
+    max-width: 38ch;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hero--plain .hero__subtitle {
+    color: var(--color-text-secondary);
+  }
+
+  .hero__subtitle--below {
+    display: none;
+  }
+
+  .hero__button {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  /* Play / pause of the hero video: bottom right, 48px. */
+  .hero__toggle {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-height) + 12px);
+    right: var(--page-margin);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .hero__toggle-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hero__toggle .hero__toggle-icon--pause,
+  .hero__toggle.is-playing .hero__toggle-icon--play {
+    display: none;
+  }
+
+  .hero__toggle.is-playing .hero__toggle-icon--pause {
+    display: block;
+  }
+
+  /* Mobile: long subtitle moved under the picture (setting) for legibility. */
+  @media (max-width: 749px) {
+    .hero--subtitle-below.hero--media .hero__subtitle--in {
+      display: none;
+    }
+
+    .hero--subtitle-below.hero--media .hero__subtitle--below {
+      display: block;
+      padding: 20px var(--page-margin) 4px;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  @media (min-width: 750px) {
+    .hero__button {
+      width: auto;
+      min-width: 280px;
+    }
+  }
+
+  @media (min-width: 990px) {
+    .hero--media .hero__stage {
+      min-height: min(88svh, 900px);
+    }
+
+    .hero__content {
+      gap: 16px;
+      padding-bottom: 72px;
+    }
+
+    .hero--media .hero__content {
+      padding-top: 120px;
+      background: linear-gradient(to bottom, rgb(0 0 0 / 0) 0, rgb(0 0 0 / 0.55) 112px, rgb(0 0 0 / 0.7) 100%);
+    }
+
+    .hero__title {
+      font-size: 72px;
+      line-height: 1.02;
+    }
+
+    .hero__subtitle {
+      font-size: 18px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('hero-media')) {
+    // Hero video: native controls without JS; with JS, a visible play/pause
+    // button. Muted autoplay only when reduced motion is not requested.
+    class HeroMedia extends HTMLElement {
+      connectedCallback() {
+        this.video = this.querySelector('video');
+        this.toggle = this.querySelector('[data-hero-toggle]');
+        if (!this.video || !this.toggle) return;
+        this.label = this.toggle.querySelector('[data-hero-toggle-label]');
+        this.video.controls = false;
+        this.video.muted = true;
+        this.toggle.hidden = false;
+
+        this.sync = () => {
+          const playing = !this.video.paused;
+          this.toggle.classList.toggle('is-playing', playing);
+          this.label.textContent = playing ? this.label.dataset.pause : this.label.dataset.play;
+        };
+        this.onToggle = () => {
+          if (this.video.paused) this.video.play().catch(() => {});
+          else this.video.pause();
+        };
+        this.video.addEventListener('play', this.sync);
+        this.video.addEventListener('pause', this.sync);
+        this.toggle.addEventListener('click', this.onToggle);
+        this.sync();
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          this.video.play().catch(() => {});
+        }
+      }
+
+      disconnectedCallback() {
+        if (!this.video || !this.toggle) return;
+        this.video.removeEventListener('play', this.sync);
+        this.video.removeEventListener('pause', this.sync);
+        this.toggle.removeEventListener('click', this.onToggle);
+      }
+    }
+
+    customElements.define('hero-media', HeroMedia);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "class": "section-home-hero",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.hero.eyebrow",
+      "default": "Culotte menstruelle lavable"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.hero.heading",
+      "info": "t:sections.hero.heading_info",
+      "default": "Une seule culotte. Un premier achat simple."
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "t:sections.hero.subheading",
+      "default": "<p>La Culotte Noire arrive bientôt. On vous explique tout avant : la taille, l'usage, l'entretien.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "subheading_below_mobile",
+      "label": "t:sections.hero.subheading_below_mobile",
+      "info": "t:sections.hero.subheading_below_mobile_info",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.hero.button_label",
+      "default": "M'avertir du lancement"
+    },
+    {
+      "type": "text",
+      "id": "button_anchor",
+      "label": "t:sections.hero.button_anchor",
+      "info": "t:sections.hero.button_anchor_info",
+      "default": "inscription"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.hero.header_media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.hero.image",
+      "info": "t:sections.hero.image_info"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.hero.video",
+      "info": "t:sections.hero.video_info"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.hero.overlay_opacity",
+      "info": "t:sections.hero.overlay_opacity_info",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    }
+  ],
+  "presets": [{ "name": "t:sections.hero.name" }],
+  "enabled_on": { "templates": ["index"] }
+}
+{% endschema %}

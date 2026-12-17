@@ -1,0 +1,153 @@
+{% comment %}
+  Orange launch sign-up. Uses Shopify's customer form with the
+  "newsletter" tag, so addresses land in Customers with e-mail consent.
+  The consent line and privacy link sit under the field (GDPR).
+{% endcomment %}
+
+<section class="signup band band--accent full-width" id="lancement">
+  <div class="signup__grid">
+    <h2 class="signup__title display">
+      {{ section.settings.title | escape }}
+      {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+    </h2>
+
+    {%- form 'customer', id: 'LaunchSignup', class: 'signup__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter,lancement">
+
+      {%- if section.settings.text != blank -%}
+        <p class="muted">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+
+      {%- if form.posted_successfully? -%}
+        <p class="signup__success" role="status">{{ section.settings.success | escape }}</p>
+      {%- else -%}
+        <label class="mono" for="LaunchSignup-email">Adresse e-mail</label>
+        <div class="signup__row">
+          <input
+            class="signup__input"
+            id="LaunchSignup-email"
+            type="email"
+            name="contact[email]"
+            autocomplete="email"
+            placeholder="vous@exemple.fr"
+            required
+            {% if form.errors %}aria-invalid="true" aria-describedby="LaunchSignup-error"{% endif %}
+          >
+          <button class="signup__submit" type="submit">{{ section.settings.button_label | escape }}</button>
+        </div>
+        {%- if form.errors -%}
+          <p class="signup__error" id="LaunchSignup-error">{{ form.errors | default_errors }}</p>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if section.settings.consent != blank -%}
+        <div class="signup__consent muted">{{ section.settings.consent }}</div>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .signup__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2rem 4rem;
+  }
+
+  .signup__title {
+    flex: 1 1 26.25rem;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .signup__form {
+    flex: 1 1 26.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .signup__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .signup__input {
+    flex: 1 1 15rem;
+    min-height: 3.5rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-size: 1.25rem;
+  }
+
+  .signup__input::placeholder {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .signup__input:focus-visible {
+    outline: none;
+    border-bottom-width: 2px;
+  }
+
+  .signup__submit {
+    flex: 0 0 auto;
+    min-height: 3.5rem;
+    padding: 0 1.5rem;
+    border: 0;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .signup__submit:hover {
+    background: #000;
+  }
+
+  .signup__submit:focus-visible {
+    outline-color: #fff;
+  }
+
+  .signup__success {
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .signup__error {
+    font-weight: 500;
+  }
+
+  .signup__consent {
+    font-size: 0.8125rem;
+  }
+
+  .signup__consent a {
+    color: #fff;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Inscription au lancement",
+  "class": "section-signup",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Soyez là" },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "le jour J." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Un e-mail le jour de l'ouverture, avec −[10] % sur votre première commande." },
+    { "type": "text", "id": "button_label", "label": "Bouton", "default": "M'avertir" },
+    { "type": "text", "id": "success", "label": "Message de confirmation", "default": "C'est noté, à très vite." },
+    {
+      "type": "richtext",
+      "id": "consent",
+      "label": "Mention de consentement",
+      "default": "<p>En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription en un clic. Voir notre politique de confidentialité.</p>",
+      "info": "Ajoutez le lien vers votre politique de confidentialité."
+    }
+  ],
+  "presets": [{ "name": "Inscription au lancement" }]
+}
+{% endschema %}

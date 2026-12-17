@@ -1,0 +1,1065 @@
+{% comment %}
+  Moonly product page (direction "Moonly épurée"), mobile first.
+
+  Order: full-bleed gallery with pagination dots (shared snippet
+  `moonly-gallery`), eyebrow + H1 + markers ("Repères", up to 3 pills),
+  "Pour quel usage ?" card, offer (unit / trio, each line with a decorative
+  thumbnail and an optional badge), size pills + size guide, main button (or
+  launch notification while sales are closed) + estimated shipping date,
+  reassurance (3 lines with icons, shared snippet `reassurance-list`),
+  collapsible rows, sticky buy bar.
+
+  Every factual text (markers, badges, reassurance, shipping delay) is an
+  empty setting by default and its element stays hidden while it is empty.
+
+  Trio mechanism (validated default, to confirm): the trio is a VARIANT of the
+  same product, through a product option named like the theme setting
+  "Option de formule" (default "Format"). Values containing "unit" (unité,
+  unite) are the single offer, values containing "trio" are the trio.
+  Without that option the offer choice is hidden and the simple price shows.
+  Price per piece = trio variant price / 3, computed here and never typed.
+
+  Without JavaScript: a native <select name="id"> listing every variant and a
+  submit button replace the radios (see <noscript>), so choosing a size and
+  adding to cart still works. ?variant= URLs preselect size and offer.
+
+  Behaviour (selection, add to cart, drawer, size guide, sticky bar, shipping
+  date) is the shared Web Component `<moonly-product>` from the snippet
+  `moonly-product-script`, also used by the home quick add. Offer lines,
+  size pills and add button states are styled in assets/critical.css.
+{% endcomment %}
+
+{%- liquid
+  assign format_name = settings.format_option_name | default: 'Format' | downcase | strip
+  assign size_name = settings.size_option_name | default: 'Taille' | downcase | strip
+
+  assign format_position = 0
+  assign size_position = 0
+  unless product.has_only_default_variant
+    for option in product.options_with_values
+      assign option_name = option.name | downcase | strip
+      if option_name == format_name
+        assign format_position = option.position
+      elsif option_name == size_name
+        assign size_position = option.position
+      endif
+    endfor
+    if size_position == 0
+      for option in product.options_with_values
+        if option.position != format_position
+          assign size_position = option.position
+          break
+        endif
+      endfor
+    endif
+  endunless
+
+  assign has_format = false
+  if format_position > 0
+    assign has_format = true
+  endif
+  assign format_index = format_position | minus: 1
+  assign size_index = size_position | minus: 1
+
+  assign unit_value = ''
+  assign trio_value = ''
+  assign first_format_value = ''
+  if has_format
+    assign format_option = product.options_with_values[format_index]
+    for value in format_option.values
+      assign value_name = value.name | downcase
+      if forloop.first
+        assign first_format_value = value.name
+      endif
+      if value_name contains 'trio'
+        if trio_value == ''
+          assign trio_value = value.name
+        endif
+      elsif value_name contains 'unit'
+        if unit_value == ''
+          assign unit_value = value.name
+        endif
+      endif
+    endfor
+  endif
+
+  assign selected_variant = product.selected_variant
+  if product.has_only_default_variant
+    assign selected_variant = product.selected_or_first_available_variant
+  endif
+
+  assign current_format = ''
+  if has_format
+    if selected_variant
+      assign current_format = selected_variant.options[format_index]
+    elsif unit_value != ''
+      assign current_format = unit_value
+    else
+      assign current_format = first_format_value
+    endif
+    if selected_variant == blank and product.options.size == 1
+      for variant in product.variants
+        if variant.options[format_index] == current_format
+          assign selected_variant = variant
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  assign selected_size = ''
+  if selected_variant and size_position > 0
+    assign selected_size = selected_variant.options[size_index]
+  endif
+
+  assign is_trio = false
+  if has_format and trio_value != '' and current_format == trio_value
+    assign is_trio = true
+  endif
+
+  assign form_id = 'ProductForm-' | append: section.id
+  assign size_msg_id = 'SizeMessage-' | append: section.id
+  assign guide_page = section.settings.size_guide_page | default: settings.page_size_guide
+  assign guide_html = section.settings.size_guide_content
+
+  assign price_placeholder = '[price]'
+
+  # Markers ("Repères"): product metafield custom.reperes (list of texts) first, else section settings.
+  assign markers_source = 'settings'
+  assign markers_list = nil
+  assign markers_metafield = product.metafields.custom.reperes
+  if markers_metafield != blank
+    assign markers_source = 'metafield'
+    if markers_metafield.type contains 'list.'
+      assign markers_list = markers_metafield.value
+    else
+      assign markers_list = markers_metafield.value | append: '' | split: '@@moonly@@'
+    endif
+  endif
+
+  # Estimated shipping date: computed in the browser, only when enabled, sales open and a delay is set.
+  assign ship_enabled = false
+  if section.settings.ship_show and section.settings.sales_open
+    if section.settings.ship_prep_days != blank
+      assign ship_enabled = true
+    endif
+  endif
+
+  assign button_state = 'choose'
+  assign button_label = 'product.choose_size' | t
+  if selected_variant
+    if selected_variant.available
+      assign button_state = 'add'
+      assign selected_price = selected_variant.price | money
+      if is_trio
+        assign button_label = 'product.add_trio' | t: price: price_placeholder | replace: '[price]', selected_price
+      else
+        assign button_label = 'product.add_to_cart' | t: price: price_placeholder | replace: '[price]', selected_price
+      endif
+    else
+      assign button_state = 'soldout'
+      assign button_label = 'product.sold_out_size' | t
+    endif
+  endif
+-%}
+
+<moonly-product class="mp" data-section-id="{{ section.id }}">
+  <div class="mp__media">
+    {% render 'moonly-gallery', product: product, section_id: section.id, labels: section.settings.gallery_labels %}
+  </div>
+
+  <div class="mp__info">
+    <div class="mp__heading">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mp__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="mp__title">{{ product.title | escape }}</h1>
+
+      {%- capture marker_items -%}
+        {%- for i in (1..3) -%}
+          {%- liquid
+            assign marker_index = i | minus: 1
+            if markers_source == 'metafield'
+              assign marker_text = markers_list[marker_index]
+            else
+              assign marker_key = 'marker_' | append: i
+              assign marker_text = section.settings[marker_key]
+            endif
+            assign marker_icon_key = 'marker_icon_' | append: i
+          -%}
+          {%- if marker_text == blank -%}
+            {%- continue -%}
+          {%- endif -%}
+          <li class="mp-markers__item">
+            {%- render 'moonly-icon', name: section.settings[marker_icon_key], css_class: 'mp-markers__icon', size: 16 -%}
+            <span>{{ marker_text | escape }}</span>
+          </li>
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- assign marker_items = marker_items | strip -%}
+      {%- if marker_items != '' -%}
+        <ul class="mp-markers" role="list" aria-label="{{ 'product.markers_label' | t | escape }}">
+          {{- marker_items -}}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.usage_text != blank -%}
+      <div class="mp-usage">
+        {%- if section.settings.usage_heading != blank -%}
+          <h2 class="mp-usage__title">{{ section.settings.usage_heading | escape }}</h2>
+        {%- endif -%}
+        <div class="mp-usage__text">{{ section.settings.usage_text }}</div>
+      </div>
+    {%- endif -%}
+
+    <div class="mp__buy">
+      {%- if has_format -%}
+        <fieldset class="mp-offer js-only">
+          <legend class="mp-label">{{ 'product.offer_legend' | t }}</legend>
+          {%- for value in format_option.values -%}
+            {%- liquid
+              assign offer_id = 'Offer-' | append: section.id | append: '-' | append: forloop.index
+              assign offer_kind = 'other'
+              if value.name == trio_value
+                assign offer_kind = 'trio'
+              elsif value.name == unit_value
+                assign offer_kind = 'unit'
+              endif
+
+              assign offer_badge = ''
+              if offer_kind == 'trio'
+                assign offer_badge = section.settings.badge_trio
+              elsif offer_kind == 'unit'
+                assign offer_badge = section.settings.badge_unit
+              endif
+
+              assign line_variant = nil
+              for variant in product.variants
+                if variant.options[format_index] == value.name
+                  if selected_size != ''
+                    if variant.options[size_index] == selected_size
+                      assign line_variant = variant
+                      break
+                    endif
+                  else
+                    if line_variant == nil
+                      assign line_variant = variant
+                    endif
+                    if variant.available
+                      assign line_variant = variant
+                      break
+                    endif
+                  endif
+                endif
+              endfor
+
+              assign thumb_image = nil
+              assign thumb_url = ''
+              assign thumb_fixed = false
+              if offer_kind == 'trio' and section.settings.trio_image != blank
+                assign thumb_image = section.settings.trio_image
+                assign thumb_fixed = true
+              elsif line_variant.featured_image
+                assign thumb_image = line_variant.featured_image
+              else
+                assign thumb_image = product.featured_image
+              endif
+              if thumb_image
+                assign thumb_url = thumb_image | image_url: width: 144, height: 144, crop: 'center'
+              endif
+            -%}
+            <div class="mp-offer__item">
+              <input
+                class="mp-offer__input visually-hidden"
+                type="radio"
+                id="{{ offer_id }}"
+                name="Format-{{ section.id }}"
+                value="{{ value.name | escape }}"
+                data-format-input
+                data-kind="{{ offer_kind }}"
+                {% if value.name == current_format %}
+                  checked
+                {% endif %}
+              >
+              <label class="mp-offer__line" for="{{ offer_id }}">
+                <span class="mp-offer__dot" aria-hidden="true"></span>
+                {%- if thumb_image -%}
+                  <span class="mp-offer__thumb">
+                    {{-
+                      thumb_image
+                      | image_url: width: 144, height: 144, crop: 'center'
+                      | image_tag:
+                        widths: '48, 96, 144',
+                        sizes: '48px',
+                        width: 48,
+                        height: 48,
+                        alt: '',
+                        loading: 'lazy',
+                        class: 'mp-offer__thumb-img',
+                        data-thumb: '',
+                        data-current: thumb_url,
+                        data-fixed: thumb_fixed
+                    -}}
+                  </span>
+                {%- endif -%}
+                <span class="mp-offer__text">
+                  {%- if offer_badge != blank -%}
+                    <span class="mp-offer__badge">{{ offer_badge | escape }}<span class="visually-hidden">, </span></span>
+                  {%- endif -%}
+                  {%- case offer_kind -%}
+                    {%- when 'trio' -%}
+                      <span class="mp-offer__name">{{ 'product.offer_trio' | t }}</span>
+                      <span class="mp-offer__note" data-offer-note>
+                        {%- if line_variant -%}
+                          {%- capture per_piece -%}{%- render 'price-per-piece', price: line_variant.price -%}{%- endcapture -%}
+                          {{- 'product.offer_trio_note' | t: price: per_piece -}}
+                        {%- endif -%}
+                      </span>
+                    {%- when 'unit' -%}
+                      <span class="mp-offer__name">{{ 'product.offer_unit' | t }}</span>
+                      <span class="mp-offer__note">{{ 'product.offer_unit_note' | t }}</span>
+                    {%- else -%}
+                      <span class="mp-offer__name">{{ value.name | escape }}</span>
+                  {%- endcase -%}
+                </span>
+                <span class="mp-offer__price price" data-offer-price>
+                  {%- if line_variant -%}{{ line_variant.price | money }}{%- endif -%}
+                </span>
+              </label>
+            </div>
+          {%- endfor -%}
+        </fieldset>
+      {%- endif -%}
+
+      <p class="mp-price price{% if has_format %} no-js-only{% endif %}">
+        <span data-price>
+          {%- if selected_variant -%}
+            {{ selected_variant.price | money }}
+          {%- elsif product.price_varies -%}
+            {%- assign min_price = product.price_min | money -%}
+            {{ 'product.price_from' | t: price: min_price }}
+          {%- else -%}
+            {{ product.price | money }}
+          {%- endif -%}
+        </span>
+      </p>
+
+      {%- if section.settings.show_tax_note and cart.taxes_included -%}
+        <p class="mp-tax">{{ 'product.tax_included' | t }}</p>
+      {%- endif -%}
+
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+          {%- if option.position == format_position -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- liquid
+            assign option_index = option.position | minus: 1
+            assign label_id = 'OptionLabel-' | append: section.id | append: '-' | append: option.position
+            assign option_selected = ''
+            if selected_variant
+              assign option_selected = selected_variant.options[option_index]
+            endif
+          -%}
+          <div class="mp-size js-only" data-option-group data-index="{{ option_index }}">
+            <div class="mp-size__head">
+              <p class="mp-label" id="{{ label_id }}">
+                {{- option.name | escape }} :
+                <span data-option-selected>
+                  {%- if option_selected != '' -%}
+                    {{ option_selected | escape }}
+                  {%- else -%}
+                    {{ 'product.to_choose' | t }}
+                  {%- endif -%}
+                </span>
+              </p>
+              {%- if option.position == size_position -%}
+                {% render 'size-guide',
+                  part: 'trigger',
+                  section_id: section.id,
+                  guide_page: guide_page,
+                  guide_html: guide_html
+                %}
+              {%- endif -%}
+            </div>
+
+            <div
+              class="mp-size__pills"
+              role="radiogroup"
+              aria-labelledby="{{ label_id }}"
+              aria-describedby="{{ size_msg_id }}"
+              style="--pill-count: {{ option.values.size | at_most: 6 }}"
+            >
+              {%- for value in option.values -%}
+                {%- liquid
+                  assign pill_id = 'Option-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index
+                  assign pill_available = false
+                  for variant in product.variants
+                    if variant.options[option_index] == value.name and variant.available
+                      if has_format
+                        if variant.options[format_index] == current_format
+                          assign pill_available = true
+                          break
+                        endif
+                      else
+                        assign pill_available = true
+                        break
+                      endif
+                    endif
+                  endfor
+                -%}
+                <input
+                  class="mp-pill__input visually-hidden{% unless pill_available %} is-soldout{% endunless %}"
+                  type="radio"
+                  id="{{ pill_id }}"
+                  name="Option-{{ section.id }}-{{ option.position }}"
+                  value="{{ value.name | escape }}"
+                  data-option-input
+                  {% if option_selected == value.name %}
+                    checked
+                  {% endif %}
+                >
+                <label class="mp-pill" for="{{ pill_id }}">
+                  {{- value.name | escape -}}
+                  <span class="visually-hidden" data-soldout-text {% if pill_available %}hidden{% endif %}>
+                    ({{- 'product.pill_sold_out' | t -}})
+                  </span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+        <div
+          class="mp-size__message js-only"
+          id="{{ size_msg_id }}"
+          aria-live="polite"
+          data-size-message
+          {% if button_state == 'soldout' %}
+            data-kind="note" data-text="{{ 'product.size_sold_out_message' | t | escape }}"
+          {% endif %}
+        >
+          {%- if button_state == 'soldout' -%}
+            <p class="mp-note">{{ 'product.size_sold_out_message' | t }}</p>
+          {%- endif -%}
+        </div>
+      {%- endunless -%}
+
+      {%- if section.settings.sales_open -%}
+        {%- form 'product', product, id: form_id, class: 'mp-form', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ selected_variant.id }}" disabled data-variant-id>
+          <input type="hidden" name="quantity" value="1">
+
+          <button
+            type="submit"
+            name="add"
+            class="button-primary mp-add js-only"
+            data-add-button
+            data-state="{{ button_state }}"
+            {% if button_state == 'soldout' %}
+              aria-disabled="true"
+            {% endif %}
+          >
+            <span class="mp-add__spinner" aria-hidden="true"></span>
+            <span data-add-label>{{ button_label }}</span>
+          </button>
+
+          {%- if ship_enabled -%}
+            <p
+              class="mp-ship js-only"
+              data-ship-estimate
+              data-cutoff="{{ section.settings.ship_cutoff_hour }}"
+              data-prep="{{ section.settings.ship_prep_days }}"
+              data-days="{{ section.settings.ship_days | escape }}"
+              data-tz="{{ section.settings.ship_timezone | default: 'Europe/Paris' | escape }}"
+              data-holidays="{{ section.settings.ship_holidays | strip_newlines | escape }}"
+              hidden
+            >
+              {%- render 'moonly-icon', name: 'parcel', css_class: 'mp-ship__icon', size: 18 -%}
+              <span data-ship-text></span>
+            </p>
+          {%- endif -%}
+
+          <noscript>
+            <div class="mp-noscript">
+              <label class="mp-label" for="NoJsVariant-{{ section.id }}">{{ 'product.no_js_label' | t }}</label>
+              <select class="mp-noscript__select" id="NoJsVariant-{{ section.id }}" name="id">
+                {%- for variant in product.variants -%}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant.id == product.selected_or_first_available_variant.id %}
+                      selected
+                    {% endif %}
+                    {% unless variant.available %}
+                      disabled
+                    {% endunless %}
+                  >
+                    {{- variant.title | escape }} — {{ variant.price | money -}}
+                    {%- unless variant.available %} ({{ 'product.pill_sold_out' | t }}){% endunless -%}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <button type="submit" class="button-primary">{{ 'product.add_to_cart_plain' | t }}</button>
+              {%- if guide_page != blank -%}
+                <a class="size-guide__trigger" href="{{ guide_page.url }}">{{ 'product.size_guide' | t }}</a>
+              {%- endif -%}
+            </div>
+          </noscript>
+
+          <div class="mp-form__errors" aria-live="assertive" data-add-error></div>
+        {%- endform -%}
+      {%- else -%}
+        {% content_for 'block', type: 'launch-notify', id: 'launch-notify' %}
+      {%- endif -%}
+    </div>
+
+    {% render 'reassurance-list', source: section.settings, prefix: 'reassurance', layout: 'stack' %}
+
+    <div class="mp__details">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+
+  {% render 'size-guide',
+    part: 'dialog',
+    section_id: section.id,
+    guide_page: guide_page,
+    guide_html: guide_html
+  %}
+
+  {%- if section.settings.sales_open -%}
+    <div class="mp-bar js-only" data-buy-bar hidden>
+      <p class="mp-bar__summary">
+        <span class="mp-bar__choice" data-bar-choice></span>
+        <span class="mp-bar__price price" data-bar-price></span>
+      </p>
+      <button type="button" class="mp-bar__add" data-bar-add>{{ 'product.bar_add' | t }}</button>
+    </div>
+  {%- endif -%}
+
+  <script type="application/json" data-product-json>
+    {
+      "title": {{ product.title | json }},
+      "formatIndex": {{ format_index }},
+      "sizeIndex": {{ size_index }},
+      "optionCount": {% if product.has_only_default_variant %}0{% else %}{{ product.options.size }}{% endif %},
+      "trioValue": {{ trio_value | json }},
+      "unitValue": {{ unit_value | json }},
+      "variants": [
+        {%- for variant in product.variants -%}
+          {%- capture per_piece -%}{%- render 'price-per-piece', price: variant.price -%}{%- endcapture -%}
+          {
+            "id": {{ variant.id }},
+            "available": {{ variant.available | json }},
+            "options": {{ variant.options | json }},
+            "price": {{ variant.price | money | strip_html | json }},
+            "perPiece": {{ per_piece | strip_html | strip | json }},
+            "thumb": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 144, height: 144, crop: 'center' | json }}{% else %}null{% endif %}
+          }
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+  <script type="application/json" data-strings>
+    {
+      "addToCart": {{ 'product.add_to_cart' | t: price: price_placeholder | json }},
+      "addTrio": {{ 'product.add_trio' | t: price: price_placeholder | json }},
+      "chooseSize": {{ 'product.choose_size' | t | json }},
+      "soldOutSize": {{ 'product.sold_out_size' | t | json }},
+      "unavailable": {{ 'product.unavailable' | t | json }},
+      "loading": {{ 'product.loading' | t | json }},
+      "toChoose": {{ 'product.to_choose' | t | json }},
+      "sizeRequired": {{ 'product.size_required' | t | json }},
+      "sizeSoldOut": {{ 'product.size_sold_out_message' | t | json }},
+      "error": {{ 'product.add_error' | t | json }},
+      "added": {{ 'product.added' | t: product: '[product]', size: '[size]' | json }},
+      "addedTrio": {{ 'product.added_trio' | t: product: '[product]', size: '[size]' | json }},
+      "addedNoSize": {{ 'product.added_no_size' | t: product: '[product]' | json }},
+      "trioNote": {{ 'product.offer_trio_note' | t: price: price_placeholder | json }},
+      "barNoSize": {{ 'product.bar_no_size' | t | json }},
+      "shortUnit": {{ 'product.short_unit' | t | json }},
+      "shortTrio": {{ 'product.short_trio' | t | json }},
+      "barAdd": {{ 'product.bar_add' | t | json }},
+      "barSoldOut": {{ 'product.bar_sold_out' | t | json }},
+      "shipBefore": {{ 'product.ship_before' | t: hour: '[hour]', date: '[date]' | json }},
+      "shipAfter": {{ 'product.ship_after' | t: date: '[date]' | json }}
+    }
+  </script>
+</moonly-product>
+
+{% render 'moonly-product-script' %}
+
+{% stylesheet %}
+  /* Offer lines, size pills, add button states and dots live in critical.css
+     (shared with the home quick add). */
+  .mp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--block-gap);
+    padding-block: 0 48px;
+  }
+
+  .mp__media {
+    min-width: 0;
+  }
+
+  .mp__info,
+  .mp__buy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+    min-width: 0;
+  }
+
+  .mp__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mp__eyebrow {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .mp__title {
+    font-size: 32px;
+    line-height: 1.08;
+  }
+
+  /* Markers ("Repères"): light grey pills, near-black 13px text. */
+  .mp-markers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mp-markers__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .mp-markers__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mp-usage {
+    padding: 16px 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .mp-usage__title {
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+
+  .mp-usage__text {
+    color: var(--color-text-secondary);
+  }
+
+  .mp-tax {
+    margin-top: calc(var(--block-gap) * -0.6);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  .mp-size__message {
+    margin-top: calc(var(--block-gap) * -0.5);
+  }
+
+  .mp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Estimated shipping date, under the add button (filled by JavaScript). */
+  .mp-ship {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .mp-ship__icon {
+    margin-top: 1px;
+  }
+
+  .mp-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: calc(72px + env(safe-area-inset-bottom));
+    padding: 12px var(--page-margin) calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-background);
+  }
+
+  .mp-bar__summary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .mp-bar__choice {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mp-bar__add {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0 28px;
+    border: 1px solid var(--color-button);
+    border-radius: var(--radius-pill);
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .mp-bar__add:hover {
+    background: var(--color-background);
+    color: var(--color-button);
+  }
+
+  .mp-bar__add[aria-disabled='true'],
+  .mp-bar__add[aria-disabled='true']:hover {
+    border-color: var(--color-surface);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 990px) {
+    .mp {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+      padding-block: 24px 72px;
+    }
+
+    .mp__info {
+      position: sticky;
+      top: calc(var(--header-height) + 24px);
+    }
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "t:sections.product.name",
+  "tag": "section",
+  "class": "section-moonly-product",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "blocks": [{ "type": "product-accordion" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.product.header_sales"
+    },
+    {
+      "type": "checkbox",
+      "id": "sales_open",
+      "label": "t:sections.product.sales_open",
+      "info": "t:sections.product.sales_open_info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "t:sections.product.show_tax_note",
+      "info": "t:sections.product.show_tax_note_info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.product.eyebrow",
+      "default": "Culotte menstruelle lavable"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_markers",
+      "info": "t:sections.product.markers_info"
+    },
+    {
+      "type": "text",
+      "id": "marker_1",
+      "label": "t:sections.product.marker_1"
+    },
+    {
+      "type": "select",
+      "id": "marker_icon_1",
+      "label": "t:sections.product.marker_icon_1",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "text",
+      "id": "marker_2",
+      "label": "t:sections.product.marker_2"
+    },
+    {
+      "type": "select",
+      "id": "marker_icon_2",
+      "label": "t:sections.product.marker_icon_2",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "text",
+      "id": "marker_3",
+      "label": "t:sections.product.marker_3"
+    },
+    {
+      "type": "select",
+      "id": "marker_icon_3",
+      "label": "t:sections.product.marker_icon_3",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_offer"
+    },
+    {
+      "type": "text",
+      "id": "badge_unit",
+      "label": "t:sections.product.badge_unit",
+      "info": "t:sections.product.badge_info"
+    },
+    {
+      "type": "text",
+      "id": "badge_trio",
+      "label": "t:sections.product.badge_trio",
+      "info": "t:sections.product.badge_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "trio_image",
+      "label": "t:sections.product.trio_image",
+      "info": "t:sections.product.trio_image_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_content"
+    },
+    {
+      "type": "text",
+      "id": "usage_heading",
+      "label": "t:sections.product.usage_heading",
+      "default": "Pour quel usage ?"
+    },
+    {
+      "type": "richtext",
+      "id": "usage_text",
+      "label": "t:sections.product.usage_text",
+      "info": "t:sections.product.usage_text_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_reassurance",
+      "info": "t:sections.product.reassurance_info"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "reassurance_1",
+      "label": "t:sections.product.reassurance_1"
+    },
+    {
+      "type": "select",
+      "id": "reassurance_icon_1",
+      "label": "t:sections.product.reassurance_icon_1",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "parcel"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "reassurance_2",
+      "label": "t:sections.product.reassurance_2"
+    },
+    {
+      "type": "select",
+      "id": "reassurance_icon_2",
+      "label": "t:sections.product.reassurance_icon_2",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "return"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "reassurance_3",
+      "label": "t:sections.product.reassurance_3"
+    },
+    {
+      "type": "select",
+      "id": "reassurance_icon_3",
+      "label": "t:sections.product.reassurance_icon_3",
+      "options": [
+        { "value": "none", "label": "t:icons.none" },
+        { "value": "parcel", "label": "t:icons.parcel" },
+        { "value": "return", "label": "t:icons.return" },
+        { "value": "lock", "label": "t:icons.lock" },
+        { "value": "wash", "label": "t:icons.wash" },
+        { "value": "tape", "label": "t:icons.tape" },
+        { "value": "leaf", "label": "t:icons.leaf" },
+        { "value": "message", "label": "t:icons.message" }
+      ],
+      "default": "lock"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_shipping",
+      "info": "t:sections.product.shipping_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "ship_show",
+      "label": "t:sections.product.ship_show",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "ship_cutoff_hour",
+      "label": "t:sections.product.ship_cutoff_hour",
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "h",
+      "default": 12
+    },
+    {
+      "type": "number",
+      "id": "ship_prep_days",
+      "label": "t:sections.product.ship_prep_days",
+      "info": "t:sections.product.ship_prep_days_info"
+    },
+    {
+      "type": "text",
+      "id": "ship_days",
+      "label": "t:sections.product.ship_days",
+      "info": "t:sections.product.ship_days_info",
+      "default": "lun, mar, mer, jeu, ven"
+    },
+    {
+      "type": "text",
+      "id": "ship_timezone",
+      "label": "t:sections.product.ship_timezone",
+      "info": "t:sections.product.ship_timezone_info",
+      "default": "Europe/Paris"
+    },
+    {
+      "type": "textarea",
+      "id": "ship_holidays",
+      "label": "t:sections.product.ship_holidays",
+      "info": "t:sections.product.ship_holidays_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_gallery"
+    },
+    {
+      "type": "text",
+      "id": "gallery_labels",
+      "label": "t:sections.product.gallery_labels",
+      "info": "t:sections.product.gallery_labels_info",
+      "default": "Face, Dos, Portée, Tissu"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.product.header_size_guide"
+    },
+    {
+      "type": "page",
+      "id": "size_guide_page",
+      "label": "t:sections.product.size_guide_page",
+      "info": "t:sections.product.size_guide_page_info"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_content",
+      "label": "t:sections.product.size_guide_content"
+    }
+  ]
+}
+{% endschema %}

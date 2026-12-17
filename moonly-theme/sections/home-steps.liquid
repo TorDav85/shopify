@@ -1,0 +1,143 @@
+{% comment %}
+  "Comment ça marche": numbered steps (blocks). The step texts are empty by
+  default because usage and care instructions are still to be confirmed:
+  an empty text is simply not shown to customers (editor hint only).
+  A step without a title is skipped.
+{% endcomment %}
+
+{%- liquid
+  assign step_number = 0
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <div class="steps section-block">
+    <h2 class="section-title">{{ section.settings.heading | escape }}</h2>
+    <ol class="steps__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.title == blank and request.design_mode == false -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- assign step_number = step_number | plus: 1 -%}
+        <li class="steps__item" {{ block.shopify_attributes }}>
+          <span class="steps__number" aria-hidden="true">{{ step_number }}</span>
+          <div class="steps__body">
+            <h3 class="steps__title">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <div class="steps__text">{{ block.settings.text }}</div>
+            {%- elsif request.design_mode -%}
+              <p class="editor-hint">{{ 'home.editor_text_empty' | t }}</p>
+            {%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .steps__list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps__item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .steps__number {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .steps__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+
+  .steps__title {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .steps__text {
+    color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 990px) {
+    .steps__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.steps.name",
+  "class": "section-home-steps",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading",
+      "default": "Comment ça marche"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.steps.step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.common.title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.common.text",
+          "info": "t:sections.common.text_confirm_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.steps.name",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Vous la portez" } },
+        { "type": "step", "settings": { "title": "Vous la rincez" } },
+        { "type": "step", "settings": { "title": "Vous la lavez" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

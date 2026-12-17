@@ -1,0 +1,243 @@
+{% comment %}
+  White, centred footer: shop name, optional text, up to 3 "Menu" columns (Boutique / Aide / Légal by
+  default). Each column shows the menu chosen in the editor; with no menu
+  (or an empty one) it falls back to the pages of Theme settings >
+  Navigation, or to the store policies that exist (Légal).
+  This footer is also the no-JavaScript target of the header "Menu" link
+  (#SiteFooter), so every page of the site is reachable without JS.
+{% endcomment %}
+
+<footer class="site-footer full-width" id="SiteFooter" tabindex="-1">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="site-footer__logo" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+      {%- if section.settings.text != blank -%}
+        <div class="site-footer__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="site-footer__columns">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign title_id = 'FooterTitle-' | append: block.id
+            capture links
+              render 'nav-links', menu: block.settings.menu, fallback: block.settings.fallback, list_class: 'site-footer__list'
+            endcapture
+            assign links = links | strip
+          -%}
+          {%- if links != blank -%}
+            <nav class="site-footer__column" aria-labelledby="{{ title_id }}" {{ block.shopify_attributes }}>
+              <h2 class="site-footer__title" id="{{ title_id }}">{{ block.settings.title | escape }}</h2>
+              {{ links }}
+            </nav>
+          {%- elsif request.design_mode -%}
+            <div class="site-footer__column" {{ block.shopify_attributes }}>
+              <p class="site-footer__title">{{ block.settings.title | escape }}</p>
+              <p class="site-footer__hint">{{ 'footer.editor_column_empty' | t }}</p>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}
+      </p>
+
+      {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+        <ul class="site-footer__payment" role="list" aria-label="{{ 'footer.payment_methods' | t | escape }}">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% stylesheet %}
+  .site-footer {
+    padding: 48px var(--page-margin) calc(32px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-background);
+    color: var(--color-text);
+    text-align: center;
+  }
+
+  .site-footer:focus {
+    outline: none;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .site-footer__logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-heading--family);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .site-footer__text {
+    max-width: 42ch;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .site-footer__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .site-footer__title {
+    margin-bottom: 4px;
+    font-family: var(--font-body--family);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .site-footer__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__list .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .site-footer__list .nav-link:hover,
+  .site-footer__list .nav-link[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .site-footer__hint {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  .site-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__payment svg {
+    width: 38px;
+    height: 24px;
+  }
+
+  @media (min-width: 750px) {
+    .site-footer__columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "class": "section-footer",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.footer.text",
+      "info": "t:sections.footer.text_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "t:labels.show_payment_icons",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "t:sections.footer.menu_block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.footer.menu_title",
+          "default": "Aide"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "t:labels.menu",
+          "info": "t:sections.footer.menu_info"
+        },
+        {
+          "type": "select",
+          "id": "fallback",
+          "label": "t:sections.footer.fallback",
+          "options": [
+            { "value": "shop", "label": "t:sections.footer.fallback_shop" },
+            { "value": "help", "label": "t:sections.footer.fallback_help" },
+            { "value": "legal", "label": "t:sections.footer.fallback_legal" },
+            { "value": "none", "label": "t:sections.footer.fallback_none" }
+          ],
+          "default": "help"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.footer",
+      "blocks": [
+        { "type": "menu", "settings": { "title": "Boutique", "fallback": "shop" } },
+        { "type": "menu", "settings": { "title": "Aide", "fallback": "help" } },
+        { "type": "menu", "settings": { "title": "Légal", "fallback": "legal" } }
+      ]
+    }
+  ],
+  "enabled_on": { "groups": ["footer"] }
+}
+{% endschema %}

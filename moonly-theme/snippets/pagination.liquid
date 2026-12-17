@@ -1,0 +1,40 @@
+{% doc %}
+  Accessible pagination ("Page précédente" / "Page suivante" + current page),
+  to use inside a `{% paginate %}` tag. Outputs nothing on a single page.
+
+  @param {object} paginate - The paginate object
+  @param {string} [anchor] - Optional anchor added to the links
+
+  @example
+  {% render 'pagination', paginate: paginate %}
+{% enddoc %}
+
+{%- if paginate.pages > 1 -%}
+  <nav class="pagination" aria-label="{{ 'general.pagination' | t | escape }}">
+    {%- if paginate.previous -%}
+      <a class="button-secondary" href="{{ paginate.previous.url }}{{ anchor }}" rel="prev">{{ 'general.pagination_previous' | t }}</a>
+    {%- endif -%}
+    <p class="pagination__current">
+      {{- 'general.pagination_current' | t: current: paginate.current_page, total: paginate.pages -}}
+    </p>
+    {%- if paginate.next -%}
+      <a class="button-secondary" href="{{ paginate.next.url }}{{ anchor }}" rel="next">{{ 'general.pagination_next' | t }}</a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}
+
+{% stylesheet %}
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 24px;
+  }
+
+  .pagination__current {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+{% endstylesheet %}

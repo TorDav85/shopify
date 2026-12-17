@@ -1,0 +1,142 @@
+{% comment %}
+  Article page: H1, date and author, image, content (rte snippet), and the
+  comment form with visible labels when comments are enabled on the blog.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
+{% endcomment %}
+
+<article class="article-page page-narrow">
+  <div class="article-page__head">
+    <h1 class="page-title">{{ article.title | escape }}</h1>
+    {%- assign date = article.published_at | time_tag: format: 'date' -%}
+    <p class="article-page__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+  </div>
+
+  {%- if article.image -%}
+    <div class="article-page__media">
+      {{
+        article.image
+        | image_url: width: 1440
+        | image_tag:
+          widths: '375, 560, 750, 1000, 1440',
+          sizes: '(min-width: 760px) 720px, calc(100vw - 40px)',
+          loading: 'eager',
+          class: 'article-page__image'
+      }}
+    </div>
+  {%- endif -%}
+
+  {% render 'rte', content: article.content %}
+
+  {%- if blog.comments_enabled? -%}
+    <section class="article-comments" id="comments" aria-labelledby="CommentsTitle">
+      <h2 class="article-comments__title" id="CommentsTitle">{{ 'blog.article_comments' | t }}</h2>
+
+      {%- paginate article.comments by 10 -%}
+        {%- if article.comments.size > 0 -%}
+          <ul class="article-comments__list" role="list">
+            {%- for comment in article.comments -%}
+              <li class="article-comment">
+                <p class="article-comment__meta">
+                  <strong>{{ comment.author | escape }}</strong>,
+                  {{ comment.created_at | time_tag: format: 'date' }}
+                </p>
+                <div>{{ comment.content }}</div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {% render 'pagination', paginate: paginate, anchor: '#comments' %}
+      {%- endpaginate -%}
+
+      {%- form 'new_comment', article, class: 'article-comments__form' -%}
+        <h3 class="article-comments__form-title">{{ 'blog.comment_form_title' | t }}</h3>
+
+        {%- if form.posted_successfully? -%}
+          <p class="form-success" role="status" tabindex="-1" data-form-message>{{ 'blog.comment_posted' | t }}</p>
+        {%- endif -%}
+        {%- if form.errors -%}
+          <div class="form-error" role="alert" tabindex="-1" data-form-message>
+            <span class="form-error__icon" aria-hidden="true">!</span>
+            <div>{{ form.errors | default_errors }}</div>
+          </div>
+        {%- endif -%}
+
+        <div class="field">
+          <label class="field__label" for="CommentAuthor">{{ 'blog.comment_form_name' | t }}</label>
+          <input class="field__input" type="text" name="comment[author]" id="CommentAuthor" value="{{ form.author | escape }}" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="CommentEmail">{{ 'blog.comment_form_email' | t }}</label>
+          <input class="field__input" type="email" name="comment[email]" id="CommentEmail" value="{{ form.email | escape }}" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="CommentBody">{{ 'blog.comment_form_body' | t }}</label>
+          <textarea class="field__input" name="comment[body]" id="CommentBody" required>{{ form.body | escape }}</textarea>
+        </div>
+        <button class="button-primary" type="submit">{{ 'blog.comment_form_submit' | t }}</button>
+      {%- endform -%}
+    </section>
+  {%- endif -%}
+</article>
+
+{% stylesheet %}
+  .article-page__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .article-page__meta,
+  .article-comment__meta {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .article-page__media {
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  .article-page__image {
+    width: 100%;
+  }
+
+  .article-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .article-comments__title {
+    font-size: 26px;
+  }
+
+  .article-comments__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-comments__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .article-comments__form-title {
+    font-size: 21px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.article",
+  "settings": []
+}
+{% endschema %}

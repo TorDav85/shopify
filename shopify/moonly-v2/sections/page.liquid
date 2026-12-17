@@ -1,0 +1,118 @@
+{% comment %}
+  This section is used in the page template to render store pages like About us
+  or Contact us.
+
+  Moonly layout: page heading, then the content in a readable column next to
+  an optional picture. A page with the handle "contact" also shows the
+  contact form.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
+{% endcomment %}
+
+<header class="page-head">
+  {%- if section.settings.eyebrow != blank -%}
+    <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+  {%- endif -%}
+  <h1 class="page-head__title display">{{ page.title | escape }}</h1>
+</header>
+
+<div class="content-page {% if section.settings.image != blank %}content-page--image{% endif %}">
+  <div class="content-page__body">
+    <div class="rte">{{ page.content }}</div>
+
+    {%- if page.handle contains 'contact' or section.settings.show_contact -%}
+      {%- form 'contact', class: 'content-page__form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="serif content-page__success" role="status">Merci, votre message est bien parti. Réponse sous [délai].</p>
+        {%- else -%}
+          {%- if form.errors -%}
+            <div class="form-error" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="content-page__row">
+            <div class="field">
+              <label for="ContactName">Nom</label>
+              <input class="input" id="ContactName" type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}">
+            </div>
+            <div class="field">
+              <label for="ContactEmail">E-mail</label>
+              <input class="input" id="ContactEmail" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ContactBody">Message</label>
+            <textarea class="input" id="ContactBody" name="contact[body]" required>{{ form.body }}</textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">
+            Envoyer
+            {% render 'icon', name: 'arrow-right' %}
+          </button>
+        {%- endif -%}
+      {%- endform -%}
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.image != blank -%}
+    <div class="content-page__media frame">
+      {% render 'media', image: section.settings.image, fallback: 'moonly-hero.jpg', sizes: '(min-width: 990px) 40vw, 100vw' %}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .content-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 3rem 4rem;
+    padding-block: 3rem 6rem;
+  }
+
+  .content-page__body {
+    flex: 1.4 1 30rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .content-page__media {
+    flex: 1 1 22rem;
+    position: sticky;
+    top: 6rem;
+  }
+
+  .content-page__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 42rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .content-page__form .btn {
+    align-self: flex-start;
+    min-width: 14rem;
+  }
+
+  .content-page__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .content-page__success {
+    font-size: 1.75rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Moonly" },
+    { "type": "image_picker", "id": "image", "label": "Image à côté du texte" },
+    { "type": "checkbox", "id": "show_contact", "label": "Afficher le formulaire de contact", "info": "Toujours affiché sur une page dont l'adresse contient « contact ».", "default": false }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,103 @@
+{
+  "menstrual": {
+    "section_name": "Menstrual product page",
+    "header_buy": "Purchase",
+    "header_size_guide": "Size guide",
+    "sales_open": "Sales are open",
+    "sales_open_info": "When off, the add to cart button is not shown and the launch notification block is displayed instead.",
+    "show_quantity": "Show quantity selector",
+    "show_dynamic_checkout": "Show dynamic checkout buttons",
+    "size_guide_option": "Option the size guide appears next to",
+    "size_guide_heading": "Size guide title",
+    "size_guide_content": "Size guide content",
+    "size_guide_page": "Size guide page",
+    "size_guide_page_info": "Use a page to show a table. Takes priority over the text above.",
+    "accordion": "Collapsible row",
+    "accordion_heading": "Heading",
+    "accordion_content": "Content",
+    "accordion_open": "Open by default",
+    "launch_notify": "Launch notification",
+    "launch_heading": "Heading",
+    "launch_text": "Text"
+  },
+  "general": {
+    "404": "Not found",
+    "article": "Article",
+    "block": "Block",
+    "blog": "Blog",
+    "cart": "Cart",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Colors",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "fonts": "Fonts",
+    "footer": "Footer",
+    "group": "Group",
+    "header": "Header",
+    "layout": "Layout",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography"
+  },
+  "labels": {
+    "alignment": "Alignment",
+    "background": "Background",
+    "foreground": "Foreground",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "input_corner_radius": "Input corner radius",
+    "layout_direction": "Layout direction",
+    "menu": "Menu",
+    "padding": "Padding",
+    "page_margin": "Page margin",
+    "page_width": "Page width",
+    "show_payment_icons": "Show payment icons",
+    "text_style": "Text style",
+    "text": "Text",
+    "accent": "Accent",
+    "accent_light": "Accent on dark",
+    "muted": "Secondary text",
+    "line": "Hairlines",
+    "surface": "Light surface",
+    "placeholder": "Picture placeholder"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "page_width": {
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{% comment %}
+  Black band "Quel flux êtes-vous ?": one column per flow level with its
+  drops (or moon), name and benchmark, each linking to the right products.
+{% endcomment %}
+
+<section class="flux band band--dark full-width" id="flux">
+  <div class="flux__inner">
+    <div class="flux__header">
+      <h2 class="heading">
+        {%- if section.settings.number != blank -%}
+          <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+        {%- endif -%}
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      {%- if section.settings.note != blank -%}
+        <p class="mono muted">{{ section.settings.note | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="flux__grid">
+      {%- for block in section.blocks -%}
+        <a class="flux__card" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+          {% render 'flux-meter', level: block.settings.level %}
+          <span class="flux__name serif">{{ block.settings.name | escape }}</span>
+          <span class="muted">{{ block.settings.text | escape }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .flux {
+    border-bottom: 0;
+  }
+
+  .flux__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .flux__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .flux__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
+    border-top: 1px solid var(--color-line);
+  }
+
+  .flux__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.75rem 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-decoration: none;
+  }
+
+  .flux__card:hover .flux__name {
+    color: var(--color-accent-light);
+  }
+
+  .flux__name {
+    font-size: 2.125rem;
+    line-height: 1;
+    transition: color 0.15s ease;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trouver mon flux",
+  "class": "section-flux",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "number", "label": "Numéro", "default": "02" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Quel flux" },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "êtes-vous ?" },
+    { "type": "text", "id": "note", "label": "Note", "default": "Repères à remplir avec vos résultats de tests" }
+  ],
+  "blocks": [
+    {
+      "type": "level",
+      "name": "Flux",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Nom", "default": "Léger" },
+        {
+          "type": "select",
+          "id": "level",
+          "label": "Niveau",
+          "options": [
+            { "value": "1", "label": "1 goutte" },
+            { "value": "2", "label": "2 gouttes" },
+            { "value": "3", "label": "3 gouttes" },
+            { "value": "nuit", "label": "Nuit (lune)" }
+          ],
+          "default": "1"
+        },
+        { "type": "text", "id": "text", "label": "Repère", "default": "[Votre repère]" },
+        { "type": "url", "id": "link", "label": "Lien" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trouver mon flux",
+      "blocks": [
+        { "type": "level", "settings": { "name": "Léger", "level": "1" } },
+        { "type": "level", "settings": { "name": "Moyen", "level": "2" } },
+        { "type": "level", "settings": { "name": "Abondant", "level": "3" } },
+        { "type": "level", "settings": { "name": "Nuit", "level": "nuit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

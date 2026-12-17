@@ -1,0 +1,396 @@
+{
+  "general": {
+    "404": "Not found",
+    "article": "Article",
+    "block": "Block",
+    "blog": "Blog",
+    "cart": "Cart",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Colors",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "fonts": "Fonts",
+    "footer": "Footer",
+    "group": "Group",
+    "header": "Header",
+    "layout": "Layout",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography",
+    "radius": "Corner radius",
+    "offer": "Product offer",
+    "navigation": "Navigation"
+  },
+  "labels": {
+    "alignment": "Alignment",
+    "background": "Background",
+    "foreground": "Foreground",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "layout_direction": "Layout direction",
+    "menu": "Menu",
+    "padding": "Padding",
+    "page_margin": "Page margin",
+    "page_width": "Page width",
+    "show_payment_icons": "Show payment icons",
+    "text_style": "Text style",
+    "text": "Text",
+    "heading_font": "Heading font",
+    "body_font": "Body font",
+    "radius_card": "Card corner radius",
+    "color_error": "Error (always with icon and text)",
+    "color_rule": "Rule (decorative separators only)",
+    "format_option_name": "Offer option name",
+    "size_option_name": "Size option name",
+    "cart_empty_product": "Product shown when the cart is empty",
+    "cart_free_shipping_threshold": "Free shipping threshold (€)",
+    "logo": "Logo",
+    "nav_product": "Main product",
+    "page_size_guide": "Size guide page",
+    "page_care": "Care page",
+    "page_faq": "FAQ page",
+    "page_shipping": "Shipping and returns page",
+    "page_contact": "Contact page",
+    "color_background": "Background",
+    "color_text": "Text",
+    "color_text_secondary": "Secondary text",
+    "color_surface": "Surface (photo backgrounds, cards)",
+    "color_control_border": "Control border (fields, pills, offer lines)",
+    "color_button": "Solid button",
+    "color_button_text": "Solid button text",
+    "show_search": "Show search",
+    "show_account": "Show account link",
+    "transparent_home": "Transparent header on the home page"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "page_width": {
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  },
+  "info": {
+    "heading_font": "Default: Archivo, weight 700 (same family as the text).",
+    "body_font": "Default: Archivo, weight 400 (500 and 700 loaded for prices, buttons and titles).",
+    "colors": "\"Moonly épurée\" monochrome palette, no accent color. Keep at least 4.5:1 contrast for text and 3:1 for control borders.",
+    "offer": "The trio is read from a product option. Values containing \"unit\" (unité) are the single offer, values containing \"trio\" are the trio. Without this option the offer choice is hidden.",
+    "cart_empty_product": "Button target in the empty cart.",
+    "cart_free_shipping_threshold": "Leave empty to hide the free shipping bar. Must match the shipping rates set in Settings > Shipping.",
+    "navigation": "Used by the mobile menu and the footer when no menu is chosen (or the menu is empty), by the 404 page and by home page links. A link only shows once its page is chosen.",
+    "header_menu": "Default \"main-menu\". Empty: fallback links from Theme settings > Navigation.",
+    "radius_card": "Offer lines, cards and panels. Photos stay square, buttons and fields are pills.",
+    "logo": "Without a logo: shop name in bold. On the transparent home header the logo is shown in white.",
+    "show_account": "Only shown when customer accounts are enabled.",
+    "transparent_home": "Only when the first home section is a hero with a photo or a video. The header turns white again on scroll."
+  },
+  "blocks": {
+    "accordion": {
+      "name": "Collapsible row",
+      "heading": "Heading",
+      "content": "Content",
+      "content_info": "Hidden from customers while empty. Can be connected to a product metafield."
+    },
+    "launch_notify": {
+      "name": "Launch notification",
+      "heading": "Heading",
+      "heading_info": "Empty: \"M'avertir du lancement\".",
+      "text": "Text",
+      "tag": "Customer tag",
+      "tag_info": "Added to each sign-up (Customers > filter by tag).",
+      "consent": "Consent notice",
+      "consent_info": "Required: explain how the address is used and link to the privacy policy.",
+      "style": "Layout",
+      "style_stacked": "Field then black button",
+      "style_inline": "Pill field with arrow button"
+    },
+    "materials": {
+      "name": "Materials",
+      "heading": "Heading",
+      "info": "One line per \"Material\" block (name + share in %), shown as a description list. Only enter a certification you actually hold, with its reference."
+    },
+    "material": {
+      "name": "Material",
+      "material_name": "Material name",
+      "material_name_info": "[TO CONFIRM] Validated material only.",
+      "share": "Share in %",
+      "share_info": "For example: 50%. The line shows when both fields are filled."
+    },
+    "guarantees": {
+      "name": "Guarantees",
+      "heading": "Heading",
+      "certification_info": "Only enter a certification you actually hold, with its reference."
+    },
+    "guarantee": {
+      "name": "Guarantee",
+      "text": "Short text",
+      "text_info": "Only enter a certification you actually hold, with its reference. Hidden when empty."
+    }
+  },
+  "sections": {
+    "product": {
+      "name": "Moonly product page",
+      "header_sales": "Sales",
+      "sales_open": "Sales are open",
+      "sales_open_info": "Off: the add to cart button and sticky bar are replaced by the launch notification form.",
+      "show_tax_note": "Show \"Prix TTC\"",
+      "show_tax_note_info": "Only shown when prices include tax (Settings > Taxes).",
+      "header_content": "Content",
+      "eyebrow": "Eyebrow",
+      "usage_heading": "Usage card heading",
+      "usage_text": "Usage card text",
+      "usage_text_info": "The card is hidden while empty. Only validated information.",
+      "reassurance_1": "Reassurance line 1",
+      "reassurance_2": "Reassurance line 2",
+      "reassurance_info": "Hidden while empty. Only validated information (shipping, returns...).",
+      "header_gallery": "Gallery",
+      "gallery_labels": "Photo names (pagination dots)",
+      "gallery_labels_info": "Names read by screen readers on the dots under the gallery, in order, when a photo has no short alt text (18 characters max).",
+      "header_size_guide": "Size guide",
+      "size_guide_page": "Size guide page",
+      "size_guide_page_info": "Takes priority over the text below and keeps the link working without JavaScript.",
+      "size_guide_content": "Size guide text",
+      "header_heading": "Page heading",
+      "header_markers": "Highlights under the title",
+      "markers_info": "Up to 3 short pills, hidden when empty. When the product metafield custom.reperes (list of texts) is filled, it replaces these texts. Icon 1 goes with the 1st highlight, etc. Validated information only.",
+      "marker_1": "Highlight 1",
+      "marker_2": "Highlight 2",
+      "marker_3": "Highlight 3",
+      "marker_icon_1": "Highlight 1 icon",
+      "marker_icon_2": "Highlight 2 icon",
+      "marker_icon_3": "Highlight 3 icon",
+      "header_offer": "Offers (single / trio)",
+      "badge_unit": "Single badge",
+      "badge_trio": "Trio badge",
+      "badge_info": "Plum pill on the offer line, read with its name. Empty: no badge. No unverified discount, urgency or scarcity.",
+      "trio_image": "Dedicated trio thumbnail",
+      "trio_image_info": "Empty: trio variant image, else the main product image. Decorative thumbnail (the label already names the offer).",
+      "header_reassurance": "Reassurance under the button",
+      "reassurance_3": "Reassurance, line 3",
+      "reassurance_icon_1": "Line 1 icon",
+      "reassurance_icon_2": "Line 2 icon",
+      "reassurance_icon_3": "Line 3 icon",
+      "header_shipping": "Estimated shipping date",
+      "shipping_info": "Computed in the browser, under the add button. Hidden when the delay is empty, when the chosen size is sold out or when sales are closed.",
+      "ship_show": "Show the estimate",
+      "ship_cutoff_hour": "Order cut-off hour",
+      "ship_prep_days": "Preparation time (business days)",
+      "ship_prep_days_info": "[TO CONFIRM] Empty: estimate hidden. 0: shipped the same day when ordered before the cut-off hour.",
+      "ship_days": "Shipping days",
+      "ship_days_info": "Comma separated: lun, mar, mer, jeu, ven, sam, dim (or mon, tue…).",
+      "ship_timezone": "Time zone",
+      "ship_timezone_info": "IANA identifier, for example Europe/Paris.",
+      "ship_holidays": "Public holidays and closures",
+      "ship_holidays_info": "Dates as YYYY-MM-DD, separated by commas or line breaks. Empty: only non-shipping days (weekend) are skipped."
+    },
+    "cart_drawer": {
+      "name": "Cart drawer"
+    },
+    "common": {
+      "heading": "Heading",
+      "title": "Title",
+      "text": "Text",
+      "text_confirm_info": "Hidden from customers while empty. Validated information only.",
+      "page_fallback_info": "Empty: page chosen in Theme settings > Navigation."
+    },
+    "announcement": {
+      "name": "Announcement bar",
+      "show": "Show the bar",
+      "text": "Text",
+      "link_signup": "Link to the launch sign-up",
+      "anchor": "Sign-up anchor",
+      "anchor_info": "Same as the anchor of the home Sign-up section (without #)."
+    },
+    "footer": {
+      "text": "Text under the store name",
+      "text_info": "Optional. Validated information only.",
+      "menu_block": "Menu column",
+      "menu_title": "Column title",
+      "menu_info": "Empty: fallback links below.",
+      "fallback": "Fallback links",
+      "fallback_shop": "Shop (product, cart)",
+      "fallback_help": "Help (size guide, care, FAQ, shipping and returns, contact)",
+      "fallback_legal": "Legal (existing policies)",
+      "fallback_none": "None"
+    },
+    "page": {
+      "show_help_links": "Show the \"Need help?\" box",
+      "show_help_links_info": "Links to the help pages of Theme settings > Navigation."
+    },
+    "hero": {
+      "name": "Home: hero",
+      "eyebrow": "Eyebrow",
+      "heading": "Main heading (H1)",
+      "heading_info": "The only level 1 heading of the home page.",
+      "subheading": "Subheading",
+      "button_label": "Button label",
+      "button_anchor": "Target anchor",
+      "button_anchor_info": "Id of the Sign-up section (without #).",
+      "image": "Image",
+      "image_info": "Full width, about 85% of the screen height on mobile. Alt text is set on the image (Content > Files). Without image or video: light grey background, black text.",
+      "subheading_below_mobile": "Subtitle under the image on mobile",
+      "subheading_below_mobile_info": "Easier to read when the subtitle is longer than two lines.",
+      "header_media": "Photo or video",
+      "video": "Video (optional)",
+      "video_info": "Muted, looped, with a visible pause button. No autoplay when the visitor asks for reduced motion.",
+      "overlay_opacity": "Dark overlay",
+      "overlay_opacity_info": "Darkens the photo so white text stays readable (a fixed dark gradient is added behind the text)."
+    },
+    "steps": {
+      "name": "Home: how it works",
+      "step": "Step"
+    },
+    "featured_product": {
+      "name": "Featured product",
+      "product": "Product",
+      "product_info": "Empty: product from Theme settings > Navigation. Prices read from variants; trio price per piece computed (÷ 3).",
+      "eyebrow": "Eyebrow"
+    },
+    "layers": {
+      "name": "Home: what's inside",
+      "layer": "Layer",
+      "title_info": "Section hidden until a layer has a title. Validated materials only."
+    },
+    "size_cta": {
+      "name": "Home: your size",
+      "page": "Size guide page"
+    },
+    "reassurance": {
+      "name": "Reassurance",
+      "line": "Line",
+      "heading_info": "Empty: heading read by screen readers only (\"En bref\", or \"Infos pratiques\" for the band).",
+      "layout": "Layout",
+      "layout_info": "\"Band\": compact version, to place right under the hero.",
+      "layout_rows": "Rows",
+      "layout_band": "Band under the hero",
+      "band_preset": "Reassurance band"
+    },
+    "manifesto": {
+      "name": "Manifesto"
+    },
+    "signup": {
+      "name": "Launch sign-up",
+      "anchor": "Anchor (id)",
+      "anchor_info": "Without #. The hero button and the announcement bar point here."
+    },
+    "faq": {
+      "name": "FAQ",
+      "title_mode": "Displayed heading",
+      "title_mode_heading": "Section heading (H2)",
+      "title_mode_page": "Page title (H1)",
+      "title_mode_info": "\"Page title\": for the FAQ page template.",
+      "show_page_content": "Show the page content",
+      "show_all_link": "\"All questions\" link",
+      "faq_page": "FAQ page",
+      "show_contact": "Link to the Contact page",
+      "structured_data": "FAQPage structured data",
+      "structured_data_info": "Only questions with an answer. Enable on the FAQ page only.",
+      "group": "Group title",
+      "question": "Question",
+      "question_label": "Question",
+      "answer": "Answer",
+      "answer_info": "Empty: question hidden from customers."
+    },
+    "size_guide_page": {
+      "name": "Size guide",
+      "eyebrow": "Eyebrow",
+      "method_heading": "Method heading",
+      "table_heading": "Chart heading",
+      "table_heading_info": "Paste the chart in the page content (Online Store > Pages).",
+      "step": "Measuring step"
+    },
+    "contact": {
+      "name": "Contact form",
+      "fallback_heading": "Heading if the page has none",
+      "privacy_note": "Note under the form",
+      "privacy_note_info": "Required: how data is used and link to the privacy policy."
+    },
+    "reviews": {
+      "name": "Customer reviews",
+      "intro_info": "Genuine customer reviews only, with a record kept. Hidden until a review is complete (name, text, rating).",
+      "source": "Review source",
+      "source_manual": "Typed by hand (Review blocks)",
+      "source_app": "Review app (app block)",
+      "structured_data_info": "No structured data (JSON-LD Review or AggregateRating) is generated for hand-typed reviews: Google may consider them unverifiable and non-compliant. For stars in search results, use a review app that handles its own data.",
+      "review": "Review",
+      "review_info": "Shown only with a name, a text and a rating.",
+      "author": "First name and initial",
+      "author_info": "For example: First name L.",
+      "date": "Date",
+      "date_info": "YYYY-MM-DD, shown in words.",
+      "rating": "Rating",
+      "rating_unset": "To fill in",
+      "text": "Review text",
+      "product": "Product bought",
+      "product_info": "For example: size, offer.",
+      "topics": "Topics",
+      "topics_info": "Comma separated. They create the section filters.",
+      "verified": "Verified purchase",
+      "verified_info": "Tick only when the order was found."
+    },
+    "marquee": {
+      "name": "Scrolling band",
+      "text": "Text",
+      "text_info": "Read only once by screen readers. Empty: section hidden.",
+      "separator": "Separator",
+      "uppercase": "Uppercase",
+      "text_size": "Text size",
+      "speed": "Loop duration",
+      "speed_info": "Longer means slower. Stopped by default when the visitor asks for reduced motion; the pause button is always visible."
+    },
+    "quick_add": {
+      "name": "Video and quick add",
+      "sales_open_info": "Off: the \"Notify me at launch\" button links to the sign-up form.",
+      "signup_anchor": "Sign-up anchor",
+      "show_link": "\"See the full page\" link",
+      "header_video": "Video",
+      "video": "Video",
+      "video_info": "Empty: first product video, otherwise photos only. Always muted.",
+      "video_autoplay": "Autoplay",
+      "video_autoplay_info": "Muted, looped, with a visible pause button; never when the visitor asks for reduced motion."
+    }
+  },
+  "icons": {
+    "label": "Icon",
+    "none": "None",
+    "parcel": "Parcel (delivery)",
+    "return": "Return",
+    "lock": "Padlock (payment)",
+    "wash": "Washing",
+    "tape": "Tape measure",
+    "leaf": "Leaf",
+    "message": "Message",
+    "check": "Check"
+  }
+}

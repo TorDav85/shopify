@@ -1,0 +1,59 @@
+{% comment %}
+  Optional manifesto: one large centred sentence on the light grey surface.
+  Hidden while the text is empty;
+  the section can also be removed or hidden in the editor.
+{% endcomment %}
+
+{%- if section.settings.text != blank -%}
+  <div class="manifesto section-block">
+    <div class="manifesto__frame">
+      <p class="manifesto__text">{{ section.settings.text | escape }}</p>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .manifesto__frame {
+    display: flex;
+    justify-content: center;
+    padding: 56px 24px;
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .manifesto__text {
+    max-width: 24ch;
+    font-family: var(--font-heading--family);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 990px) {
+    .manifesto__frame {
+      padding: 96px 64px;
+    }
+
+    .manifesto__text {
+      font-size: 44px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.manifesto.name",
+  "class": "section-home-manifesto",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.common.text",
+      "default": "Chaque matière est listée. Aucune promesse qu'on ne peut pas prouver."
+    }
+  ],
+  "presets": [{ "name": "t:sections.manifesto.name" }]
+}
+{% endschema %}

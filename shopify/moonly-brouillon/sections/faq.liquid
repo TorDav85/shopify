@@ -1,0 +1,132 @@
+{% comment %}
+  FAQ: numbered title on the left, native <details> rows on the right with
+  a plus that turns into a cross, then a WhatsApp contact link.
+{% endcomment %}
+
+<section class="faq band full-width" id="faq">
+  <div class="faq__grid">
+    <h2 class="heading faq__title">
+      {%- if section.settings.number != blank -%}
+        <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+      {%- endif -%}
+      {{ section.settings.title | escape }}
+    </h2>
+
+    <div class="faq__list">
+      {%- for block in section.blocks -%}
+        <details class="faq__item {% if forloop.first %}rule-top--strong{% endif %} rule-top" {{ block.shopify_attributes }}>
+          <summary class="faq__question">
+            {{ block.settings.question | escape }}
+            {% render 'icon', name: 'plus', class: 'faq__plus' %}
+          </summary>
+          <div class="faq__answer muted">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+
+      {%- if section.settings.contact_label != blank -%}
+        <a class="faq__contact" href="{{ section.settings.contact_link | default: '#' }}">
+          {% render 'icon', name: 'whatsapp' %}
+          {{ section.settings.contact_label | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .faq__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 4rem;
+  }
+
+  .faq__title {
+    flex: 1 1 18.75rem;
+  }
+
+  .faq__list {
+    flex: 2 1 32.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .faq__item {
+    padding-block: 1.125rem;
+  }
+
+  .faq__item:last-of-type {
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .faq__question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__plus {
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+
+  .faq__item[open] .faq__plus {
+    transform: rotate(45deg);
+  }
+
+  .faq__answer {
+    margin-top: 0.625rem;
+  }
+
+  .faq__contact {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "class": "section-faq",
+  "settings": [
+    { "type": "text", "id": "number", "label": "Numéro", "default": "06" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Questions" },
+    { "type": "text", "id": "contact_label", "label": "Lien de contact", "default": "Une autre question ? Écrivez-nous sur WhatsApp" },
+    { "type": "url", "id": "contact_link", "label": "Lien WhatsApp", "info": "Format : https://wa.me/33XXXXXXXXX" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Combien de temps peut-on la porter ?" },
+        { "type": "richtext", "id": "answer", "label": "Réponse", "default": "<p>[Selon vos tests et la notice]</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "question", "settings": { "question": "Combien de temps peut-on la porter ?", "answer": "<p>[Selon vos tests et la notice]</p>" } },
+        { "type": "question", "settings": { "question": "Comment la laver ?", "answer": "<p>Rinçage à l'eau froide, puis [vos consignes de lavage].</p>" } },
+        { "type": "question", "settings": { "question": "Quelle taille choisir ?", "answer": "<p>Mesurez votre tour de taille et de hanches, puis reportez-vous au guide des tailles.</p>" } },
+        { "type": "question", "settings": { "question": "Puis-je la retourner ?", "answer": "<p>Pour des raisons d'hygiène : [vos conditions, par exemple produit non porté et sous emballage scellé].</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

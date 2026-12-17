@@ -1,0 +1,1103 @@
+{% comment %}
+  Moonly product page.
+
+  Desktop: thumbnails and a large photo on the left; on the right the path,
+  title, price, three benefits, short description ("Lire plus"), colour and
+  size chips, the "x1 / x3" offer tiles, quantity, add to cart and the
+  collapsible rows. A reassurance strip runs under both columns.
+  Mobile: the photos swipe, everything else follows in one column.
+
+  Without a product (home page alternate templates such as
+  /?view=demo-la-classique) it shows the demonstration model chosen in
+  "Modèle de démonstration", so the page can be previewed before the product
+  exists in Shopify. The buy button is then inactive.
+{% endcomment %}
+
+{%- liquid
+  assign demo = false
+  if product == blank
+    assign demo = true
+  endif
+
+  assign guide_html = section.settings.size_guide_content
+  if section.settings.size_guide_page != blank
+    assign guide_html = section.settings.size_guide_page.content
+  endif
+
+  if demo
+    capture demo_raw
+      render 'demo-product-data', handle: section.settings.demo_handle
+    endcapture
+    assign demo_fields = demo_raw | strip | split: '~'
+    assign p_handle = section.settings.demo_handle
+    assign p_title = demo_fields[0]
+    assign p_type = demo_fields[1]
+    assign p_price_cents = demo_fields[2] | times: 1
+    assign p_price = p_price_cents | money
+    assign demo_colors = demo_fields[3] | split: '|'
+    assign p_description = demo_fields[4]
+    assign demo_sizes = 'XS/34,S/36,M/38,L/40,XL/42,2XL/44' | split: ','
+  else
+    assign current_variant = product.selected_or_first_available_variant
+    assign p_handle = product.handle
+    assign p_title = product.title
+    assign p_type = product.type
+    assign p_price_cents = current_variant.price
+    assign p_price = current_variant.price | money
+    assign p_description = product.description
+  endif
+
+  assign type_handle = p_type | handle
+  assign type_url = routes.collections_url | append: '/' | append: type_handle
+  if collections[type_handle].id == blank
+    assign type_url = routes.all_products_collection_url
+  endif
+
+  assign gallery_images = nil
+  if demo == false
+    assign gallery_images = product.media | where: 'media_type', 'image'
+  endif
+  capture fallback_raw
+    render 'product-photos', handle: p_handle
+  endcapture
+  assign fallback_photos = fallback_raw | strip | split: ','
+
+  assign show_pack = false
+  if section.settings.show_pack and type_handle != 'trios'
+    assign show_pack = true
+  endif
+
+  assign form_id = 'ProductForm-' | append: section.id
+
+  # Marketing of this model (snippets/product-marketing.liquid): tagline,
+  # badge and benefits. Empty for an unknown product: editor settings apply.
+  capture mk_raw
+    render 'product-marketing', handle: p_handle
+  endcapture
+  assign mk = mk_raw | strip | split: '~'
+  assign mk_benefits = mk[2] | split: '^'
+
+  # Trio saving against this product's own price: (3 × price − trio) / (3 × price).
+  assign trio_cents = settings.price_trio | remove: '€' | strip | replace: ',', '.' | times: 100 | round
+  assign three_cents = p_price_cents | times: 3
+  assign saving_cents = three_cents | minus: trio_cents
+  assign saving_pct = saving_cents | times: 100.0 | divided_by: three_cents | round
+-%}
+
+<moonly-product class="pp full-width" data-section="{{ section.id }}"{% if demo %} data-demo{% endif %}>
+  <div class="pp__grid">
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="pp__gallery">
+      <ul class="pp__thumbs" role="list">
+        {%- if gallery_images.size > 0 -%}
+          {%- for media in gallery_images -%}
+            <li>
+              <button type="button" class="pp__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="Photo {{ forloop.index }}">
+                {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for photo in fallback_photos -%}
+            <li>
+              <button type="button" class="pp__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="Photo {{ forloop.index }}">
+                <img src="{{ photo | strip | asset_url }}" alt="" width="160" height="200" loading="lazy">
+              </button>
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      <div class="pp__stage">
+        {%- if p_type != blank -%}
+          <span class="pp__badge mono">{{ p_type | escape }}</span>
+        {%- endif -%}
+        <ul class="pp__track" role="list" tabindex="0" aria-label="Photos de {{ p_title | escape }}" data-track>
+          {%- if gallery_images.size > 0 -%}
+            {%- for media in gallery_images -%}
+              <li class="pp__slide" data-media-id="{{ media.id }}">
+                {%- liquid
+                  assign loading = 'lazy'
+                  if forloop.first
+                    assign loading = 'eager'
+                  endif
+                -%}
+                {{ media.preview_image | image_url: width: 1400 | image_tag: loading: loading, sizes: '(min-width: 990px) 55vw, 100vw', alt: media.alt | default: p_title }}
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for photo in fallback_photos -%}
+              {%- liquid
+                assign slide_color = ''
+                if demo and demo_colors.size > 1
+                  assign slide_color = demo_colors[forloop.index0]
+                endif
+              -%}
+              <li class="pp__slide" data-color="{{ slide_color | escape }}">
+                <img
+                  src="{{ photo | strip | asset_url }}"
+                  alt="{{ p_title | escape }}{% if slide_color != blank %}, {{ slide_color | downcase }}{% endif %}"
+                  width="1080"
+                  height="1350"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                >
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+        <button type="button" class="pp__arrow pp__arrow--prev" data-prev aria-label="Photo précédente">{% render 'icon', name: 'arrow-left', size: 18 %}</button>
+        <button type="button" class="pp__arrow pp__arrow--next" data-next aria-label="Photo suivante">{% render 'icon', name: 'arrow-right', size: 18 %}</button>
+        <p class="pp__counter mono" aria-hidden="true"><span data-current>1</span> / <span data-total></span></p>
+      </div>
+    </div>
+
+    {%- comment -%} Information and buying {%- endcomment -%}
+    <div class="pp__info">
+      <nav class="pp__path mono" aria-label="Fil d'Ariane">
+        <a href="{{ routes.root_url }}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        {%- if p_type != blank -%}
+          <a href="{{ type_url }}">{{ p_type | escape }}</a>
+          <span aria-hidden="true">/</span>
+        {%- endif -%}
+        <span aria-current="page">{{ p_title | escape }}</span>
+      </nav>
+
+      <h1 class="pp__title">{{ p_title | escape }}</h1>
+      {%- if mk[0] != blank -%}
+        <p class="pp__tagline serif">{{ mk[0] | escape }}</p>
+      {%- endif -%}
+
+      <div class="pp__price-row">
+        <span class="pp__price" data-price>{{ p_price }}</span>
+        {%- if demo == false and current_variant.compare_at_price > current_variant.price -%}
+          <s class="pp__compare muted">{{ current_variant.compare_at_price | money }}</s>
+        {%- endif -%}
+        <span class="pp__tax mono muted">TTC</span>
+        {%- if mk[1] != blank -%}
+          <span class="pp__flag mono">{{ mk[1] | escape }}</span>
+        {%- endif -%}
+      </div>
+
+      <ul class="pp__benefits" role="list">
+        {%- for i in (1..3) -%}
+          {%- liquid
+            assign key_icon = 'benefit_' | append: i | append: '_icon'
+            assign key_text = 'benefit_' | append: i | append: '_text'
+            assign benefit_icon = section.settings[key_icon]
+            assign benefit_text = section.settings[key_text]
+            assign mk_index = i | minus: 1
+            if mk_benefits[mk_index] != blank
+              assign benefit_parts = mk_benefits[mk_index] | split: '|'
+              assign benefit_icon = benefit_parts[0]
+              assign benefit_text = benefit_parts[1]
+            endif
+          -%}
+          {%- if benefit_text != blank -%}
+            <li class="pp__benefit">
+              <span class="pp__benefit-icon">{% render 'icon', name: benefit_icon, size: 22 %}</span>
+              <span>{{ benefit_text | escape }}</span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      {%- if p_description != blank -%}
+        <div class="pp__desc" data-desc>
+          <div class="pp__desc-text rte">{{ p_description }}</div>
+          <button type="button" class="pp__more" data-more aria-expanded="false">Lire plus</button>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Options: colour and size {%- endcomment -%}
+      <div class="pp__options">
+        {%- if demo -%}
+          {%- if demo_colors.size > 0 -%}
+            <fieldset class="pp__option" data-option="0">
+              <legend class="pp__legend">Couleur : <strong data-option-value>{{ demo_colors.first }}</strong></legend>
+              <div class="pp__chips">
+                {%- for value in demo_colors -%}
+                  <label class="pp__chip pp__chip--color">
+                    <input type="radio" name="opt0-{{ section.id }}" value="{{ value | escape }}"{% if forloop.first %} checked{% endif %}>
+                    <span class="pp__swatch pp__swatch--{{ value | handle }}" aria-hidden="true"></span>
+                    <span>{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endif -%}
+          <fieldset class="pp__option" data-option="1">
+            <div class="pp__legend-row">
+              <legend class="pp__legend">Taille : <strong data-option-value>M/38</strong></legend>
+              {% render 'size-guide', section_id: section.id, guide_heading: section.settings.size_guide_heading, guide_html: guide_html %}
+            </div>
+            <div class="pp__chips">
+              {%- for value in demo_sizes -%}
+                <label class="pp__chip">
+                  <input type="radio" name="opt1-{{ section.id }}" value="{{ value }}"{% if value == 'M/38' %} checked{% endif %}>
+                  <span>{{ value }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- else -%}
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {%- assign option_name = option.name | downcase -%}
+              {%- assign is_color = false -%}
+              {%- if option_name == 'couleur' or option_name == 'color' -%}
+                {%- assign is_color = true -%}
+              {%- endif -%}
+              {%- assign is_size = false -%}
+              {%- if option.name == section.settings.size_guide_option -%}
+                {%- assign is_size = true -%}
+              {%- endif -%}
+              <fieldset class="pp__option" data-option="{{ forloop.index0 }}">
+                <div class="pp__legend-row">
+                  <legend class="pp__legend">{{ option.name | escape }} : <strong data-option-value>{{ option.selected_value | escape }}</strong></legend>
+                  {%- if is_size -%}
+                    {% render 'size-guide', section_id: section.id, guide_heading: section.settings.size_guide_heading, guide_html: guide_html %}
+                  {%- endif -%}
+                </div>
+                <div class="pp__chips">
+                  {%- for value in option.values -%}
+                    <label class="pp__chip{% if is_color %} pp__chip--color{% endif %}">
+                      <input type="radio" name="opt{{ forloop.parentloop.index0 }}-{{ section.id }}" value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
+                      {%- if is_color -%}<span class="pp__swatch pp__swatch--{{ value | handle }}" aria-hidden="true"></span>{%- endif -%}
+                      <span>{{ value | escape }}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          {%- endunless -%}
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Offer tiles: one, or three at the trio price {%- endcomment -%}
+      {%- if show_pack -%}
+        <fieldset class="pp__pack">
+          <legend class="pp__legend">Offre</legend>
+          <div class="pp__pack-grid">
+            <label class="pp__pack-tile">
+              <input type="radio" name="pack-{{ section.id }}" value="1" checked data-pack>
+              <span class="pp__pack-qty mono">×1</span>
+              <span class="pp__pack-price serif" data-price>{{ p_price }}</span>
+              <span class="pp__pack-note muted">la culotte</span>
+            </label>
+            <label class="pp__pack-tile">
+              <input type="radio" name="pack-{{ section.id }}" value="3" data-pack>
+              <span class="pp__pack-badge mono">−{{ saving_pct }} %</span>
+              <span class="pp__pack-qty mono">×3</span>
+              <span class="pp__pack-price serif">{{ settings.price_trio_each }}</span>
+              <span class="pp__pack-note muted">la culotte, soit {{ settings.price_trio }}</span>
+            </label>
+          </div>
+          {%- if section.settings.pack_note != blank -%}
+            <p class="pp__pack-legal muted">{{ section.settings.pack_note | escape }}</p>
+          {%- endif -%}
+        </fieldset>
+      {%- endif -%}
+
+      {%- if section.settings.delivery_text != blank -%}
+        <p class="pp__delivery">{% render 'icon', name: 'truck', size: 18 %}<span>{{ section.settings.delivery_text | escape }}</span></p>
+      {%- endif -%}
+
+      {%- comment -%} Quantity and add to cart {%- endcomment -%}
+      {%- if demo -%}
+        <div class="pp__buy">
+          <div class="pp__qty">
+            <button type="button" data-qty-minus aria-label="Retirer une">{% render 'icon', name: 'minus', size: 16 %}</button>
+            <input type="number" value="1" min="1" inputmode="numeric" aria-label="Quantité" data-qty>
+            <button type="button" data-qty-plus aria-label="Ajouter une">{% render 'icon', name: 'plus', size: 16 %}</button>
+          </div>
+          <button type="button" class="btn btn--primary pp__add" disabled>
+            Ajouter au panier
+            {% render 'icon', name: 'arrow-right' %}
+          </button>
+        </div>
+        <p class="pp__demo-note muted">Aperçu : l'ajout au panier marchera dès que ce produit sera créé dans Shopify.</p>
+      {%- else -%}
+        {%- form 'product', product, id: form_id, class: 'pp__buy' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+          <div class="pp__qty">
+            <button type="button" data-qty-minus aria-label="Retirer une">{% render 'icon', name: 'minus', size: 16 %}</button>
+            <input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantité" data-qty>
+            <button type="button" data-qty-plus aria-label="Ajouter une">{% render 'icon', name: 'plus', size: 16 %}</button>
+          </div>
+          <button type="submit" name="add" class="btn btn--primary pp__add" data-add{% unless current_variant.available %} disabled{% endunless %}>
+            <span data-add-label>{% if current_variant.available %}Ajouter au panier{% else %}Épuisée{% endif %}</span>
+            {% render 'icon', name: 'arrow-right' %}
+          </button>
+        {%- endform -%}
+        <script type="application/json" data-variants>{{ product.variants | json }}</script>
+      {%- endif -%}
+
+      <div class="pp__details">
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Reassurance strip {%- endcomment -%}
+  <ul class="pp__strip" role="list">
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign key_icon = 'strip_' | append: i | append: '_icon'
+        assign key_text = 'strip_' | append: i | append: '_text'
+      -%}
+      {%- if section.settings[key_text] != blank -%}
+        <li class="pp__strip-item mono">{% render 'icon', name: section.settings[key_icon], size: 20 %}<span>{{ section.settings[key_text] | escape }}</span></li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</moonly-product>
+
+{% stylesheet %}
+  .pp {
+    display: grid;
+    grid-template-columns: var(--content-grid);
+    padding-block: 2rem 0;
+  }
+
+  .pp > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .pp__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+
+  /* Gallery */
+  .pp__gallery {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+    position: sticky;
+    top: 6rem;
+  }
+
+  .pp__thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-height: 42rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .pp__thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-photo);
+    background: var(--color-surface);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  .pp__thumb img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .pp__thumb:hover,
+  .pp__thumb.is-active {
+    opacity: 1;
+  }
+
+  .pp__thumb.is-active {
+    border-color: var(--color-foreground);
+  }
+
+  .pp__stage {
+    position: relative;
+    min-width: 0;
+  }
+
+  .pp__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    border-radius: var(--radius-photo);
+    background: var(--color-surface);
+    scrollbar-width: none;
+  }
+
+  .pp__track::-webkit-scrollbar,
+  .pp__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pp__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .pp__slide img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .pp__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-accent);
+  }
+
+  .pp__arrow {
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+    translate: 0 -50%;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+  }
+
+  .pp__arrow--prev {
+    left: 1rem;
+  }
+
+  .pp__arrow--next {
+    right: 1rem;
+  }
+
+  .pp__arrow[disabled] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pp__counter {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-background);
+  }
+
+  /* Information */
+  .pp__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .pp__path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--color-muted);
+  }
+
+  .pp__path a {
+    text-decoration: none;
+  }
+
+  .pp__title {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    line-height: 1;
+  }
+
+  .pp__tagline {
+    margin-top: -0.75rem;
+    font-size: 1.375rem;
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--color-accent);
+  }
+
+  .pp__flag {
+    margin-left: auto;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .pp__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: -0.5rem;
+  }
+
+  .pp__price {
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pp__benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .pp__benefit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .pp__benefit-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-accent);
+  }
+
+  .pp__desc-text {
+    font-size: 1rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .pp__desc.is-open .pp__desc-text {
+    display: block;
+  }
+
+  .pp__desc-text ul {
+    margin-top: 0.75em;
+  }
+
+  .pp__more {
+    margin-top: 0.375rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .pp__options {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .pp__option,
+  .pp__pack {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .pp__legend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .pp__legend {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .pp__legend-row .pp__legend {
+    margin-bottom: 0;
+  }
+
+  .pp__legend-row + .pp__chips {
+    margin-top: 0.375rem;
+  }
+
+  .pp__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pp__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 3.25rem;
+    min-height: 2.875rem;
+    padding: 0 1rem;
+    justify-content: center;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-background);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .pp__chip input,
+  .pp__pack-tile input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pp__chip:hover {
+    border-color: var(--color-muted);
+  }
+
+  .pp__chip:has(input:checked) {
+    border-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 1px var(--color-foreground);
+  }
+
+  .pp__chip:has(input:focus-visible),
+  .pp__pack-tile:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .pp__chip.is-unavailable {
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+
+  .pp__swatch {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-muted);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+
+  .pp__swatch--noir {
+    background: #161214;
+  }
+
+  .pp__swatch--bordeaux {
+    background: #6b1d2f;
+  }
+
+  .pp__pack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .pp__pack-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-background);
+    cursor: pointer;
+  }
+
+  .pp__pack-tile:has(input:checked) {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 5%, var(--color-background));
+  }
+
+  .pp__pack-price {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .pp__pack-note {
+    font-size: 0.8125rem;
+  }
+
+  .pp__pack-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .pp__pack-legal {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .pp__delivery {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .pp__delivery svg {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  .pp__buy {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .pp__qty {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+  }
+
+  .pp__qty button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 3.25rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .pp__qty input {
+    width: 2.5rem;
+    border: 0;
+    background: none;
+    text-align: center;
+    font-weight: 600;
+    -moz-appearance: textfield;
+  }
+
+  .pp__qty input::-webkit-inner-spin-button,
+  .pp__qty input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .pp__add {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .pp__demo-note {
+    margin-top: -0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .pp__details {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .pp__strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .pp__strip-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    text-align: center;
+  }
+
+  .pp__strip-item svg {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 989px) {
+    .pp__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pp__gallery {
+      position: static;
+      grid-template-columns: 1fr;
+      margin-inline: calc(var(--page-margin) * -1);
+    }
+
+    .pp__thumbs {
+      display: none;
+    }
+
+    .pp__track {
+      border-radius: 0;
+    }
+
+    .pp__arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .pp {
+      padding-block: 0;
+    }
+
+    .pp__benefits {
+      gap: 0.5rem;
+    }
+
+    .pp__benefit {
+      font-size: 0.8125rem;
+    }
+
+    .pp__strip {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+    }
+
+    .pp__strip-item {
+      justify-content: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class MoonlyProduct extends HTMLElement {
+    connectedCallback() {
+      this.track = this.querySelector('[data-track]');
+      this.slides = this.track ? [...this.track.children] : [];
+      this.thumbs = [...this.querySelectorAll('[data-thumb]')];
+      this.qty = this.querySelector('[data-qty]');
+      const variantsEl = this.querySelector('[data-variants]');
+      this.variants = variantsEl ? JSON.parse(variantsEl.textContent) : null;
+
+      const total = this.querySelector('[data-total]');
+      if (total) total.textContent = this.slides.length;
+
+      this.addEventListener('click', (event) => this.onClick(event));
+      this.addEventListener('change', (event) => this.onChange(event));
+      this.track?.addEventListener('scroll', () => this.onScroll(), { passive: true });
+      this.onScroll();
+
+      const desc = this.querySelector('[data-desc]');
+      const text = desc?.querySelector('.pp__desc-text');
+      if (text && text.scrollHeight <= text.clientHeight + 2) {
+        desc.querySelector('[data-more]').hidden = true;
+      }
+    }
+
+    get index() {
+      if (!this.track || !this.track.clientWidth) return 0;
+      return Math.round(this.track.scrollLeft / this.track.clientWidth);
+    }
+
+    goTo(index) {
+      if (!this.track) return;
+      const i = Math.max(0, Math.min(this.slides.length - 1, index));
+      this.track.scrollTo({ left: i * this.track.clientWidth });
+    }
+
+    onScroll() {
+      const i = this.index;
+      this.thumbs.forEach((thumb, n) => thumb.classList.toggle('is-active', n === i));
+      const current = this.querySelector('[data-current]');
+      if (current) current.textContent = i + 1;
+      const prev = this.querySelector('[data-prev]');
+      const next = this.querySelector('[data-next]');
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i >= this.slides.length - 1;
+    }
+
+    onClick(event) {
+      const thumb = event.target.closest('[data-thumb]');
+      if (thumb) return this.goTo(Number(thumb.dataset.thumb));
+      if (event.target.closest('[data-prev]')) return this.goTo(this.index - 1);
+      if (event.target.closest('[data-next]')) return this.goTo(this.index + 1);
+
+      if (event.target.closest('[data-qty-minus]')) return this.setQty(Number(this.qty.value) - 1);
+      if (event.target.closest('[data-qty-plus]')) return this.setQty(Number(this.qty.value) + 1);
+
+      const more = event.target.closest('[data-more]');
+      if (more) {
+        const desc = more.closest('[data-desc]');
+        const open = desc.classList.toggle('is-open');
+        more.setAttribute('aria-expanded', open);
+        more.textContent = open ? 'Lire moins' : 'Lire plus';
+        return;
+      }
+
+      const opener = event.target.closest('[data-guide-open]');
+      if (opener) {
+        document.getElementById(opener.getAttribute('aria-controls'))?.showModal();
+        return;
+      }
+      const closer = event.target.closest('[data-guide-close]');
+      if (closer) {
+        closer.closest('dialog')?.close();
+        return;
+      }
+      if (event.target.matches('dialog[data-guide]')) event.target.close();
+    }
+
+    setQty(value) {
+      if (!this.qty) return;
+      this.qty.value = Math.max(1, value || 1);
+      const pack = this.querySelector(`[data-pack][value="${this.qty.value}"]`);
+      this.querySelectorAll('[data-pack]').forEach((input) => (input.checked = input === pack));
+    }
+
+    onChange(event) {
+      const input = event.target;
+      if (input.matches('[data-pack]')) return this.setQty(Number(input.value));
+      if (input.matches('[data-qty]')) return this.setQty(Number(input.value));
+
+      const fieldset = input.closest('[data-option]');
+      if (!fieldset) return;
+      const label = fieldset.querySelector('[data-option-value]');
+      if (label) label.textContent = input.value;
+
+      const selected = [...this.querySelectorAll('[data-option]')].map(
+        (set) => set.querySelector('input:checked')?.value
+      );
+
+      if (!this.variants) {
+        // Demo: show the photo of the chosen colour.
+        const slide = this.slides.findIndex((s) => s.dataset.color === input.value);
+        if (slide >= 0) this.goTo(slide);
+        return;
+      }
+
+      const variant = this.variants.find((v) => v.options.every((value, i) => value === selected[i]));
+      const button = this.querySelector('[data-add]');
+      const buttonLabel = this.querySelector('[data-add-label]');
+      if (!variant) {
+        button.disabled = true;
+        buttonLabel.textContent = 'Indisponible';
+        return;
+      }
+
+      this.querySelector('[data-variant-id]').value = variant.id;
+      button.disabled = !variant.available;
+      buttonLabel.textContent = variant.available ? 'Ajouter au panier' : 'Épuisée';
+      const price = new Intl.NumberFormat(document.documentElement.lang || 'fr', {
+        style: 'currency',
+        currency: window.Shopify?.currency?.active || 'EUR',
+      }).format(variant.price / 100);
+      this.querySelectorAll('[data-price]').forEach((el) => (el.textContent = price));
+
+      if (variant.featured_media) {
+        const slide = this.slides.findIndex((s) => s.dataset.mediaId === String(variant.featured_media.id));
+        if (slide >= 0) this.goTo(slide);
+      }
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', variant.id);
+      window.history.replaceState({}, '', url);
+    }
+  }
+
+  if (!customElements.get('moonly-product')) customElements.define('moonly-product', MoonlyProduct);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Fiche produit",
+  "blocks": [{ "type": "product-accordion" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "demo_handle",
+      "label": "Modèle de démonstration",
+      "info": "Utilisé seulement sur les pages d'aperçu, quand il n'y a pas de vrai produit.",
+      "options": [
+        { "value": "la-classique", "label": "La Classique" },
+        { "value": "la-plumetis", "label": "La Plumetis" },
+        { "value": "la-taille-haute-dentelle", "label": "La Taille Haute Dentelle" },
+        { "value": "l-asymetrique", "label": "L'Asymétrique" },
+        { "value": "la-seconde-peau", "label": "La Seconde Peau" },
+        { "value": "le-trio-seconde-peau", "label": "Le Trio Seconde Peau" }
+      ],
+      "default": "la-classique"
+    },
+    { "type": "header", "content": "Atouts sous le prix" },
+    {
+      "type": "select", "id": "benefit_1_icon", "label": "Icône 1", "default": "drop",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "benefit_1_text", "label": "Atout 1", "default": "Lavable et réutilisable" },
+    {
+      "type": "select", "id": "benefit_2_icon", "label": "Icône 2", "default": "moon",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "benefit_2_text", "label": "Atout 2", "default": "Se porte comme une culotte classique" },
+    {
+      "type": "select", "id": "benefit_3_icon", "label": "Icône 3", "default": "ruler",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "benefit_3_text", "label": "Atout 3", "default": "Du XS/34 au 2XL/44" },
+    { "type": "header", "content": "Offre ×1 / ×3" },
+    {
+      "type": "checkbox",
+      "id": "show_pack",
+      "label": "Afficher les tuiles ×1 / ×3",
+      "info": "×3 met la quantité à 3. Le prix par culotte vient de Paramètres du thème › Offre et prix. Il faut une remise automatique Shopify pour que le panier applique ce prix.",
+      "default": true
+    },
+    { "type": "text", "id": "pack_note", "label": "Mention sous l'offre", "default": "Le prix trio s'applique dès 3 culottes, modèles et couleurs mélangés." },
+    { "type": "text", "id": "delivery_text", "label": "Ligne de livraison", "default": "Expédiée sous [délai] · Retours [conditions]" },
+    { "type": "header", "content": "Guide des tailles" },
+    { "type": "text", "id": "size_guide_option", "label": "Option qui affiche le guide", "default": "Taille" },
+    { "type": "text", "id": "size_guide_heading", "label": "Titre du guide", "default": "Guide des tailles" },
+    { "type": "richtext", "id": "size_guide_content", "label": "Contenu du guide", "default": "<p>Prenez votre tour de taille et votre tour de hanches, mètre ruban à plat, sans serrer.</p>" },
+    { "type": "page", "id": "size_guide_page", "label": "Ou une page", "info": "Remplace le contenu ci-dessus." },
+    { "type": "header", "content": "Bandeau de réassurance" },
+    {
+      "type": "select", "id": "strip_1_icon", "label": "Icône 1", "default": "lock",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "strip_1_text", "label": "Texte 1", "default": "Paiement sécurisé" },
+    {
+      "type": "select", "id": "strip_2_icon", "label": "Icône 2", "default": "truck",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "strip_2_text", "label": "Texte 2", "default": "Livraison offerte dès [X] €" },
+    {
+      "type": "select", "id": "strip_3_icon", "label": "Icône 3", "default": "return",
+      "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
+    },
+    { "type": "text", "id": "strip_3_text", "label": "Texte 3", "default": "Retours [conditions]" }
+  ],
+  "presets": [{ "name": "Fiche produit" }]
+}
+{% endschema %}

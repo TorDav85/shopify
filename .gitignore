@@ -1,0 +1,13 @@
+# Système
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secrets et réglages locaux
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Dépendances
+node_modules/

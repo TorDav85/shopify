@@ -1,0 +1,379 @@
+{% doc %}
+  Product media carousel (`<media-carousel>`), shared by the product page
+  and the home quick add (`featured-product-video`).
+
+  Mobile: full-bleed horizontal scroll-snap row, one media per view, no
+  rounded corners, images on the light grey surface with their ratio kept.
+  Under the row, round pagination dots (44px targets): each dot is a link
+  to its slide with an accessible name ("Voir la photo : Face"). Dot labels
+  come from the image alt text when it is short, otherwise from the
+  comma-separated `labels` list, otherwise "Photo N". Without JavaScript the
+  dots are plain anchors and the row scrolls natively.
+
+  Optional video first slide (`video`): muted, never autoplayed with sound.
+  With `video_autoplay` it plays muted in a loop (not when the visitor asks
+  for reduced motion), with a visible pause button; otherwise a play button
+  starts it. It pauses when its slide leaves the view. Without JavaScript
+  the native controls are shown. In the theme editor, `video_todo` shows a
+  grey placeholder slide when there is no video.
+
+  @param {product} product - The product whose images are shown
+  @param {string} section_id - The id of the parent section
+  @param {string} [labels] - Comma-separated fallback dot labels (e.g. "Face, Dos, Portée, Tissu")
+  @param {object} [video] - Video (video setting or product video media) shown as the first slide
+  @param {boolean} [video_autoplay] - Muted autoplay loop with a pause button (default false)
+  @param {boolean} [video_todo] - In the editor, show a placeholder slide when `video` is empty
+  @param {boolean} [lazy] - Lazy load every image (sections below the first screen). Default false
+  @param {string} [sizes] - `sizes` attribute of the images. Default for the product page
+
+  @example
+  {% render 'moonly-gallery', product: product, section_id: section.id, labels: 'Face, Dos, Portée, Tissu' %}
+{% enddoc %}
+
+{%- liquid
+  assign gallery_images = product.media | where: 'media_type', 'image'
+  assign fallback_labels = labels | default: '' | split: ','
+  assign gallery_label = 'product.gallery_label' | t: product: product.title
+  assign image_sizes = sizes | default: '(min-width: 990px) 50vw, 100vw'
+  assign show_todo = false
+  if video == blank and video_todo and request.design_mode
+    assign show_todo = true
+  endif
+  assign slide_count = gallery_images.size
+  if video != blank or show_todo
+    assign slide_count = slide_count | plus: 1
+  endif
+  assign video_slide_id = 'Slide-' | append: section_id | append: '-video'
+-%}
+
+<media-carousel
+  class="mp-gallery"
+  data-gallery-root
+  data-play="{{ 'media.play' | t | escape }}"
+  data-pause="{{ 'media.pause' | t | escape }}"
+>
+  <ul
+    class="mp-gallery__track"
+    role="list"
+    tabindex="0"
+    aria-label="{{ gallery_label | escape }}"
+    data-gallery
+  >
+    {%- if video != blank -%}
+      <li class="mp-gallery__slide" id="{{ video_slide_id }}" data-slide>
+        <div class="media-video" data-video {% if video_autoplay %}data-autoplay{% endif %}>
+          {{
+            video
+            | video_tag:
+              class: 'media-video__el',
+              image_size: '1200x',
+              controls: true,
+              muted: true,
+              loop: true,
+              playsinline: true,
+              preload: 'metadata'
+          }}
+          <button type="button" class="media-video__toggle on-dark js-only" data-video-toggle hidden>
+            <svg class="media-video__icon media-video__icon--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l10.5-6.5z"/>
+            </svg>
+            <svg class="media-video__icon media-video__icon--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+            </svg>
+            <span class="visually-hidden" data-video-label>{{ 'media.play' | t }}</span>
+          </button>
+        </div>
+      </li>
+    {%- elsif show_todo -%}
+      <li class="mp-gallery__slide" id="{{ video_slide_id }}" data-slide>
+        <div class="media-video media-video--todo">
+          <p class="media-video__todo">{{ 'media.video_todo' | t }}</p>
+        </div>
+      </li>
+    {%- endif -%}
+
+    {%- for media in gallery_images -%}
+      {%- liquid
+        assign slide_id = 'Slide-' | append: section_id | append: '-' | append: forloop.index
+        assign loading = 'lazy'
+        assign priority = 'auto'
+        if forloop.first and lazy != true and video == blank
+          assign loading = 'eager'
+          assign priority = 'high'
+        endif
+        assign image_alt = media.alt | default: product.title
+      -%}
+      <li class="mp-gallery__slide" id="{{ slide_id }}" data-slide>
+        {{
+          media.preview_image
+          | image_url: width: 1500
+          | image_tag:
+            widths: '375, 560, 750, 1000, 1250, 1500',
+            sizes: image_sizes,
+            loading: loading,
+            fetchpriority: priority,
+            alt: image_alt,
+            class: 'mp-gallery__image'
+        }}
+      </li>
+    {%- else -%}
+      {%- if slide_count == 0 -%}
+        <li class="mp-gallery__slide">
+          {{ 'product-1' | placeholder_svg_tag: 'mp-gallery__image mp-gallery__placeholder' }}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+
+  {%- if slide_count > 1 -%}
+    <ul class="media-dots" role="list" aria-label="{{ 'product.gallery_chips' | t | escape }}">
+      {%- if video != blank or show_todo -%}
+        <li>
+          <a class="media-dots__dot" href="#{{ video_slide_id }}" data-dot aria-current="true">
+            <span class="visually-hidden">{{ 'media.show_video' | t }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+      {%- for media in gallery_images -%}
+        {%- liquid
+          assign slide_id = 'Slide-' | append: section_id | append: '-' | append: forloop.index
+          assign dot_label = ''
+          assign alt_text = media.alt | strip
+          if alt_text != blank and alt_text.size <= 18
+            assign dot_label = alt_text
+          endif
+          if dot_label == ''
+            assign fallback_index = forloop.index0
+            assign fallback = fallback_labels[fallback_index] | strip
+            if fallback != blank
+              assign dot_label = fallback
+            else
+              assign dot_label = 'product.photo_number' | t: number: forloop.index
+            endif
+          endif
+          assign is_first = false
+          if forloop.first and video == blank and show_todo == false
+            assign is_first = true
+          endif
+        -%}
+        <li>
+          <a
+            class="media-dots__dot"
+            href="#{{ slide_id }}"
+            data-dot
+            {% if is_first %}
+              aria-current="true"
+            {% endif %}
+          >
+            <span class="visually-hidden">{{ 'product.show_photo' | t }}{{ dot_label | escape }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</media-carousel>
+
+{% stylesheet %}
+  .mp-gallery {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Mobile: edge to edge (cancels the page margin of the section grid). */
+  .mp-gallery__track {
+    display: flex;
+    margin: 0 calc(var(--page-margin) * -1);
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .mp-gallery__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mp-gallery__track:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .mp-gallery__slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    background: var(--color-surface);
+  }
+
+  .mp-gallery__image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    background-color: var(--color-surface);
+  }
+
+  .media-video {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface);
+  }
+
+  .media-video__el {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-video--todo {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #e9e9e9;
+  }
+
+  .media-video__todo {
+    max-width: 28ch;
+    color: var(--color-text);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* Play / pause: 48px white circle at the bottom left of the video. */
+  .media-video__toggle {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    cursor: pointer;
+  }
+
+  .media-video__icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .media-video__toggle .media-video__icon--pause,
+  .media-video__toggle.is-playing .media-video__icon--play {
+    display: none;
+  }
+
+  .media-video__toggle.is-playing .media-video__icon--pause {
+    display: block;
+  }
+
+  @media (min-width: 990px) {
+    .mp-gallery__track {
+      margin: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('media-carousel')) {
+    class MediaCarousel extends HTMLElement {
+      connectedCallback() {
+        this.track = this.querySelector('[data-gallery]');
+        if (!this.track) return;
+        this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        this.onClick = this.onClick.bind(this);
+        this.addEventListener('click', this.onClick);
+
+        this.setupVideos();
+
+        if ('IntersectionObserver' in window) {
+          this.observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) this.setCurrent(entry.target.id);
+                else this.pauseIn(entry.target);
+              });
+            },
+            { root: this.track, threshold: 0.6 }
+          );
+          this.track.querySelectorAll('[data-slide]').forEach((slide) => this.observer.observe(slide));
+        }
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.onClick);
+        if (this.observer) this.observer.disconnect();
+      }
+
+      onClick(event) {
+        const dot = event.target.closest('[data-dot]');
+        if (dot) {
+          event.preventDefault();
+          const slide = this.querySelector(dot.getAttribute('href'));
+          if (slide) this.scrollToSlide(slide);
+          return;
+        }
+        const toggle = event.target.closest('[data-video-toggle]');
+        if (toggle) {
+          const video = toggle.closest('[data-video]').querySelector('video');
+          if (video.paused) video.play().catch(() => {});
+          else video.pause();
+        }
+      }
+
+      scrollToSlide(slide) {
+        this.track.scrollTo({ left: slide.offsetLeft - this.track.offsetLeft, behavior: this.reduce.matches ? 'auto' : 'smooth' });
+        this.setCurrent(slide.id);
+      }
+
+      setCurrent(slideId) {
+        this.querySelectorAll('[data-dot]').forEach((dot) => {
+          if (dot.getAttribute('href') === '#' + slideId) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      }
+
+      pauseIn(slide) {
+        const video = slide.querySelector('video');
+        if (video && !video.paused) video.pause();
+      }
+
+      // JavaScript runs: the custom play/pause button replaces the native controls.
+      setupVideos() {
+        this.querySelectorAll('[data-video]').forEach((wrapper) => {
+          const video = wrapper.querySelector('video');
+          const toggle = wrapper.querySelector('[data-video-toggle]');
+          if (!video || !toggle) return;
+          const label = toggle.querySelector('[data-video-label]');
+          const strings = {
+            play: this.dataset.play || label.textContent,
+            pause: this.dataset.pause || label.textContent
+          };
+          video.controls = false;
+          video.muted = true;
+          toggle.hidden = false;
+
+          const sync = () => {
+            const playing = !video.paused;
+            toggle.classList.toggle('is-playing', playing);
+            label.textContent = playing ? strings.pause : strings.play;
+          };
+          video.addEventListener('play', sync);
+          video.addEventListener('pause', sync);
+          sync();
+
+          if (wrapper.hasAttribute('data-autoplay') && !this.reduce.matches) {
+            video.play().catch(() => {});
+          }
+        });
+      }
+    }
+
+    customElements.define('media-carousel', MediaCarousel);
+  }
+{% endjavascript %}

@@ -1,0 +1,105 @@
+{% comment %}
+  Blog page: H1 and the list of articles (title link, date, excerpt).
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
+{% endcomment %}
+
+<div class="blog-page page-narrow">
+  <h1 class="page-title">{{ blog.title | escape }}</h1>
+
+  {%- paginate blog.articles by 10 -%}
+    <ul class="blog-page__list" role="list">
+      {%- for article in blog.articles -%}
+        <li class="blog-card">
+          {%- if article.image -%}
+            <div class="blog-card__media">
+              {{
+                article.image
+                | image_url: width: 1200
+                | image_tag:
+                  widths: '375, 560, 750, 1000, 1200',
+                  sizes: '(min-width: 760px) 720px, calc(100vw - 40px)',
+                  loading: 'lazy',
+                  alt: '',
+                  class: 'blog-card__image'
+              }}
+            </div>
+          {%- endif -%}
+          <h2 class="blog-card__title">
+            <a class="blog-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
+          </h2>
+          {%- assign date = article.published_at | time_tag: format: 'date' -%}
+          <p class="blog-card__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+          {%- if article.excerpt != blank -%}
+            <div class="blog-card__excerpt">{{ article.excerpt }}</div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</div>
+
+{% stylesheet %}
+  .blog-page__list {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .blog-card__media {
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: var(--color-surface);
+  }
+
+  .blog-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .blog-card__title {
+    font-size: 26px;
+  }
+
+  .blog-card__link {
+    text-decoration: none;
+  }
+
+  .blog-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .blog-card:hover .blog-card__link {
+    text-decoration: underline;
+  }
+
+  .blog-card__meta {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .blog-card__excerpt {
+    color: var(--color-text-secondary);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.blog",
+  "settings": []
+}
+{% endschema %}

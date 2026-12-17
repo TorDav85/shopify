@@ -1,0 +1,396 @@
+{
+  "general": {
+    "404": "Page introuvable",
+    "article": "Article",
+    "block": "Bloc",
+    "blog": "Blog",
+    "cart": "Panier",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Carte de collection",
+    "collections_grid": "Grille de collections",
+    "colors": "Couleurs",
+    "column": "Colonne",
+    "content": "Contenu",
+    "custom_section": "Section personnalisée",
+    "fonts": "Polices",
+    "footer": "Pied de page",
+    "group": "Groupe",
+    "header": "En-tête",
+    "layout": "Mise en page",
+    "main": "Principal",
+    "page": "Page",
+    "password": "Mot de passe",
+    "primary": "Principale",
+    "product": "Produit",
+    "row": "Ligne",
+    "search": "Recherche",
+    "secondary": "Secondaire",
+    "section": "Section",
+    "settings": "Réglages",
+    "sidebar": "Barre latérale",
+    "text": "Texte",
+    "theme": "Thème",
+    "typography": "Typographie",
+    "radius": "Arrondis",
+    "offer": "Offre produit",
+    "navigation": "Navigation"
+  },
+  "labels": {
+    "alignment": "Alignement",
+    "background": "Arrière-plan",
+    "foreground": "Premier plan",
+    "grid_gap": "Espacement de la grille",
+    "grid_item_width": "Largeur des éléments",
+    "layout_direction": "Direction",
+    "menu": "Menu",
+    "padding": "Marge intérieure",
+    "page_margin": "Marge de page",
+    "page_width": "Largeur de page",
+    "show_payment_icons": "Afficher les moyens de paiement",
+    "text_style": "Style de texte",
+    "text": "Texte",
+    "heading_font": "Police titres",
+    "body_font": "Police texte",
+    "radius_card": "Arrondi des encarts",
+    "color_error": "Erreur (toujours avec icône et texte)",
+    "color_rule": "Filet (séparateurs décoratifs uniquement)",
+    "format_option_name": "Nom de l'option de formule",
+    "size_option_name": "Nom de l'option de taille",
+    "cart_empty_product": "Produit proposé quand le panier est vide",
+    "cart_free_shipping_threshold": "Seuil de livraison offerte (€)",
+    "logo": "Logo",
+    "nav_product": "Produit principal (La Culotte Noire)",
+    "page_size_guide": "Page Guide des tailles",
+    "page_care": "Page Entretien",
+    "page_faq": "Page Questions (FAQ)",
+    "page_shipping": "Page Livraison et retours",
+    "page_contact": "Page Contact",
+    "color_background": "Fond",
+    "color_text": "Texte",
+    "color_text_secondary": "Texte secondaire",
+    "color_surface": "Surface (fond des photos, encarts)",
+    "color_control_border": "Bord de contrôle (champs, pastilles, lignes d'offre)",
+    "color_button": "Bouton plein",
+    "color_button_text": "Texte du bouton plein",
+    "show_search": "Afficher la recherche",
+    "show_account": "Afficher le lien Mon compte",
+    "transparent_home": "En-tête transparent sur l'accueil"
+  },
+  "options": {
+    "alignment": {
+      "left": "Gauche",
+      "center": "Centre",
+      "right": "Droite"
+    },
+    "direction": {
+      "horizontal": "Horizontale",
+      "vertical": "Verticale"
+    },
+    "page_width": {
+      "narrow": "Étroite",
+      "wide": "Large"
+    },
+    "size": {
+      "large": "Grand",
+      "small": "Petit"
+    },
+    "text_style": {
+      "title": "Titre",
+      "subtitle": "Sous-titre",
+      "normal": "Texte normal"
+    }
+  },
+  "info": {
+    "heading_font": "Par défaut : Archivo, graisse 700 (même famille que le texte).",
+    "body_font": "Par défaut : Archivo, graisse 400 (500 et 700 chargées pour les prix, boutons et titres).",
+    "colors": "Palette monochrome « Moonly épurée », sans couleur d'accent. Gardez un contraste d'au moins 4,5:1 pour le texte et 3:1 pour les bords de contrôle.",
+    "offer": "Le trio est lu dans une option du produit. Les valeurs contenant « unit » (unité) sont l'offre à l'unité, celles contenant « trio » sont le trio. Sans cette option, le choix de formule est masqué.",
+    "cart_empty_product": "Destination du bouton du panier vide.",
+    "cart_free_shipping_threshold": "Laissez vide pour masquer la barre de livraison offerte. Doit correspondre aux tarifs saisis dans Paramètres > Expédition.",
+    "navigation": "Utilisés par le menu mobile et le pied de page quand aucun menu n'est choisi (ou si le menu est vide), par la page 404 et par les liens de l'accueil. Un lien n'apparaît que si sa page est choisie.",
+    "header_menu": "Par défaut « main-menu ». Vide ou sans lien : liens de secours de Paramètres du thème > Navigation.",
+    "radius_card": "Lignes d'offre, encarts et volets. Les photos restent sans arrondi, les boutons et champs en pilule.",
+    "logo": "Sans logo : nom de la boutique en gras. Sur l'en-tête transparent de l'accueil, le logo est affiché en blanc.",
+    "show_account": "Visible seulement si les comptes clients sont activés.",
+    "transparent_home": "Seulement quand la première section de l'accueil est un héros avec photo ou vidéo. L'en-tête redevient blanc au défilement."
+  },
+  "blocks": {
+    "accordion": {
+      "name": "Volet",
+      "heading": "Titre",
+      "content": "Contenu",
+      "content_info": "Masqué pour les clientes tant qu'il est vide. Peut être relié à un métachamp du produit."
+    },
+    "launch_notify": {
+      "name": "M'avertir du lancement",
+      "heading": "Titre",
+      "heading_info": "Vide : « M'avertir du lancement ».",
+      "text": "Texte",
+      "tag": "Balise client",
+      "tag_info": "Ajoutée à chaque inscription (Clients > filtrer par balise).",
+      "consent": "Mention de consentement",
+      "consent_info": "Obligatoire : expliquez l'usage de l'adresse et ajoutez le lien vers la politique de confidentialité.",
+      "style": "Présentation",
+      "style_stacked": "Champ puis bouton noir",
+      "style_inline": "Champ pilule avec bouton flèche"
+    },
+    "materials": {
+      "name": "Matières",
+      "heading": "Titre",
+      "info": "Une ligne par bloc « Matière » (nom + composition en %), affichée en liste de définitions. Ne saisir qu'une certification réellement détenue, avec sa référence."
+    },
+    "material": {
+      "name": "Matière",
+      "material_name": "Nom de la matière",
+      "material_name_info": "[À CONFIRMER] Uniquement une matière validée.",
+      "share": "Composition en %",
+      "share_info": "Par exemple : 50 %. La ligne s'affiche quand les deux champs sont remplis."
+    },
+    "guarantees": {
+      "name": "Garanties",
+      "heading": "Titre",
+      "certification_info": "Ne saisir qu'une certification réellement détenue, avec sa référence."
+    },
+    "guarantee": {
+      "name": "Garantie",
+      "text": "Texte court",
+      "text_info": "Ne saisir qu'une certification réellement détenue, avec sa référence. Masquée si vide."
+    }
+  },
+  "sections": {
+    "product": {
+      "name": "Fiche produit Moonly",
+      "header_sales": "Ventes",
+      "sales_open": "Ventes ouvertes",
+      "sales_open_info": "Désactivé : le bouton d'ajout et la barre d'achat sont remplacés par le formulaire « M'avertir du lancement ».",
+      "show_tax_note": "Afficher « Prix TTC »",
+      "show_tax_note_info": "Affiché seulement si les prix incluent les taxes (Paramètres > Taxes).",
+      "header_content": "Contenu",
+      "eyebrow": "Surtitre",
+      "usage_heading": "Titre de l'encart d'usage",
+      "usage_text": "Texte de l'encart d'usage",
+      "usage_text_info": "L'encart est masqué tant qu'il est vide. Uniquement des informations validées.",
+      "reassurance_1": "Réassurance, ligne 1",
+      "reassurance_2": "Réassurance, ligne 2",
+      "reassurance_info": "Masquée si vide. Uniquement des informations validées (livraison, retours…).",
+      "header_gallery": "Galerie",
+      "gallery_labels": "Noms des photos (points de pagination)",
+      "gallery_labels_info": "Noms lus par les lecteurs d'écran sur les points sous la galerie, dans l'ordre, quand une photo n'a pas de texte alternatif court (18 caractères max).",
+      "header_size_guide": "Guide des tailles",
+      "size_guide_page": "Page du guide des tailles",
+      "size_guide_page_info": "Prioritaire sur le texte ci-dessous ; garde le lien utilisable sans JavaScript.",
+      "size_guide_content": "Texte du guide des tailles",
+      "header_heading": "En-tête de la fiche",
+      "header_markers": "Repères sous le titre",
+      "markers_info": "Jusqu'à 3 pastilles courtes, masquées si vides. Si le métachamp produit custom.reperes (liste de textes) est rempli, il remplace ces textes. L'icône n° 1 va au 1er repère, etc. Uniquement des informations validées.",
+      "marker_1": "Repère 1",
+      "marker_2": "Repère 2",
+      "marker_3": "Repère 3",
+      "marker_icon_1": "Icône du repère 1",
+      "marker_icon_2": "Icône du repère 2",
+      "marker_icon_3": "Icône du repère 3",
+      "header_offer": "Formules (unité / trio)",
+      "badge_unit": "Badge de l'unité",
+      "badge_trio": "Badge du trio",
+      "badge_info": "Pastille prune sur la ligne de la formule, lue avec son nom. Vide : pas de badge. Pas de remise, d'urgence ni de rareté non vérifiées.",
+      "trio_image": "Vignette dédiée du trio",
+      "trio_image_info": "Vide : image de la variante trio, sinon image principale du produit. Vignette décorative (le libellé nomme déjà la formule).",
+      "header_reassurance": "Réassurance sous le bouton",
+      "reassurance_3": "Réassurance, ligne 3",
+      "reassurance_icon_1": "Icône de la ligne 1",
+      "reassurance_icon_2": "Icône de la ligne 2",
+      "reassurance_icon_3": "Icône de la ligne 3",
+      "header_shipping": "Date d'expédition estimée",
+      "shipping_info": "Calculée dans le navigateur, sous le bouton d'ajout. Masquée si le délai est vide, si la taille choisie est épuisée ou si les ventes sont fermées.",
+      "ship_show": "Afficher l'estimation",
+      "ship_cutoff_hour": "Heure limite de commande",
+      "ship_prep_days": "Délai de préparation (jours ouvrés)",
+      "ship_prep_days_info": "[À CONFIRMER] Vide : estimation masquée. 0 : expédiée le jour même si la commande arrive avant l'heure limite.",
+      "ship_days": "Jours d'expédition",
+      "ship_days_info": "Abréviations séparées par des virgules : lun, mar, mer, jeu, ven, sam, dim.",
+      "ship_timezone": "Fuseau horaire",
+      "ship_timezone_info": "Identifiant IANA, par exemple Europe/Paris.",
+      "ship_holidays": "Jours fériés et fermetures",
+      "ship_holidays_info": "Dates au format AAAA-MM-JJ, séparées par des virgules ou des retours à la ligne. Vide : seuls les jours non expédiés (week-end) sont exclus."
+    },
+    "cart_drawer": {
+      "name": "Panier latéral"
+    },
+    "common": {
+      "heading": "Titre",
+      "title": "Titre",
+      "text": "Texte",
+      "text_confirm_info": "Masqué pour les clientes tant qu'il est vide. Uniquement des informations validées.",
+      "page_fallback_info": "Vide : page choisie dans Paramètres du thème > Navigation."
+    },
+    "announcement": {
+      "name": "Bandeau d'annonce",
+      "show": "Afficher le bandeau",
+      "text": "Texte",
+      "link_signup": "Lien vers l'inscription au lancement",
+      "anchor": "Ancre de l'inscription",
+      "anchor_info": "Identique à l'ancre de la section Inscription de l'accueil (sans #)."
+    },
+    "footer": {
+      "text": "Texte sous le nom de la boutique",
+      "text_info": "Facultatif. Uniquement des informations validées.",
+      "menu_block": "Colonne de menu",
+      "menu_title": "Titre de la colonne",
+      "menu_info": "Vide ou sans lien : liens de secours ci-dessous.",
+      "fallback": "Liens de secours",
+      "fallback_shop": "Boutique (produit, panier)",
+      "fallback_help": "Aide (guide des tailles, entretien, questions, livraison et retours, contact)",
+      "fallback_legal": "Légal (politiques existantes)",
+      "fallback_none": "Aucun"
+    },
+    "page": {
+      "show_help_links": "Afficher l'encart « Besoin d'aide ? »",
+      "show_help_links_info": "Liens vers les pages d'aide de Paramètres du thème > Navigation."
+    },
+    "hero": {
+      "name": "Accueil : héros",
+      "eyebrow": "Surtitre",
+      "heading": "Titre principal (H1)",
+      "heading_info": "Seul titre de niveau 1 de l'accueil.",
+      "subheading": "Sous-titre",
+      "button_label": "Texte du bouton",
+      "button_anchor": "Ancre de destination",
+      "button_anchor_info": "Identifiant de la section Inscription (sans #).",
+      "image": "Image",
+      "image_info": "Pleine largeur, environ 85 % de la hauteur de l'écran sur mobile. Le texte alternatif se règle sur l'image (Contenu > Fichiers). Sans image ni vidéo : fond gris clair et texte noir.",
+      "subheading_below_mobile": "Sous-titre sous l'image sur mobile",
+      "subheading_below_mobile_info": "Plus lisible quand le sous-titre dépasse deux lignes.",
+      "header_media": "Photo ou vidéo",
+      "video": "Vidéo (facultative)",
+      "video_info": "Muette, en boucle, avec bouton pause visible. Lecture automatique désactivée si la visiteuse demande moins d'animations.",
+      "overlay_opacity": "Voile sombre",
+      "overlay_opacity_info": "Assombrit la photo pour garder le texte blanc lisible (un dégradé sombre fixe s'ajoute derrière le texte)."
+    },
+    "steps": {
+      "name": "Accueil : comment ça marche",
+      "step": "Étape"
+    },
+    "featured_product": {
+      "name": "Produit mis en avant",
+      "product": "Produit",
+      "product_info": "Vide : produit de Paramètres du thème > Navigation. Prix lus sur les variantes ; prix par culotte du trio calculé (÷ 3).",
+      "eyebrow": "Surtitre"
+    },
+    "layers": {
+      "name": "Accueil : ce qu'il y a dedans",
+      "layer": "Couche",
+      "title_info": "Section masquée tant qu'aucune couche n'a de titre. Matières validées uniquement."
+    },
+    "size_cta": {
+      "name": "Accueil : votre taille",
+      "page": "Page du guide des tailles"
+    },
+    "reassurance": {
+      "name": "Réassurance",
+      "line": "Ligne",
+      "heading_info": "Vide : titre lu seulement par les lecteurs d'écran (« En bref », ou « Infos pratiques » pour la bande).",
+      "layout": "Mise en page",
+      "layout_info": "« Bande » : version compacte, à placer juste sous le héros.",
+      "layout_rows": "Lignes (En bref)",
+      "layout_band": "Bande sous le héros",
+      "band_preset": "Bande de réassurance"
+    },
+    "manifesto": {
+      "name": "Manifeste"
+    },
+    "signup": {
+      "name": "Inscription au lancement",
+      "anchor": "Ancre (identifiant)",
+      "anchor_info": "Sans #. Le bouton du héros et le bandeau d'annonce pointent ici."
+    },
+    "faq": {
+      "name": "Questions fréquentes",
+      "title_mode": "Titre affiché",
+      "title_mode_heading": "Titre de section (H2)",
+      "title_mode_page": "Titre de la page (H1)",
+      "title_mode_info": "« Titre de la page » : pour le modèle de page FAQ.",
+      "show_page_content": "Afficher le contenu de la page",
+      "show_all_link": "Lien « Toutes les questions »",
+      "faq_page": "Page FAQ",
+      "show_contact": "Lien vers la page Contact",
+      "structured_data": "Données structurées FAQPage",
+      "structured_data_info": "Seulement les questions qui ont une réponse. À activer sur la page FAQ uniquement.",
+      "group": "Titre de groupe",
+      "question": "Question",
+      "question_label": "Question",
+      "answer": "Réponse",
+      "answer_info": "Vide : question masquée pour les clientes."
+    },
+    "size_guide_page": {
+      "name": "Guide des tailles",
+      "eyebrow": "Surtitre",
+      "method_heading": "Titre de la méthode",
+      "table_heading": "Titre du tableau",
+      "table_heading_info": "Le tableau se colle dans le contenu de la page (Boutique en ligne > Pages).",
+      "step": "Étape de mesure"
+    },
+    "contact": {
+      "name": "Formulaire de contact",
+      "fallback_heading": "Titre si la page n'en a pas",
+      "privacy_note": "Mention sous le formulaire",
+      "privacy_note_info": "Obligatoire : usage des données et lien vers la politique de confidentialité."
+    },
+    "reviews": {
+      "name": "Avis clientes",
+      "intro_info": "Uniquement de vrais avis de clientes, dont vous gardez la trace. Section masquée tant qu'aucun avis n'est complet (prénom, texte, note).",
+      "source": "Source des avis",
+      "source_manual": "Saisis à la main (blocs Avis)",
+      "source_app": "App d'avis (bloc d'app)",
+      "structured_data_info": "Aucune donnée structurée (JSON-LD Review ou AggregateRating) n'est générée pour les avis saisis à la main : Google peut les juger non vérifiables et non conformes. Pour des étoiles dans les résultats de recherche, utilisez une app d'avis qui gère ses propres données.",
+      "review": "Avis",
+      "review_info": "Affiché seulement avec un prénom, un texte et une note.",
+      "author": "Prénom et initiale",
+      "author_info": "Par exemple : Prénom N.",
+      "date": "Date",
+      "date_info": "Format AAAA-MM-JJ, affichée en toutes lettres.",
+      "rating": "Note",
+      "rating_unset": "À renseigner",
+      "text": "Texte de l'avis",
+      "product": "Produit acheté",
+      "product_info": "Par exemple : taille, formule.",
+      "topics": "Sujets",
+      "topics_info": "Séparés par des virgules. Ils créent les filtres de la section.",
+      "verified": "Achat vérifié",
+      "verified_info": "Cochez seulement si la commande a été retrouvée."
+    },
+    "marquee": {
+      "name": "Bandeau défilant",
+      "text": "Texte",
+      "text_info": "Lu une seule fois par les lecteurs d'écran. Vide : section masquée.",
+      "separator": "Séparateur",
+      "uppercase": "Majuscules",
+      "text_size": "Taille du texte",
+      "speed": "Durée d'un tour",
+      "speed_info": "Plus la durée est longue, plus le défilement est lent. Arrêté par défaut si la visiteuse demande moins d'animations ; bouton pause toujours visible."
+    },
+    "quick_add": {
+      "name": "Vidéo et achat rapide",
+      "sales_open_info": "Désactivé : le bouton « M'avertir du lancement » renvoie vers l'inscription.",
+      "signup_anchor": "Ancre de l'inscription",
+      "show_link": "Lien « Voir la fiche complète »",
+      "header_video": "Vidéo",
+      "video": "Vidéo",
+      "video_info": "Vide : première vidéo du produit, sinon seulement les photos. Toujours muette.",
+      "video_autoplay": "Lecture automatique",
+      "video_autoplay_info": "Muette, en boucle, avec bouton pause visible ; jamais si la visiteuse demande moins d'animations."
+    }
+  },
+  "icons": {
+    "label": "Icône",
+    "none": "Aucune",
+    "parcel": "Colis (livraison)",
+    "return": "Retour",
+    "lock": "Cadenas (paiement)",
+    "wash": "Lessive",
+    "tape": "Mètre ruban",
+    "leaf": "Feuille",
+    "message": "Message",
+    "check": "Coche"
+  }
+}

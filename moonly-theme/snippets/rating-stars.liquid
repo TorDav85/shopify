@@ -1,0 +1,57 @@
+{% doc %}
+  Five decorative stars filled up to a percentage (e.g. 94 for 4,7 / 5).
+  Always `aria-hidden`: the caller writes the rating as text next to it
+  ("Note : 4 sur 5"), so the stars never carry the information alone.
+
+  @param {number} percent - Filled share, 0 to 100
+  @param {string} [css_class] - Extra class on the wrapper
+
+  @example
+  {% render 'rating-stars', percent: 80 %}
+{% enddoc %}
+
+{%- liquid
+  assign star_path = 'M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z'
+  assign fill_percent = percent | default: 0 | at_least: 0 | at_most: 100
+-%}
+
+<span class="stars {{ css_class }}" aria-hidden="true" style="--stars-fill: {{ fill_percent }}%">
+  <span class="stars__row stars__row--base">
+    {%- for i in (1..5) -%}
+      <svg focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="{{ star_path }}"/></svg>
+    {%- endfor -%}
+  </span>
+  <span class="stars__row stars__row--fill">
+    {%- for i in (1..5) -%}
+      <svg focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="{{ star_path }}"/></svg>
+    {%- endfor -%}
+  </span>
+</span>
+
+{% stylesheet %}
+  .stars {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--color-text);
+    line-height: 0;
+    vertical-align: middle;
+  }
+
+  .stars__row {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .stars__row svg {
+    flex: 0 0 16px;
+  }
+
+  .stars__row--fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--stars-fill);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+{% endstylesheet %}

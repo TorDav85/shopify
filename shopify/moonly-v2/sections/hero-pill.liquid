@@ -1,0 +1,430 @@
+{% comment %}
+  Home hero, night version. The brand name is set very large and a hairline
+  between its two halves opens into a pill-shaped window onto the picture:
+  hairline, slit, full moon, then a wide pill pushing the halves apart.
+  Pure CSS animation; the final state is the rest state, so it shows as-is
+  without animation (theme editor, reduced motion, old browsers).
+{% endcomment %}
+
+<section
+  class="hero-pill full-width{% if request.design_mode %} hero-pill--static{% endif %}"
+  aria-label="{{ section.settings.word_start | append: section.settings.word_end | escape }}"
+>
+  <svg class="hero-pill__lines" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 820 C 300 760, 420 520, 760 470 S 1260 300, 1500 120" />
+    <path d="M-40 860 C 320 800, 470 580, 800 520 S 1280 360, 1500 190" />
+    <path d="M-40 640 C 240 600, 380 430, 640 380 S 1120 210, 1500 40" />
+    <path d="M-40 900 C 360 860, 520 660, 860 600 S 1300 440, 1500 280" />
+    <path d="M-40 560 C 200 520, 360 360, 600 320 S 1080 140, 1500 -20" />
+    <path d="M-40 760 C 280 700, 440 480, 720 430 S 1220 260, 1500 70" />
+  </svg>
+
+  <div class="hero-pill__stage">
+    <h1 class="hero-pill__word">
+      <span class="hero-pill__half">{{ section.settings.word_start | escape }}</span>
+      <span class="hero-pill__pill">
+        {% render 'media',
+          image: section.settings.image,
+          fallback: 'moonly-hero.jpg',
+          alt: section.settings.image_alt,
+          sizes: '(min-width: 750px) 50vw, 100vw',
+          eager: true
+        %}
+        <span class="hero-pill__hairline" aria-hidden="true"></span>
+      </span>
+      <span class="hero-pill__half">{{ section.settings.word_end | escape }}</span>
+    </h1>
+  </div>
+
+  <div class="hero-pill__foot">
+    {%- if section.settings.text != blank -%}
+      <p class="hero-pill__text">{{ section.settings.text | escape }}</p>
+    {%- endif -%}
+    <span class="hero-pill__rule" aria-hidden="true"></span>
+    <div class="hero-pill__actions">
+      {%- if section.settings.secondary_label != blank -%}
+        <a class="hero-pill__link" href="{{ section.settings.secondary_link | default: '#flux' }}">
+          {{- section.settings.secondary_label | escape -}}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.primary_label != blank -%}
+        <a class="btn btn--primary hero-pill__cta" href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}">
+          {{- section.settings.primary_label | escape -}}
+          {% render 'icon', name: 'arrow-right' %}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero-pill {
+    /* One type unit: the size of the word. Everything else is sized from it. */
+    --fs: min(21vh, 14vw);
+    --night: var(--nocturne-night, #151a2e);
+    --moon: var(--nocturne-moon, #ece7db);
+    --ease-open: cubic-bezier(0.45, 0, 0.25, 1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /* Fills the first screen under the announcement bar and the header. */
+    min-height: calc(100svh - 7rem);
+    padding: 2.5rem max(var(--page-margin), calc((100% - var(--page-width)) / 2)) 2.5rem;
+    overflow: clip;
+    background: var(--night);
+    color: var(--moon);
+    border-bottom: 0;
+  }
+
+  .hero-pill__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--moon);
+    stroke-linecap: round;
+    pointer-events: none;
+    opacity: 0.14;
+  }
+
+  .hero-pill__lines path:nth-child(odd) {
+    stroke-width: 1.2;
+  }
+
+  .hero-pill__lines path:nth-child(even) {
+    stroke-width: 2.4;
+  }
+
+  .hero-pill__stage {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero-pill__word {
+    display: flex;
+    align-items: center;
+    gap: 0.085em;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--fs);
+    font-weight: 400;
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+    letter-spacing: -0.045em;
+    line-height: 0.8;
+    white-space: nowrap;
+  }
+
+  .hero-pill__half {
+    display: block;
+    padding-bottom: 0.06em;
+  }
+
+  .hero-pill__pill {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 2.6em;
+    height: 1.3em;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--moon);
+  }
+
+  .hero-pill__pill img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 57%;
+  }
+
+  /* The thin moonlit line seen before the window opens. */
+  .hero-pill__hairline {
+    position: absolute;
+    inset: 0;
+    background: var(--moon);
+    opacity: 0;
+  }
+
+  .hero-pill__foot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+  }
+
+  .hero-pill__text {
+    flex: 0 1 25rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--moon) 78%, transparent);
+  }
+
+  .hero-pill__text::first-letter {
+    float: left;
+    margin: 0.1em 0.12em 0 0;
+    font-family: var(--font-serif);
+    font-size: 2.9em;
+    line-height: 0.8;
+    color: var(--moon);
+  }
+
+  .hero-pill__rule {
+    flex: 1;
+    height: 1px;
+    margin-bottom: 1.75rem;
+    background: color-mix(in srgb, var(--moon) 30%, transparent);
+    transform-origin: center;
+  }
+
+  .hero-pill__actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .hero-pill__link {
+    color: var(--moon);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--moon) 40%, transparent);
+    padding-bottom: 0.125rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .hero-pill__link:hover {
+    border-color: var(--moon);
+  }
+
+  .hero-pill .hero-pill__cta {
+    border-color: var(--moon);
+    border-radius: 999px;
+    background: var(--moon);
+    color: var(--night);
+    padding-inline: 1.75rem 0.5rem;
+  }
+
+  .hero-pill .hero-pill__cta svg {
+    box-sizing: content-box;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: var(--night);
+    color: var(--moon);
+  }
+
+  .hero-pill .hero-pill__cta:hover {
+    border-color: var(--nocturne-clay, #c7a68a);
+    background: var(--nocturne-clay, #c7a68a);
+    color: var(--night);
+  }
+
+  .hero-pill a:focus-visible {
+    outline: 2px solid var(--moon);
+    outline-offset: 3px;
+  }
+
+  /* The reveal: 2.1 s, then everything rests in its final state. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-pill:not(.hero-pill--static) .hero-pill__pill {
+      animation: hero-pill-open 2.1s 0.25s both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__pill img {
+      animation: hero-pill-settle 2.6s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__hairline {
+      animation: hero-pill-hairline 2.1s 0.25s linear both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__word {
+      animation: hero-pill-gap 2.1s 0.25s var(--ease-open) both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__lines {
+      animation: hero-pill-lines 2.1s 0.25s linear both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__text,
+    .hero-pill:not(.hero-pill--static) .hero-pill__actions {
+      animation: hero-pill-rise 0.8s 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__actions {
+      animation-delay: 1.5s;
+    }
+
+    .hero-pill:not(.hero-pill--static) .hero-pill__rule {
+      animation: hero-pill-rule 1.2s 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  @keyframes hero-pill-open {
+    0% {
+      width: 0.012em;
+      clip-path: inset(50% 0);
+      animation-timing-function: linear;
+    }
+    14% {
+      width: 0.012em;
+      clip-path: inset(0);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    30% {
+      width: 0.16em;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    58% {
+      width: 1.3em;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    100% {
+      width: 2.6em;
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes hero-pill-hairline {
+    0%, 14% { opacity: 0.85; }
+    30%, 100% { opacity: 0; }
+  }
+
+  @keyframes hero-pill-settle {
+    from { transform: scale(1.12); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes hero-pill-gap {
+    0%, 14% { gap: 0.026em; }
+    58% { gap: 0.05em; }
+    100% { gap: 0.085em; }
+  }
+
+  @keyframes hero-pill-lines {
+    0%, 45% { opacity: 0; }
+    78%, 100% { opacity: 0.14; }
+  }
+
+  @keyframes hero-pill-rise {
+    from { opacity: 0; transform: translateY(1.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes hero-pill-rule {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Phone: the word stacks, the pill opens vertically between the halves. */
+  @media (max-width: 749px) {
+    .hero-pill {
+      --fs: min(28vw, 13vh);
+      padding: 1.5rem 1.25rem 1.75rem;
+    }
+
+    .hero-pill__word {
+      flex-direction: column;
+      gap: 0.1em;
+    }
+
+    .hero-pill__half {
+      padding: 0;
+    }
+
+    .hero-pill__pill {
+      width: calc(100vw - 2.5rem);
+      height: calc((100vw - 2.5rem) / 1.45);
+    }
+
+    .hero-pill__foot {
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .hero-pill__actions {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+
+    .hero-pill__link {
+      white-space: nowrap;
+    }
+
+    .hero-pill__text {
+      flex-basis: 100%;
+      font-size: 0.875rem;
+    }
+
+    .hero-pill__rule {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-pill:not(.hero-pill--static) .hero-pill__pill {
+        animation-name: hero-pill-open-mobile;
+      }
+
+      .hero-pill:not(.hero-pill--static) .hero-pill__word {
+        animation-name: hero-pill-gap-mobile;
+      }
+    }
+
+    @keyframes hero-pill-open-mobile {
+      0% {
+        height: 1.5px;
+        clip-path: inset(0 50%);
+        animation-timing-function: linear;
+      }
+      14% {
+        height: 1.5px;
+        clip-path: inset(0);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+      }
+      30% {
+        height: calc((100vw - 2.5rem) / 1.45 * 0.1);
+        animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+      }
+      58% {
+        height: calc((100vw - 2.5rem) / 1.45 * 0.55);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      100% {
+        height: calc((100vw - 2.5rem) / 1.45);
+        clip-path: inset(0);
+      }
+    }
+
+    @keyframes hero-pill-gap-mobile {
+      0%, 14% { gap: 0.03em; }
+      100% { gap: 0.1em; }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Héro pilule",
+  "class": "section-hero-pill",
+  "settings": [
+    { "type": "text", "id": "word_start", "label": "Mot, première moitié", "default": "Moon" },
+    { "type": "text", "id": "word_end", "label": "Mot, seconde moitié", "default": "ly" },
+    { "type": "image_picker", "id": "image", "label": "Image dans la pilule", "info": "Vide : le visuel du design. L'image est recadrée au centre, un peu sous le milieu." },
+    { "type": "text", "id": "image_alt", "label": "Description de l'image", "default": "Culotte menstruelle noire posée à plat" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Texte",
+      "default": "Elle se fait oublier du matin au soir, puis se rince, se lave et se reporte. Toute sa composition est affichée, couche par couche."
+    },
+    { "type": "text", "id": "primary_label", "label": "Bouton principal", "default": "Découvrir la culotte" },
+    { "type": "url", "id": "primary_link", "label": "Lien du bouton principal" },
+    { "type": "text", "id": "secondary_label", "label": "Lien secondaire", "default": "Trouver mon flux" },
+    { "type": "url", "id": "secondary_link", "label": "Lien du lien secondaire", "info": "Vide : descend vers la section « Quel flux êtes-vous ? »." }
+  ],
+  "presets": [{ "name": "Héro pilule" }]
+}
+{% endschema %}

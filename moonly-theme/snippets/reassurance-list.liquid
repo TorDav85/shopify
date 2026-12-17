@@ -1,0 +1,155 @@
+{% doc %}
+  Reassurance lines with a decorative icon (moonly-icon), shared by the
+  product page (under the add button), the home band under the hero and the
+  home "En bref" section. Lines with an empty text are skipped; when every
+  line is empty the snippet outputs nothing, so the caller can capture it
+  and hide its wrapper.
+
+  Two sources, use one:
+  - `blocks`: blocks with `settings.text` and `settings.icon` (home sections);
+  - `source` + `prefix`: settings named `<prefix>_1..3` (text) and
+    `<prefix>_icon_1..3` (icon), e.g. the product section.
+
+  @param {object} [blocks] - Blocks holding `settings.text` and `settings.icon`
+  @param {object} [source] - Settings object holding numbered texts and icons (e.g. section.settings)
+  @param {string} [prefix] - Setting id prefix used with `source`, e.g. 'reassurance'
+  @param {string} [layout] - 'stack' (product page), 'band' (home band) or 'rows' (home section). Default 'stack'
+  @param {string} [label] - Accessible name of the list (aria-label)
+
+  @example
+  {% render 'reassurance-list', source: section.settings, prefix: 'reassurance', layout: 'stack' %}
+  {% render 'reassurance-list', blocks: section.blocks, layout: 'band', label: 'En bref' %}
+{% enddoc %}
+
+{%- liquid
+  assign list_layout = layout | default: 'stack'
+-%}
+
+{%- capture items -%}
+  {%- if blocks -%}
+    {%- for block in blocks -%}
+      {%- if block.settings.text == blank -%}
+        {%- continue -%}
+      {%- endif -%}
+      <li class="reassurance-list__item" {{ block.shopify_attributes }}>
+        {%- render 'moonly-icon', name: block.settings.icon, css_class: 'reassurance-list__icon' -%}
+        <span class="reassurance-list__text">{{ block.settings.text }}</span>
+      </li>
+    {%- endfor -%}
+  {%- elsif source -%}
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign text_key = prefix | append: '_' | append: i
+        assign icon_key = prefix | append: '_icon_' | append: i
+        assign line_text = source[text_key]
+      -%}
+      {%- if line_text == blank -%}
+        {%- continue -%}
+      {%- endif -%}
+      <li class="reassurance-list__item">
+        {%- render 'moonly-icon', name: source[icon_key], css_class: 'reassurance-list__icon' -%}
+        <span class="reassurance-list__text">{{ line_text }}</span>
+      </li>
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- assign items = items | strip -%}
+{%- if items != '' -%}
+  <ul
+    class="reassurance-list reassurance-list--{{ list_layout }}"
+    role="list"
+    {% if label != blank %}
+      aria-label="{{ label | escape }}"
+    {% endif %}
+  >
+    {{- items -}}
+  </ul>
+{%- endif -%}
+
+{% stylesheet %}
+  .reassurance-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reassurance-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .reassurance-list__icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 0.15em;
+    color: var(--color-text);
+  }
+
+  .reassurance-list__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Product page, under the add button: compact, ink soft text. */
+  .reassurance-list--stack {
+    gap: 10px;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* Home band under the hero: stacked on mobile, three columns from 750px. */
+  .reassurance-list--band {
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .reassurance-list--band .reassurance-list__icon {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+  }
+
+  .reassurance-list--band .reassurance-list__item {
+    align-items: center;
+  }
+
+  @media (min-width: 750px) {
+    .reassurance-list--band {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+
+  /* Home "En bref" section: rows separated by a rule, two columns on desktop. */
+  .reassurance-list--rows {
+    gap: 0;
+  }
+
+  .reassurance-list--rows .reassurance-list__item {
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 500;
+  }
+
+  .reassurance-list--rows .reassurance-list__icon {
+    margin-top: 0;
+  }
+
+  @media (min-width: 990px) {
+    .reassurance-list--rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+  }
+{% endstylesheet %}

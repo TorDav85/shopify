@@ -1,0 +1,473 @@
+{% comment %}
+  Mobile-first product page for the menstrual underwear product.
+
+  Order on mobile: gallery, title, price (tax included), size picker with
+  size guide, buy button (or launch notification slot), description and
+  editable collapsible rows (composition, care, shipping, returns).
+
+  - The size picker is generated from the product's real Shopify variants.
+  - The add to cart form posts the selected variant id to /cart/add.
+  - When "Sales are open" is off, no buy button is rendered; the static
+    `launch-notify` block (which accepts the Shopify Forms app block) is
+    shown instead.
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'MenstrualProductForm-' | append: section.id
+
+  assign guide_html = section.settings.size_guide_content
+  if section.settings.size_guide_page != blank
+    assign guide_html = section.settings.size_guide_page.content
+  endif
+
+  assign has_compare = false
+  if current_variant.compare_at_price > current_variant.price
+    assign has_compare = true
+  endif
+-%}
+
+<menstrual-product class="mp">
+  <div class="mp__media">
+    {% render 'product-gallery', product: product, section_id: section.id %}
+  </div>
+
+  <div class="mp__info">
+    <h1 class="mp__title">{{ product.title | escape }}</h1>
+
+    <div class="mp__price">
+      <s class="mp__compare" data-compare-price {% unless has_compare %}hidden{% endunless %}>
+        {%- if has_compare -%}{{ current_variant.compare_at_price | money }}{%- endif -%}
+      </s>
+      <span class="mp__price-current" data-price>{{ current_variant.price | money }}</span>
+      {%- if shop.taxes_included -%}
+        <span class="mp__tax">{{ 'products.menstrual.tax_included' | t }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- if product.has_only_default_variant -%}
+      {% render 'size-guide',
+        section_id: section.id,
+        guide_heading: section.settings.size_guide_heading,
+        guide_html: guide_html
+      %}
+    {%- else -%}
+      {% render 'variant-picker',
+        product: product,
+        section_id: section.id,
+        guide_option: section.settings.size_guide_option,
+        guide_heading: section.settings.size_guide_heading,
+        guide_html: guide_html
+      %}
+    {%- endif -%}
+
+    {%- if section.settings.sales_open -%}
+      {%- form 'product', product, id: form_id, class: 'mp__form' -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+        {%- if section.settings.show_quantity -%}
+          <div class="mp__qty">
+            <label class="mp__qty-label" for="Quantity-{{ section.id }}">
+              {{- 'products.menstrual.quantity' | t -}}
+            </label>
+            <input
+              class="mp__qty-input"
+              id="Quantity-{{ section.id }}"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              inputmode="numeric"
+            >
+          </div>
+        {%- endif -%}
+
+        <button
+          type="submit"
+          name="add"
+          class="mp__add"
+          data-add-button
+          {% unless current_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          <span data-add-label>
+            {%- if current_variant.available -%}
+              {{ 'products.menstrual.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.menstrual.sold_out' | t }}
+            {%- endif -%}
+          </span>
+        </button>
+
+        {%- if section.settings.show_dynamic_checkout -%}
+          {{ form | payment_button }}
+        {%- endif -%}
+      {%- endform -%}
+    {%- else -%}
+      {% content_for 'block', type: 'launch-notify', id: 'launch-notify' %}
+    {%- endif -%}
+
+    <p class="mp__visually-hidden" aria-live="polite" data-status></p>
+
+    {%- if product.description != blank -%}
+      <div class="mp__description">{{ product.description }}</div>
+    {%- endif -%}
+
+    <div class="mp__details">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+
+  <script type="application/json" data-variants>
+    [
+      {%- for variant in product.variants -%}
+        {
+          "id": {{ variant.id }},
+          "title": {{ variant.title | json }},
+          "available": {{ variant.available | json }},
+          "options": {{ variant.options | json }},
+          "price": {{ variant.price | money | json }},
+          "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+          "media": {% if variant.featured_media %}{{ variant.featured_media.id }}{% else %}null{% endif %}
+        }
+        {%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  </script>
+  <script type="application/json" data-strings>
+    {
+      "addToCart": {{ 'products.menstrual.add_to_cart' | t | json }},
+      "soldOut": {{ 'products.menstrual.sold_out' | t | json }},
+      "unavailable": {{ 'products.menstrual.unavailable' | t | json }}
+    }
+  </script>
+</menstrual-product>
+
+{% stylesheet %}
+  .mp {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1rem 3rem;
+  }
+
+  .mp__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .mp__title {
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    line-height: 1.15;
+  }
+
+  .mp__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .mp__compare {
+    opacity: 0.6;
+    font-size: 1rem;
+  }
+
+  .mp__tax {
+    font-size: 0.875rem;
+    opacity: 0.75;
+  }
+
+  .mp__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mp__qty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .mp__qty-input {
+    width: 5rem;
+    min-height: 3rem;
+    padding-inline: 0.75rem;
+    border: 1px solid currentcolor;
+  }
+
+  .mp__add {
+    min-height: 3.25rem;
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mp__add:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+
+  .mp__add[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .mp__description {
+    line-height: 1.6;
+  }
+
+  .mp__details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mp__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 990px) {
+    .mp {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+      padding-block: 2rem 4rem;
+    }
+
+    .mp__info {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('menstrual-product')) {
+    class MenstrualProduct extends HTMLElement {
+      connectedCallback() {
+        const variantsEl = this.querySelector('[data-variants]');
+        const stringsEl = this.querySelector('[data-strings]');
+        this.variants = variantsEl ? JSON.parse(variantsEl.textContent) : [];
+        this.strings = stringsEl ? JSON.parse(stringsEl.textContent) : {};
+
+        this.handleChange = this.onChange.bind(this);
+        this.handleClick = this.onClick.bind(this);
+        this.addEventListener('change', this.handleChange);
+        this.addEventListener('click', this.handleClick);
+
+        this.setupGallery();
+        this.updateAvailability();
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('change', this.handleChange);
+        this.removeEventListener('click', this.handleClick);
+        if (this.observer) this.observer.disconnect();
+      }
+
+      onClick(event) {
+        const opener = event.target.closest('[data-guide-open]');
+        if (opener) {
+          const dialog = document.getElementById(opener.getAttribute('aria-controls'));
+          if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+          return;
+        }
+
+        const closer = event.target.closest('[data-guide-close]');
+        if (closer) {
+          closer.closest('dialog').close();
+          return;
+        }
+
+        // A click on the dialog element itself is a click on its backdrop.
+        if (event.target.matches('dialog[data-guide]')) event.target.close();
+      }
+
+      getSelectedOptions() {
+        return Array.from(this.querySelectorAll('[data-option-group]'), (group) => {
+          const checked = group.querySelector('[data-option-input]:checked');
+          return checked ? checked.value : null;
+        });
+      }
+
+      findVariant(options) {
+        return this.variants.find((variant) =>
+          variant.options.every((value, index) => value === options[index])
+        );
+      }
+
+      onChange(event) {
+        if (!event.target.matches('[data-option-input]')) return;
+
+        const group = event.target.closest('[data-option-group]');
+        const selectedLabel = group && group.querySelector('[data-option-selected]');
+        if (selectedLabel) selectedLabel.textContent = event.target.value;
+
+        this.updateAvailability();
+        this.renderVariant(this.findVariant(this.getSelectedOptions()));
+      }
+
+      updateAvailability() {
+        const selected = this.getSelectedOptions();
+        this.querySelectorAll('[data-option-group]').forEach((group, index) => {
+          group.querySelectorAll('[data-option-input]').forEach((input) => {
+            const candidate = selected.slice();
+            candidate[index] = input.value;
+            const available = this.variants.some(
+              (variant) =>
+                variant.available &&
+                variant.options.every((value, i) => value === candidate[i])
+            );
+            input.classList.toggle('is-unavailable', !available);
+          });
+        });
+      }
+
+      renderVariant(variant) {
+        const idInput = this.querySelector('[data-variant-id]');
+        const button = this.querySelector('[data-add-button]');
+        const label = this.querySelector('[data-add-label]');
+        const price = this.querySelector('[data-price]');
+        const compare = this.querySelector('[data-compare-price]');
+        const status = this.querySelector('[data-status]');
+
+        if (!variant) {
+          if (button) {
+            button.disabled = true;
+            label.textContent = this.strings.unavailable;
+          }
+          if (status) status.textContent = this.strings.unavailable;
+          return;
+        }
+
+        if (idInput) idInput.value = variant.id;
+        if (price) price.textContent = variant.price;
+        if (compare) {
+          compare.textContent = variant.compare || '';
+          compare.hidden = !variant.compare;
+        }
+
+        const stateText = variant.available ? this.strings.addToCart : this.strings.soldOut;
+        if (button) {
+          button.disabled = !variant.available;
+          label.textContent = stateText;
+        }
+        if (status) status.textContent = variant.title + ', ' + variant.price + ', ' + stateText;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('variant', variant.id);
+        window.history.replaceState({}, '', url.toString());
+
+        if (variant.media) this.showMedia(variant.media);
+      }
+
+      setupGallery() {
+        this.gallery = this.querySelector('[data-gallery]');
+        const counter = this.querySelector('[data-gallery-current]');
+        if (!this.gallery || !counter || !('IntersectionObserver' in window)) return;
+
+        const slides = Array.from(this.gallery.children);
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) counter.textContent = String(slides.indexOf(entry.target) + 1);
+            });
+          },
+          { root: this.gallery, threshold: 0.6 }
+        );
+        slides.forEach((slide) => this.observer.observe(slide));
+      }
+
+      showMedia(mediaId) {
+        if (!this.gallery) return;
+        const slide = this.gallery.querySelector('[data-media-id="' + mediaId + '"]');
+        if (!slide) return;
+
+        // Only the mobile carousel scrolls horizontally; the desktop grid does not move.
+        if (this.gallery.scrollWidth > this.gallery.clientWidth) {
+          const padding = parseFloat(getComputedStyle(this.gallery).paddingLeft) || 0;
+          this.gallery.scrollTo({ left: slide.offsetLeft - padding, behavior: 'smooth' });
+        }
+      }
+    }
+
+    customElements.define('menstrual-product', MenstrualProduct);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:menstrual.section_name",
+  "tag": "section",
+  "class": "section-product-menstrual",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "blocks": [{ "type": "product-accordion" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:menstrual.header_buy"
+    },
+    {
+      "type": "checkbox",
+      "id": "sales_open",
+      "label": "t:menstrual.sales_open",
+      "info": "t:menstrual.sales_open_info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "t:menstrual.show_quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:menstrual.show_dynamic_checkout",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:menstrual.header_size_guide"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_option",
+      "label": "t:menstrual.size_guide_option",
+      "default": "Taille"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_heading",
+      "label": "t:menstrual.size_guide_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_content",
+      "label": "t:menstrual.size_guide_content"
+    },
+    {
+      "type": "page",
+      "id": "size_guide_page",
+      "label": "t:menstrual.size_guide_page",
+      "info": "t:menstrual.size_guide_page_info"
+    }
+  ]
+}
+{% endschema %}

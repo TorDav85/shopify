@@ -1,0 +1,210 @@
+{% comment %}
+  The five categories as photo tiles: one large tile, four smaller ones.
+  Each block links to a collection; without one, it links to
+  /collections/<handle> (or to its preview page while that collection does
+  not exist yet) and shows the theme's own photo.
+{% endcomment %}
+
+<section class="cats band full-width" id="categories">
+  <div class="cats__head">
+    <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h2 class="heading">
+      {{ section.settings.title | escape }}
+      {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+    </h2>
+  </div>
+
+  <ul class="cats__grid" role="list">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign c = block.settings.collection
+        assign cat_url = routes.collections_url | append: '/' | append: block.settings.handle
+        if collections[block.settings.handle].id == blank
+          assign cat_url = routes.all_products_collection_url | append: '?view=demo-' | append: block.settings.handle
+        endif
+        assign cat_title = block.settings.title
+        if c != blank
+          assign cat_url = c.url
+          if cat_title == blank
+            assign cat_title = c.title
+          endif
+        endif
+        assign cat_image = block.settings.image
+        if cat_image == blank and c != blank
+          assign cat_image = c.featured_image
+        endif
+      -%}
+      <li class="cats__item" {{ block.shopify_attributes }}>
+        <a class="cats__link" href="{{ cat_url }}">
+          <span class="cats__frame frame">
+            {% render 'media',
+              image: cat_image,
+              fallback: block.settings.fallback,
+              alt: cat_title,
+              sizes: '(min-width: 990px) 33vw, 50vw'
+            %}
+          </span>
+          <span class="cats__text">
+            <span class="cats__num mono">{{ forloop.index | prepend: '0' }}</span>
+            <span class="cats__name serif">{{ cat_title | escape }}</span>
+            {%- if block.settings.text != blank -%}
+              <span class="cats__desc">{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          </span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% stylesheet %}
+  .cats__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .cats__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .cats__item {
+    grid-column: span 2;
+  }
+
+  .cats__item:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .cats__link {
+    position: relative;
+    display: block;
+    height: 100%;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .cats__link:hover {
+    color: #fff;
+  }
+
+  .cats__frame {
+    --ratio: 4 / 5;
+    display: block;
+    border-radius: var(--radius-photo);
+  }
+
+  .cats__item:nth-child(-n + 2) .cats__frame {
+    --ratio: 5 / 4;
+  }
+
+  .cats__frame img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cats__link:hover .cats__frame img {
+    transform: scale(1.04);
+  }
+
+  .cats__frame::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(to top, rgb(20 10 14 / 0.62), transparent);
+  }
+
+  .cats__text {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem;
+  }
+
+  .cats__name {
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    line-height: 1;
+  }
+
+  .cats__desc {
+    max-width: 28ch;
+    font-size: 0.9375rem;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 749px) {
+    .cats__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+
+    .cats__item,
+    .cats__item:nth-child(-n + 2) {
+      grid-column: span 1;
+    }
+
+    .cats__item:first-child {
+      grid-column: span 2;
+    }
+
+    .cats__item .cats__frame,
+    .cats__item:nth-child(2) .cats__frame {
+      --ratio: 3 / 4;
+    }
+
+    .cats__item:first-child .cats__frame {
+      --ratio: 5 / 4;
+    }
+
+    .cats__text {
+      padding: 0.875rem;
+    }
+
+    .cats__desc {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Catégories",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Cinq façons de la porter" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Choisissez" },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "votre coupe." }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Catégorie",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Nom", "info": "Vide : nom de la collection." },
+        { "type": "text", "id": "text", "label": "Description courte" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Vide : image de la collection, sinon photo du thème." },
+        { "type": "text", "id": "handle", "label": "Identifiant de la collection (sans collection choisie)", "default": "essentielles" },
+        { "type": "text", "id": "fallback", "label": "Photo du thème", "default": "moonly-classique-noire.jpg" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Catégories",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Essentielles", "handle": "essentielles", "fallback": "moonly-classique-noire.jpg" } },
+        { "type": "category", "settings": { "title": "Plumetis", "handle": "plumetis", "fallback": "moonly-plumetis-bordeaux.jpg" } },
+        { "type": "category", "settings": { "title": "Dentelle", "handle": "dentelle", "fallback": "moonly-dentelle-taille-haute.jpg" } },
+        { "type": "category", "settings": { "title": "Sans couture", "handle": "sans-couture", "fallback": "moonly-seconde-peau.jpg" } },
+        { "type": "category", "settings": { "title": "Trios", "handle": "trios", "fallback": "moonly-seconde-peau-plat.jpg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

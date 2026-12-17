@@ -1,0 +1,104 @@
+{% comment %}
+  "Trois couches, une culotte": title and certification note on the left,
+  numbered layers (big accent digit, name, material) on the right.
+{% endcomment %}
+
+<section class="layers band band--surface full-width">
+  <div class="layers__grid">
+    <div class="layers__intro">
+      <h2 class="heading">
+        {%- if section.settings.number != blank -%}
+          <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+        {%- endif -%}
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      {%- if section.settings.note != blank -%}
+        <p class="mono muted">{{ section.settings.note | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ol class="layers__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="layers__item rule-top rule-top--strong" {{ block.shopify_attributes }}>
+          <span class="layers__digit serif" aria-hidden="true">{{ forloop.index }}</span>
+          <strong>{{ block.settings.title | escape }}</strong>
+          <span class="muted">{{ block.settings.text | escape }}</span>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+
+{% stylesheet %}
+  .layers__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 4rem;
+  }
+
+  .layers__intro {
+    flex: 1 1 22.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .layers__list {
+    flex: 1.4 1 30rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    gap: 0 1.5rem;
+  }
+
+  .layers__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+  }
+
+  .layers__item strong {
+    font-weight: 500;
+  }
+
+  .layers__digit {
+    font-size: 4rem;
+    line-height: 0.85;
+    color: var(--color-accent);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Couches",
+  "class": "section-layers",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "number", "label": "Numéro", "default": "03" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Trois couches," },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "une culotte" },
+    { "type": "text", "id": "note", "label": "Note", "default": "Certifications : [seulement celles que vous détenez]" }
+  ],
+  "blocks": [
+    {
+      "type": "layer",
+      "name": "Couche",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Nom", "default": "Couche en contact" },
+        { "type": "text", "id": "text", "label": "Matière et rôle", "default": "[Matière et rôle]" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Couches",
+      "blocks": [
+        { "type": "layer", "settings": { "title": "Couche en contact" } },
+        { "type": "layer", "settings": { "title": "Couche absorbante" } },
+        { "type": "layer", "settings": { "title": "Couche anti-fuites" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

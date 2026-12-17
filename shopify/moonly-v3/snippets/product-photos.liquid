@@ -1,0 +1,24 @@
+{% doc %}
+  Outputs, as a comma-separated list, the theme photos of a Moonly model:
+  used by the product page while the product has no photo of its own.
+
+  @param {string} handle - Product handle, for example 'la-plumetis'
+
+  @example
+  {% capture photos %}{% render 'product-photos', handle: product.handle %}{% endcapture %}
+{% enddoc %}
+
+{%- case handle -%}
+  {%- when 'la-plumetis' -%}
+    moonly-plumetis-noire.jpg,moonly-plumetis-bordeaux.jpg
+  {%- when 'la-taille-haute-dentelle' -%}
+    moonly-dentelle-taille-haute.jpg,moonly-dentelle-asymetrique.jpg
+  {%- when 'l-asymetrique' -%}
+    moonly-dentelle-asymetrique.jpg,moonly-dentelle-taille-haute.jpg
+  {%- when 'la-seconde-peau' -%}
+    moonly-seconde-peau.jpg,moonly-seconde-peau-plat.jpg
+  {%- when 'le-trio-seconde-peau' -%}
+    moonly-seconde-peau-plat.jpg,moonly-seconde-peau.jpg
+  {%- else -%}
+    moonly-classique-noire.jpg,moonly-classique-bordeaux.jpg
+{%- endcase -%}

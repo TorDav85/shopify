@@ -1,0 +1,164 @@
+{% doc %}
+  Size guide: either the trigger link shown next to the size label
+  (`part: 'trigger'`) or the dialog itself (`part: 'dialog'`).
+  Content comes from a page chosen in the editor (priority) or from rich
+  text. Nothing is shown to customers while both are empty.
+  The trigger is a real link to the page when one is chosen, so it still
+  works without JavaScript; `moonly-product` opens it as a bottom sheet
+  (`<dialog>`), Escape closes it and focus returns to the trigger.
+
+  @param {string} part - 'trigger' or 'dialog'
+  @param {string} section_id - The id of the parent section
+  @param {object} [guide_page] - Page holding the size guide
+  @param {string} [guide_html] - Rich text size guide (used when no page)
+
+  @example
+  {% render 'size-guide', part: 'trigger', section_id: section.id, guide_page: section.settings.size_guide_page %}
+{% enddoc %}
+
+{%- liquid
+  assign dialog_id = 'SizeGuide-' | append: section_id
+  assign has_guide = false
+  assign content_html = ''
+  if guide_page != blank
+    if guide_page.content != blank
+      assign has_guide = true
+      assign content_html = guide_page.content
+    endif
+  endif
+  if has_guide == false and guide_html != blank
+    assign has_guide = true
+    assign content_html = guide_html
+  endif
+-%}
+
+{%- if has_guide or request.design_mode -%}
+  {%- if part == 'trigger' -%}
+    {%- if guide_page != blank -%}
+      <a
+        class="size-guide__trigger"
+        href="{{ guide_page.url }}"
+        aria-haspopup="dialog"
+        aria-controls="{{ dialog_id }}"
+        data-guide-open
+      >
+        {{- 'product.size_guide' | t -}}
+      </a>
+    {%- else -%}
+      <button
+        type="button"
+        class="size-guide__trigger"
+        aria-haspopup="dialog"
+        aria-controls="{{ dialog_id }}"
+        data-guide-open
+      >
+        {{- 'product.size_guide' | t -}}
+      </button>
+    {%- endif -%}
+  {%- else -%}
+    <dialog class="size-guide" id="{{ dialog_id }}" aria-labelledby="{{ dialog_id }}-title" data-guide>
+      <div class="size-guide__header">
+        <h2 class="size-guide__title" id="{{ dialog_id }}-title">{{ 'product.size_guide' | t }}</h2>
+        <button type="button" class="round-button size-guide__close" data-guide-close>
+          <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden">{{ 'product.size_guide_close' | t }}</span>
+        </button>
+      </div>
+      <div class="size-guide__content">
+        {%- if has_guide -%}
+          {{ content_html }}
+        {%- else -%}
+          <p class="editor-hint">{{ 'product.editor_size_guide_empty' | t }}</p>
+        {%- endif -%}
+      </div>
+    </dialog>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .size-guide__trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .size-guide {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85svh;
+    margin: auto 0 0;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    overflow-y: auto;
+  }
+
+  .size-guide[open] {
+    animation: size-guide-up 0.28s ease-out;
+  }
+
+  .size-guide::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  @keyframes size-guide-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .size-guide__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .size-guide__title {
+    font-size: 18px;
+  }
+
+  .size-guide__content {
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  .size-guide__content table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .size-guide__content th,
+  .size-guide__content td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+  }
+
+  @media (min-width: 750px) {
+    .size-guide {
+      width: min(640px, calc(100% - 40px));
+      margin: auto;
+      border-radius: var(--radius-card);
+    }
+  }
+{% endstylesheet %}

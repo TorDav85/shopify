@@ -1,0 +1,101 @@
+{% comment %}
+  Black band where short serif claims scroll in a loop, separated by moons.
+  The list is printed twice so the loop is seamless; the copy is hidden
+  from screen readers. Motion stops when the visitor prefers reduced motion.
+{% endcomment %}
+
+{%- capture items -%}
+  {%- for block in section.blocks -%}
+    <span class="marquee__item" {{ block.shopify_attributes }}>
+      {{- block.settings.text | escape -}}
+      {% render 'icon', name: 'moon', size: 18, class: 'marquee__moon' %}
+    </span>
+  {%- endfor -%}
+{%- endcapture -%}
+
+<section class="marquee full-width" aria-label="{{ section.settings.label | escape }}">
+  <div class="marquee__track serif" style="--duration: {{ section.settings.duration }}s">
+    <div class="marquee__group">{{ items }}</div>
+    <div class="marquee__group" aria-hidden="true">{{ items }}</div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .marquee {
+    overflow: hidden;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .marquee__track {
+    display: flex;
+    gap: 1.75rem;
+    width: max-content;
+    padding-block: 1.125rem;
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    line-height: 1.2;
+    animation: marquee var(--duration, 32s) linear infinite;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__group {
+    display: flex;
+    gap: 1.75rem;
+  }
+
+  .marquee__item {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    white-space: nowrap;
+  }
+
+  .marquee__moon {
+    color: var(--color-accent-light);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(calc(-50% - 0.875rem));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bannière qui défile",
+  "class": "section-marquee",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Description pour les lecteurs d'écran", "default": "Économies par rapport aux protections jetables" },
+    { "type": "range", "id": "duration", "label": "Durée d'un tour", "min": 10, "max": 60, "step": 2, "unit": "s", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Phrase",
+      "settings": [{ "type": "text", "id": "text", "label": "Texte", "default": "Jusqu'à [X] € économisés par an face aux tampons" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bannière qui défile",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Jusqu'à [X] € économisés par an face aux tampons" } },
+        { "type": "item", "settings": { "text": "[X] protections jetables en moins chaque année" } },
+        { "type": "item", "settings": { "text": "1 culotte = [X] cycles de règles" } },
+        { "type": "item", "settings": { "text": "Rincée, lavée, reportée" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

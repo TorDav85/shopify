@@ -1,0 +1,57 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:general.header",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "blocks": {
+        "shipping": {
+          "type": "message",
+          "settings": {
+            "text": "Culottes dès 27,90 € · le trio 64,90 €",
+            "highlight": false
+          }
+        },
+        "launch": {
+          "type": "message",
+          "settings": {
+            "text": "Soit 21,63 € la culotte en trio",
+            "highlight": true
+          }
+        },
+        "returns": {
+          "type": "message",
+          "settings": {
+            "text": "Parrainez une amie : 10 € pour vous",
+            "highlight": false
+          }
+        }
+      },
+      "block_order": [
+        "shipping",
+        "launch",
+        "returns"
+      ],
+      "settings": {}
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu"
+      }
+    }
+  },
+  "order": [
+    "announcement",
+    "header"
+  ]
+}

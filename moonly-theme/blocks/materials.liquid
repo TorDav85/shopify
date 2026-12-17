@@ -1,0 +1,70 @@
+{% doc %}
+  "Matières" list inside a collapsible row (e.g. Composition): one child
+  block "Matière" per material (name + share in %), rendered as a
+  description list `<dl>`. Empty by default: the list is hidden for
+  customers until a material has both a name and a share.
+
+  @example
+  {% content_for 'block', type: 'materials', id: 'materials' %}
+{% enddoc %}
+
+{%- capture rows -%}{%- content_for 'blocks' -%}{%- endcapture -%}
+{%- assign rows = rows | strip -%}
+
+{%- if rows != '' or request.design_mode -%}
+  <div class="materials" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h3 class="materials__heading">{{ block.settings.heading | escape }}</h3>
+    {%- endif -%}
+    {%- if rows != '' -%}
+      <dl class="materials__list">{{ rows }}</dl>
+    {%- else -%}
+      <p class="editor-hint">{{ 'product.editor_materials_empty' | t }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .materials {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .materials__heading {
+    font-family: var(--font-body--family);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  .materials__list {
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.materials.name",
+  "blocks": [{ "type": "_material" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.materials.heading",
+      "default": "Matières"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.materials.info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.materials.name",
+      "blocks": [{ "type": "_material" }, { "type": "_material" }]
+    }
+  ]
+}
+{% endschema %}

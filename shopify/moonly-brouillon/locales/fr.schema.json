@@ -1,0 +1,103 @@
+{
+  "menstrual": {
+    "section_name": "Page produit culotte menstruelle",
+    "header_buy": "Achat",
+    "header_size_guide": "Guide des tailles",
+    "sales_open": "Les ventes sont ouvertes",
+    "sales_open_info": "Désactivé : le bouton d’ajout au panier est masqué et le bloc d’inscription au lancement s’affiche à la place.",
+    "show_quantity": "Afficher le sélecteur de quantité",
+    "show_dynamic_checkout": "Afficher les boutons de paiement accéléré",
+    "size_guide_option": "Option à côté de laquelle placer le guide",
+    "size_guide_heading": "Titre du guide des tailles",
+    "size_guide_content": "Contenu du guide des tailles",
+    "size_guide_page": "Page du guide des tailles",
+    "size_guide_page_info": "Utilisez une page pour afficher un tableau. Prioritaire sur le texte ci-dessus.",
+    "accordion": "Volet repliable",
+    "accordion_heading": "Titre",
+    "accordion_content": "Contenu",
+    "accordion_open": "Ouvert par défaut",
+    "launch_notify": "Inscription au lancement",
+    "launch_heading": "Titre",
+    "launch_text": "Texte"
+  },
+  "general": {
+    "404": "Not found",
+    "article": "Article",
+    "block": "Block",
+    "blog": "Blog",
+    "cart": "Panier",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Couleurs",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "fonts": "Fonts",
+    "footer": "Pied de page",
+    "group": "Group",
+    "header": "En-tête",
+    "layout": "Mise en page",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography"
+  },
+  "labels": {
+    "alignment": "Alignment",
+    "background": "Fond",
+    "foreground": "Texte",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "input_corner_radius": "Input corner radius",
+    "layout_direction": "Layout direction",
+    "menu": "Menu",
+    "padding": "Padding",
+    "page_margin": "Marge de page",
+    "page_width": "Largeur de page",
+    "show_payment_icons": "Afficher les moyens de paiement",
+    "text_style": "Text style",
+    "text": "Text",
+    "accent": "Accent",
+    "accent_light": "Accent sur fond noir",
+    "muted": "Texte secondaire",
+    "line": "Filets",
+    "surface": "Fond clair",
+    "placeholder": "Fond des images"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "page_width": {
+      "narrow": "Étroite (1280 px)",
+      "wide": "Large (1440 px)"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  }
+}

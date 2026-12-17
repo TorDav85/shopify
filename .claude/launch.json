@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vnlogistics",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/nicov/Desktop/vnlogistics/server.js"],
+      "port": 4173
+    },
+    {
+      "name": "vnlogistics-maquette",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/nicov/Desktop/vnlogistics/seo-14j/maquette/serve.js", "4180"],
+      "port": 4180
+    }
+  ]
+}

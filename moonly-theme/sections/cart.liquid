@@ -1,0 +1,32 @@
+{% comment %}
+  /cart page. Same contents as the drawer (snippet `cart-contents`), inside
+  a native form posting `updates[]` to /cart, so quantities, removal and
+  checkout work without JavaScript.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+{% endcomment %}
+
+<div class="cart-page" data-cart-root>
+  <p class="visually-hidden" role="status" data-cart-status></p>
+  {% render 'cart-contents', context: 'page', section_id: section.id %}
+</div>
+
+{% stylesheet %}
+  .cart-page {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+    padding-block: 8px 48px;
+  }
+
+  .cart-page .cart__title {
+    font-size: 34px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "settings": []
+}
+{% endschema %}

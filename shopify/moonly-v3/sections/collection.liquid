@@ -1,0 +1,516 @@
+{% comment %}
+  This section is used in the collection template to render collection page
+  listing all products within a collection.
+
+  Moonly layout: intro, product grid (snippets/card), trio and help links.
+  The flow filter (tags flux-…) is off by default in collection.json.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+{%- liquid
+  assign flux_ids = 'leger,moyen,abondant,nuit' | split: ','
+  assign flux_names = 'Léger,Moyen,Abondant,Nuit' | split: ','
+  assign flux_levels = '1,2,3,nuit' | split: ','
+-%}
+
+{%- liquid
+  assign demo_category = collection.handle
+  if section.settings.demo_category != blank
+    assign demo_category = section.settings.demo_category
+  endif
+-%}
+
+<flux-filter class="shop full-width">
+  <header class="shop__intro band band--flush">
+    <div class="shop__intro-inner">
+      <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h1 class="shop__title display">
+        {%- if section.settings.demo_category != blank -%}
+          {{ section.settings.demo_title | escape }}
+        {%- elsif collection.handle == 'all' or collection.handle == blank -%}
+          {{ section.settings.title | escape }}
+          {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+        {%- else -%}
+          {{ collection.title | escape }}
+        {%- endif -%}
+      </h1>
+      {%- if collection.description != blank -%}
+        <div class="muted">{{ collection.description }}</div>
+      {%- elsif section.settings.text != blank -%}
+        <p class="muted">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+  </header>
+
+  {%- if section.settings.show_filter -%}
+    <div class="shop__filter band band--flush">
+      <div class="shop__chips" role="group" aria-label="Filtrer par flux">
+        <button type="button" class="shop__chip mono" aria-pressed="true" data-flux="all" data-hint="{{ section.settings.hint_all | escape }}">Tout</button>
+        {%- for id in flux_ids -%}
+          {%- liquid
+            assign i = forloop.index0
+            case id
+              when 'leger'
+                assign hint = section.settings.hint_leger
+              when 'moyen'
+                assign hint = section.settings.hint_moyen
+              when 'abondant'
+                assign hint = section.settings.hint_abondant
+              else
+                assign hint = section.settings.hint_nuit
+            endcase
+          -%}
+          <button type="button" class="shop__chip mono" aria-pressed="false" data-flux="{{ id }}" data-hint="{{ hint | escape }}">
+            {% render 'flux-meter', level: flux_levels[i], size: 14 %}
+            {{ flux_names[i] }}
+          </button>
+        {%- endfor -%}
+      </div>
+      <p class="shop__hint muted" aria-live="polite" data-hint-output>{{ section.settings.hint_all | escape }}</p>
+    </div>
+  {%- endif -%}
+
+  <div class="shop__products band">
+    {% paginate collection.products by 24 %}
+      <ul class="pgrid" role="list">
+        {%- assign listed = collection.products -%}
+        {%- if section.settings.demo_category != blank -%}{%- assign listed = nil -%}{%- endif -%}
+        {%- for product in listed -%}
+          {% render 'card', product: product %}
+        {%- else -%}
+          {%- if settings.demo_products or request.design_mode -%}
+            {%- comment -%}
+              No product yet: the demonstration models of this category
+              (Theme settings › Offre et prix).
+            {%- endcomment -%}
+            {% render 'demo-products', category: demo_category %}
+          {%- else -%}
+            <li class="shop__empty muted">Aucun produit dans cette collection pour le moment.</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      <p class="shop__none muted" hidden data-none>Aucun modèle pour ce flux pour le moment.</p>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="shop__pagination mono" aria-label="Pagination">{{ paginate | default_pagination }}</nav>
+      {%- endif -%}
+    {% endpaginate %}
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="shop__packs band band--dark">
+      <div class="shop__packs-inner">
+        <div class="shop__packs-intro">
+          <p class="mono eyebrow">{{ section.settings.packs_eyebrow | escape }}</p>
+          <h2 class="heading">
+            {{ section.settings.packs_title | escape }}
+            {%- if section.settings.packs_accent != blank %} <em>{{ section.settings.packs_accent | escape }}</em>{% endif -%}
+          </h2>
+          {%- if section.settings.packs_note != blank -%}
+            <p class="muted">{{ section.settings.packs_note | escape }}</p>
+          {%- endif -%}
+        </div>
+        <ul class="shop__pack-list" role="list">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="shop__pack" href="{{ block.settings.link | default: '#' }}">
+                <span class="shop__pack-name serif">{{ block.settings.name | escape }}</span>
+                <span class="shop__pack-meta">
+                  {%- if block.settings.badge != blank -%}
+                    <span class="shop__badge mono">{{ block.settings.badge | escape }}</span>
+                  {%- endif -%}
+                  {{ block.settings.price | escape }}
+                  {% render 'icon', name: 'arrow-right' %}
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.guide_link != blank or section.settings.whatsapp_link != blank -%}
+    <div class="shop__help band">
+      <div class="shop__help-inner">
+        <h2 class="heading">Pas sûre de <em>votre taille&#8239;?</em></h2>
+        <div class="shop__help-links">
+          {%- if section.settings.guide_link != blank -%}
+            <a class="shop__help-link" href="{{ section.settings.guide_link }}">
+              {% render 'icon', name: 'ruler', size: 24 %}
+              <span><strong>Guide des tailles</strong><span class="muted">Deux mesures, une minute</span></span>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.whatsapp_link != blank -%}
+            <a class="shop__help-link" href="{{ section.settings.whatsapp_link }}">
+              {% render 'icon', name: 'whatsapp', size: 24 %}
+              <span><strong>Une question&#8239;?</strong><span class="muted">Réponse rapide sur WhatsApp</span></span>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</flux-filter>
+
+{% stylesheet %}
+  .shop {
+    display: grid;
+    grid-template-columns: var(--content-grid);
+  }
+
+  .shop > * {
+    grid-column: 1 / -1;
+  }
+
+  .shop__intro {
+    border-bottom: 0;
+  }
+
+  .shop__intro-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 45rem;
+    padding-block: 4.5rem 1.5rem;
+  }
+
+  .shop__title {
+    font-size: clamp(2.75rem, 6vw, 5rem);
+  }
+
+  .shop__title em {
+    color: var(--color-accent);
+  }
+
+  .shop__filter {
+    padding-block: 1rem 0;
+    border-bottom: 0;
+  }
+
+  .shop__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .shop__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-foreground);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .shop__chip .flux-meter {
+    color: var(--color-accent);
+  }
+
+  .shop__chip[aria-pressed='true'] {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .shop__chip[aria-pressed='true'] .flux-meter {
+    color: var(--color-accent-light);
+  }
+
+  .shop__hint {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .shop__products {
+    --band-padding: 2.5rem 6rem;
+  }
+
+  .shop__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 2.5rem 1rem;
+  }
+
+  .shop__card[hidden] {
+    display: none;
+  }
+
+  .shop__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+
+  .shop__frame {
+    --ratio: 3 / 4;
+  }
+
+  .shop__card:nth-child(even) .shop__frame {
+    background: var(--color-placeholder);
+  }
+
+  .shop__frame {
+    display: block;
+  }
+
+  .shop__frame img {
+    transition: transform 0.5s ease, opacity 0.35s ease;
+  }
+
+  .shop__link:hover .shop__frame img {
+    transform: scale(1.03);
+  }
+
+  /* Second product picture fades in on hover. */
+  .shop__second img {
+    opacity: 0;
+  }
+
+  .shop__link:hover .shop__second img {
+    opacity: 1;
+  }
+
+  .shop__flux {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+    color: var(--color-accent);
+  }
+
+  .shop__flux .flux-meter {
+    color: var(--color-accent);
+  }
+
+  .shop__name {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .shop__price {
+    display: flex;
+    gap: 0.5rem;
+    font-weight: 500;
+  }
+
+  .shop__none {
+    padding-block: 2rem;
+  }
+
+  .shop__pagination {
+    margin-top: 3rem;
+    text-align: center;
+  }
+
+  .shop__pagination a,
+  .shop__pagination .current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .shop__pagination .current {
+    color: var(--color-accent);
+  }
+
+  .shop__packs-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2rem 4rem;
+  }
+
+  .shop__packs-intro {
+    flex: 1 1 22.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .shop__pack-list {
+    flex: 1.2 1 26rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .shop__pack {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--color-line);
+    text-decoration: none;
+  }
+
+  .shop__pack:hover {
+    color: var(--color-accent-light);
+  }
+
+  .shop__pack-name {
+    font-size: 1.75rem;
+  }
+
+  .shop__pack-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+  }
+
+  .shop__badge {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .shop__help {
+    --band-padding: 4rem;
+  }
+
+  .shop__help-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 4rem;
+  }
+
+  .shop__help-links {
+    flex: 1 1 30rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .shop__help-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-foreground);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .shop__help-link:hover {
+    background: var(--color-surface);
+    color: inherit;
+  }
+
+  .shop__help-link > span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+  }
+
+  .shop__help-link strong {
+    font-weight: 500;
+  }
+
+  .shop__help-link .muted {
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 749px) {
+    .shop__intro-inner {
+      padding-block: 2.5rem 1rem;
+    }
+
+    .shop__products {
+      --band-padding: 2rem 4rem;
+    }
+
+    .shop__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 0.75rem;
+    }
+
+    .shop__name {
+      font-size: 1.1875rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('flux-filter')) {
+    class FluxFilter extends HTMLElement {
+      connectedCallback() {
+        this.chips = Array.from(this.querySelectorAll('[data-flux]:is(button)'));
+        this.cards = Array.from(this.querySelectorAll('.shop__card[data-flux]'));
+        this.hint = this.querySelector('[data-hint-output]');
+        this.none = this.querySelector('[data-none]');
+        this.handleClick = this.onClick.bind(this);
+        this.chips.forEach((chip) => chip.addEventListener('click', this.handleClick));
+      }
+
+      disconnectedCallback() {
+        this.chips.forEach((chip) => chip.removeEventListener('click', this.handleClick));
+      }
+
+      onClick(event) {
+        const chip = event.currentTarget;
+        const flux = chip.dataset.flux;
+        this.chips.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
+
+        let shown = 0;
+        this.cards.forEach((card) => {
+          const match = flux === 'all' || card.dataset.flux === flux;
+          card.hidden = !match;
+          if (match) shown += 1;
+        });
+
+        if (this.hint) this.hint.textContent = chip.dataset.hint || '';
+        if (this.none) this.none.hidden = shown > 0;
+      }
+    }
+
+    customElements.define('flux-filter', FluxFilter);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "La boutique" },
+    { "type": "text", "id": "demo_category", "label": "Catégorie d'aperçu", "info": "Pages d'aperçu seulement : identifiant de la catégorie à montrer avec les modèles de démonstration." },
+    { "type": "text", "id": "demo_title", "label": "Titre de la page d'aperçu" },
+    { "type": "text", "id": "title", "label": "Titre (page Tous les produits)", "default": "Toutes nos", "info": "Les autres collections affichent leur propre nom." },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "culottes." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Cinq coupes, deux couleurs, un seul principe : une culotte qu’on oublie en la portant.", "info": "Remplacé par la description de la collection si elle existe." },
+    { "type": "header", "content": "Filtre par flux", "info": "Ajoutez à chaque produit l'une de ces balises : flux-leger, flux-moyen, flux-abondant, flux-nuit." },
+    { "type": "checkbox", "id": "show_filter", "label": "Afficher le filtre par flux", "default": false },
+    { "type": "text", "id": "hint_all", "label": "Aide : tout", "default": "Tous les modèles, du flux léger à la nuit." },
+    { "type": "text", "id": "hint_leger", "label": "Aide : léger", "default": "Flux léger : [votre repère issu des tests]." },
+    { "type": "text", "id": "hint_moyen", "label": "Aide : moyen", "default": "Flux moyen : [votre repère issu des tests]." },
+    { "type": "text", "id": "hint_abondant", "label": "Aide : abondant", "default": "Flux abondant : [votre repère issu des tests]." },
+    { "type": "text", "id": "hint_nuit", "label": "Aide : nuit", "default": "La nuit : [votre repère issu des tests]." },
+    { "type": "header", "content": "Packs" },
+    { "type": "text", "id": "packs_eyebrow", "label": "Surtitre", "default": "Les packs" },
+    { "type": "text", "id": "packs_title", "label": "Titre", "default": "Un cycle entier," },
+    { "type": "text", "id": "packs_accent", "label": "Titre (italique)", "default": "sans y penser." },
+    { "type": "text", "id": "packs_note", "label": "Note", "default": "Le trio : une à porter, une au lavage, une de rechange." },
+    { "type": "header", "content": "Aide" },
+    { "type": "url", "id": "guide_link", "label": "Lien du guide des tailles" },
+    { "type": "url", "id": "whatsapp_link", "label": "Lien WhatsApp" }
+  ],
+  "blocks": [
+    {
+      "type": "pack",
+      "name": "Pack",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Nom", "default": "Le trio" },
+        { "type": "text", "id": "badge", "label": "Remise" },
+        { "type": "text", "id": "price", "label": "Prix affiché", "default": "64,90 €" },
+        { "type": "url", "id": "link", "label": "Lien" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,161 @@
+{% doc %}
+  One cart line (drawer and cart page): image, product title, real size,
+  offer ("À l'unité" / "Trio · 3 culottes, soit X € la culotte"), quantity
+  field `updates[]` with named minus/plus buttons (JS) and a "Supprimer" link
+  (`item.url_to_remove`, works without JavaScript).
+
+  @param {object} item - The cart line item
+  @param {number} index - Position of the line in the cart (1-based)
+  @param {string} context - 'drawer' or 'page'
+
+  @example
+  {% render 'cart-line', item: item, index: forloop.index, context: 'page' %}
+{% enddoc %}
+
+{%- liquid
+  assign format_name = settings.format_option_name | default: 'Format' | downcase | strip
+  assign format_value = ''
+  assign size_text = ''
+  for option in item.options_with_values
+    assign option_name = option.name | downcase | strip
+    if option_name == format_name
+      assign format_value = option.value
+    else
+      if size_text != ''
+        assign size_text = size_text | append: ' / '
+      endif
+      assign size_text = size_text | append: option.value
+    endif
+  endfor
+  if item.product.has_only_default_variant
+    assign size_text = ''
+  endif
+
+  assign kind = ''
+  assign format_down = format_value | downcase
+  if format_down contains 'trio'
+    assign kind = 'trio'
+  elsif format_down contains 'unit'
+    assign kind = 'unit'
+  endif
+
+  if size_text != ''
+    assign line_name = 'cart.line_name' | t: product: item.product.title, size: size_text
+  else
+    assign line_name = item.product.title
+  endif
+
+  if kind == 'trio'
+    assign minus_label = 'cart.minus_trio' | t: name: line_name
+    assign plus_label = 'cart.plus_trio' | t: name: line_name
+  else
+    assign minus_label = 'cart.minus_piece' | t: name: line_name
+    assign plus_label = 'cart.plus_piece' | t: name: line_name
+  endif
+
+  assign input_id = 'Quantity-' | append: context | append: '-' | append: index
+  assign key_handle = item.key | handleize
+
+  assign over_stock = false
+  if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+    if item.quantity > item.variant.inventory_quantity
+      assign over_stock = true
+    endif
+  endif
+-%}
+
+<li class="cart-line" data-line-key="{{ item.key }}">
+  <a class="cart-line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+    {%- if item.image -%}
+      {{
+        item.image
+        | image_url: width: 240
+        | image_tag: widths: '96, 160, 240', sizes: '88px', loading: 'lazy', alt: ''
+      }}
+    {%- endif -%}
+  </a>
+
+  <div class="cart-line__info">
+    <a class="cart-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+
+    {%- for option in item.options_with_values -%}
+      {%- assign option_name = option.name | downcase | strip -%}
+      {%- if option_name != format_name -%}
+        {%- unless item.product.has_only_default_variant -%}
+          <p class="cart-line__meta">{{ 'cart.option' | t: name: option.name, value: option.value }}</p>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- case kind -%}
+      {%- when 'unit' -%}
+        <p class="cart-line__meta">{{ 'cart.format_unit' | t }}</p>
+      {%- when 'trio' -%}
+        {%- capture per_piece -%}{%- render 'price-per-piece', price: item.final_price -%}{%- endcapture -%}
+        <p class="cart-line__meta">{{ 'cart.format_trio' | t: price: per_piece }}</p>
+      {%- else -%}
+        {%- if format_value != '' -%}
+          <p class="cart-line__meta">{{ format_value | escape }}</p>
+        {%- endif -%}
+    {%- endcase -%}
+
+    <div class="cart-line__row">
+      <div class="qty">
+        <button
+          type="button"
+          class="qty__button js-only"
+          data-qty-step="-1"
+          data-focus-key="minus-{{ key_handle }}"
+          aria-label="{{ minus_label }}"
+        >
+          <span aria-hidden="true">−</span>
+        </button>
+        <label class="visually-hidden" for="{{ input_id }}">{{ 'cart.quantity_label' | t: name: line_name }}</label>
+        <input
+          class="qty__input"
+          type="number"
+          id="{{ input_id }}"
+          name="updates[]"
+          value="{{ item.quantity }}"
+          min="0"
+          inputmode="numeric"
+          data-qty-input
+          data-focus-key="input-{{ key_handle }}"
+        >
+        <button
+          type="button"
+          class="qty__button js-only"
+          data-qty-step="1"
+          data-focus-key="plus-{{ key_handle }}"
+          aria-label="{{ plus_label }}"
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+
+      <p class="cart-line__price price">
+        {%- if item.original_line_price > item.final_line_price -%}
+          <s class="cart-line__compare">
+            <span class="visually-hidden">{{ 'cart.original_price' | t }}</span>
+            {{- item.original_line_price | money -}}
+          </s>
+        {%- endif -%}
+        {{ item.final_line_price | money }}
+      </p>
+    </div>
+
+    <a class="cart-line__remove" href="{{ item.url_to_remove }}" data-remove>
+      {{- 'cart.remove' | t -}}
+      <span class="visually-hidden"> {{ line_name }}</span>
+    </a>
+
+    <div class="cart-line__error" data-line-error>
+      {%- if over_stock -%}
+        <div class="form-error">
+          <span class="form-error__icon" aria-hidden="true">!</span>
+          <p>{{ 'cart.stock_insufficient' | t }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</li>

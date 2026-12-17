@@ -1,0 +1,75 @@
+{% doc %}
+  "Garanties" list inside a collapsible row (e.g. Composition): one child
+  block "Garantie" per line (short text + check icon), rendered as a list.
+  Empty by default: hidden for customers until a line has a text.
+  Only a certification actually held, with its reference.
+
+  @example
+  {% content_for 'block', type: 'guarantees', id: 'guarantees' %}
+{% enddoc %}
+
+{%- capture lines -%}{%- content_for 'blocks' -%}{%- endcapture -%}
+{%- assign lines = lines | strip -%}
+
+{%- if lines != '' or request.design_mode -%}
+  <div class="guarantees" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h3 class="guarantees__heading">{{ block.settings.heading | escape }}</h3>
+    {%- endif -%}
+    {%- if lines != '' -%}
+      <ul class="guarantees__list" role="list">{{ lines }}</ul>
+    {%- else -%}
+      <p class="editor-hint">{{ 'product.editor_guarantees_empty' | t }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .guarantees {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .guarantees__heading {
+    font-family: var(--font-body--family);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  .guarantees__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.guarantees.name",
+  "blocks": [{ "type": "_guarantee" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.guarantees.heading",
+      "default": "Garanties"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.guarantees.certification_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.guarantees.name",
+      "blocks": [{ "type": "_guarantee" }, { "type": "_guarantee" }]
+    }
+  ]
+}
+{% endschema %}

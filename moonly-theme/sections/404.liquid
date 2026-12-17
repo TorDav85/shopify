@@ -1,0 +1,64 @@
+{% comment %}
+  404 page: one H1 and links to the home page, the product and the FAQ
+  (Theme settings > Navigation; only the ones that are defined).
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/404
+{% endcomment %}
+
+<div class="not-found page-narrow">
+  <h1 class="page-title">{{ '404.title' | t }}</h1>
+  <p class="lead">{{ '404.not_found' | t }}</p>
+
+  <ul class="not-found__links" role="list">
+    <li>
+      <a class="button-primary" href="{{ routes.root_url }}">{{ 'general.back_home' | t }}</a>
+    </li>
+    {%- if settings.nav_product != blank -%}
+      <li>
+        <a class="text-link" href="{{ settings.nav_product.url }}">
+          {{- 'size_guide.back_to_product' | t: product: settings.nav_product.title -}}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.page_faq != blank -%}
+      <li>
+        <a class="text-link" href="{{ settings.page_faq.url }}">{{ 'faq.all_questions' | t }}</a>
+      </li>
+    {%- endif -%}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .not-found {
+    align-items: flex-start;
+    padding-block: 40px 72px;
+  }
+
+  .not-found__links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 750px) {
+    .not-found__links {
+      align-items: flex-start;
+    }
+
+    .not-found__links .button-primary {
+      width: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.404",
+  "settings": []
+}
+{% endschema %}

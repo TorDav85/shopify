@@ -1,0 +1,162 @@
+{% comment %}
+  Social band: title with the Instagram handle, a row of vertical 9:16
+  pictures (or videos) and a slot for the reviews app.
+{% endcomment %}
+
+<section class="reels band full-width">
+  <div class="reels__inner">
+    <div class="reels__header">
+      <h2 class="heading">
+        {%- if section.settings.number != blank -%}
+          <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+        {%- endif -%}
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      {%- if section.settings.handle != blank -%}
+        <a class="reels__handle mono" href="{{ section.settings.handle_link | default: '#' }}">
+          {% render 'icon', name: 'instagram', size: 18 %}
+          {{ section.settings.handle | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="reels__grid">
+      {%- for block in section.blocks -%}
+        <div class="reels__item frame" {{ block.shopify_attributes }}>
+          {%- if block.settings.video != blank -%}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '600x' }}
+          {%- else -%}
+            {%- assign reel_index = forloop.index0 | modulo: 5 | plus: 1 -%}
+            {%- assign reel_fallback = 'moonly-reel-' | append: reel_index | append: '.jpg' -%}
+            {% render 'media',
+              image: block.settings.image,
+              fallback: reel_fallback,
+              alt: 'Reel Moonly',
+              width: 700,
+              sizes: '(min-width: 990px) 20vw, 62vw'
+            %}
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="reels__reviews">
+      {%- if section.settings.reviews_text != blank -%}
+        <span class="serif">{{ section.settings.reviews_text | escape }}</span>
+      {%- endif -%}
+      {%- if request.design_mode -%}
+        <span class="mono muted">Emplacement de l'app d'avis Shopify</span>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .reels__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .reels__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .reels__handle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+  }
+
+  .reels__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .reels__item {
+    --ratio: 9 / 16;
+  }
+
+  .reels__item:nth-child(even) {
+    background: #ece7df;
+  }
+
+  .reels__item video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .reels__reviews {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-foreground);
+  }
+
+  .reels__reviews .serif {
+    font-size: 1.625rem;
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 749px) {
+    .reels__grid {
+      display: flex;
+      margin-inline: calc(var(--page-margin) * -1);
+      padding-inline: var(--page-margin);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .reels__item {
+      flex: 0 0 62%;
+      scroll-snap-align: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Réseaux sociaux",
+  "class": "section-reels",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "number", "label": "Numéro", "default": "04" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Moonly," },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "la nuit comme le jour" },
+    { "type": "text", "id": "handle", "label": "Compte", "default": "@moonlyunderwear" },
+    { "type": "url", "id": "handle_link", "label": "Lien du compte" },
+    { "type": "text", "id": "reviews_text", "label": "Texte du cadre avis", "default": "Les vrais avis de vos clientes s'afficheront ici." }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image (9:16)" },
+        { "type": "video", "id": "video", "label": "Vidéo (9:16)", "info": "Prioritaire sur l'image. Lue en boucle, sans le son." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Réseaux sociaux",
+      "blocks": [{ "type": "reel" }, { "type": "reel" }, { "type": "reel" }, { "type": "reel" }, { "type": "reel" }]
+    }
+  ]
+}
+{% endschema %}

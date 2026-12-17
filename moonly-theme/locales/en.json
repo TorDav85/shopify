@@ -1,0 +1,238 @@
+{
+  "404": {
+    "title": "This page does not exist",
+    "not_found": "The link may be old or mistyped.",
+    "back_to_shopping": "Back to shopping"
+  },
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment",
+    "comment_posted": "Thank you, your comment has been sent."
+  },
+  "cart": {
+    "checkout": "Check out",
+    "title": {
+      "one": "Your cart ({{ count }} item)",
+      "other": "Your cart ({{ count }} items)"
+    },
+    "update": "Update cart",
+    "remove": "Remove",
+    "header_link": {
+      "one": "Cart, {{ count }} item",
+      "other": "Cart, {{ count }} items"
+    },
+    "close": "Close cart",
+    "shipping_remaining": "{{ amount }} away from free shipping.",
+    "shipping_reached": "Shipping is free for this cart.",
+    "subtotal": "Subtotal",
+    "shipping_note": "Shipping calculated at the next step.",
+    "view_cart": "View cart",
+    "empty": "Your cart is empty.",
+    "empty_product_text": "{{ product }} and its size guide are waiting for you on its page.",
+    "empty_product_button": "View {{ product }}",
+    "continue_shopping": "Continue shopping",
+    "trio_reminder": "Good to know: the trio also exists, {{ price }} for three. Handy to have one in the wash.",
+    "trio_reminder_link": "View the trio",
+    "updated": "Cart updated.",
+    "update_error": "The update did not work. Please try again in a moment.",
+    "stock_adjusted": "Not enough stock: quantity set to [quantity].",
+    "stock_insufficient": "Not enough stock for this quantity in this size.",
+    "line_name": "{{ product }}, size {{ size }}",
+    "minus_piece": "Remove one pair ({{ name }})",
+    "plus_piece": "Add one pair ({{ name }})",
+    "minus_trio": "Remove one trio ({{ name }})",
+    "plus_trio": "Add one trio ({{ name }})",
+    "option": "{{ name }}: {{ value }}",
+    "format_unit": "Single",
+    "format_trio": "Trio · 3 pairs, {{ price }} each",
+    "quantity_label": "Quantity ({{ name }})",
+    "original_price": "Original price"
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "empty": "No products in this collection yet."
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter",
+    "staff_access": "Staff access"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search articles, pages, or products",
+    "submit": "Search",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}",
+    "label": "Search the store"
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content"
+  },
+  "general": {
+    "back_home": "Back to home page",
+    "main_menu": "Main menu",
+    "menu": "Menu",
+    "menu_close": "Close menu",
+    "table_label": "Table",
+    "editor_page_empty": "Add this page's content in the Shopify admin (Online Store > Pages). Only visible in the editor.",
+    "help_heading": "Need help?",
+    "pagination": "Pagination",
+    "pagination_previous": "Previous page",
+    "pagination_next": "Next page",
+    "pagination_current": "Page {{ current }} of {{ total }}",
+    "search": "Search",
+    "account": "Account"
+  },
+  "product": {
+    "gallery_label": "Photos of {{ product }}",
+    "gallery_chips": "Choose a photo",
+    "photo_number": "Photo {{ number }}",
+    "show_photo": "Show photo: ",
+    "size_guide": "Size guide",
+    "size_guide_close": "Close the size guide",
+    "editor_size_guide_empty": "Choose a page or type the size guide in the editor. The link stays hidden from customers while empty.",
+    "editor_accordion_empty": "Add content to this row in the editor. It stays hidden from customers while empty.",
+    "editor_consent_empty": "[TO CONFIRM: notice about how the e-mail address is used and link to the privacy policy.] Only visible in the editor.",
+    "launch_heading": "Notify me at launch",
+    "launch_email": "E-mail address",
+    "launch_submit": "Notify me at launch",
+    "launch_success": "Thank you, your address is saved.",
+    "offer_legend": "Choose your offer",
+    "offer_unit": "Single",
+    "offer_unit_note": "1 pair",
+    "offer_trio": "The trio · 3 pairs",
+    "offer_trio_note": "{{ price }} per pair",
+    "price_from": "From {{ price }}",
+    "tax_included": "Tax included",
+    "to_choose": "to choose",
+    "pill_sold_out": "sold out",
+    "size_sold_out_message": "This size is sold out for now.",
+    "size_required": "Choose a size to continue.",
+    "choose_size": "Choose a size",
+    "add_to_cart": "Add to cart · {{ price }}",
+    "add_trio": "Add the trio · {{ price }}",
+    "add_to_cart_plain": "Add to cart",
+    "sold_out_size": "Sold out in this size",
+    "unavailable": "Unavailable combination",
+    "loading": "Adding…",
+    "add_error": "Adding did not work. Please try again in a moment.",
+    "added": "{{ product }}, size {{ size }}, was added to your cart.",
+    "added_trio": "The trio {{ product }}, size {{ size }}, was added to your cart.",
+    "added_no_size": "{{ product }} was added to your cart.",
+    "no_js_label": "Choose your size and offer",
+    "bar_no_size": "Size to choose",
+    "short_unit": "Single",
+    "short_trio": "Trio",
+    "bar_add": "Add",
+    "bar_sold_out": "Sold out",
+    "markers_label": "Highlights",
+    "ship_before": "Order today before {{ hour }}:00, shipped on {{ date }}",
+    "ship_after": "Order now, shipped on {{ date }}",
+    "editor_materials_empty": "[TO CONFIRM: materials and share in %.] Add one \"Material\" block per material. Hidden from customers until a line has a name and a share.",
+    "editor_guarantees_empty": "[TO CONFIRM: validated guarantees.] Add one \"Guarantee\" block per line. Hidden from customers while empty."
+  },
+  "nav": {
+    "size_guide": "Size guide",
+    "care": "Care",
+    "faq": "Questions",
+    "shipping": "Shipping and returns",
+    "contact": "Contact",
+    "cart": "Cart"
+  },
+  "footer": {
+    "payment_methods": "Accepted payment methods",
+    "editor_column_empty": "No links: choose a menu or the pages in Theme settings > Navigation. Column hidden from customers."
+  },
+  "home": {
+    "featured_link": "See the full product page",
+    "size_guide_link": "See the size guide",
+    "reassurance_heading": "In short",
+    "editor_text_empty": "[TO CONFIRM: text of this step, usage and instructions to validate.] Only visible in the editor.",
+    "editor_layers_empty": "[TO CONFIRM: validated composition of each layer.] Section hidden from customers until a layer has a title.",
+    "editor_product_empty": "Choose the featured product (here or in Theme settings > Navigation). Section hidden from customers until a product is chosen.",
+    "editor_page_missing": "Choose the size guide page (here or in Theme settings > Navigation). The link stays hidden from customers.",
+    "editor_reassurance_empty": "[TO CONFIRM: shipping, returns, payment…] Section hidden from customers while every line is empty.",
+    "reassurance_band_label": "Practical information"
+  },
+  "faq": {
+    "all_questions": "All questions",
+    "contact_prompt": "Another question?",
+    "contact_link": "Write to us",
+    "editor_answer_empty": "[TO CONFIRM: answer.] Question hidden from customers while the answer is empty.",
+    "editor_group_empty": "Group hidden from customers until a question below it has an answer."
+  },
+  "contact": {
+    "name": "Your name",
+    "email": "Your email",
+    "message": "Your message",
+    "submit": "Send the message",
+    "success": "Thank you, your message has been sent.",
+    "errors_title": "The message was not sent. Please fix:",
+    "required_note": "All fields are required.",
+    "editor_privacy_empty": "[TO CONFIRM: notice on how form data is used and link to the privacy policy.] Only visible in the editor."
+  },
+  "size_guide": {
+    "table_label": "Size chart",
+    "back_to_product": "See {{ product }}",
+    "editor_content_empty": "[TO CONFIRM: size chart.] Paste it in the page content (Online Store > Pages). Hidden from customers while empty."
+  },
+  "reviews": {
+    "heading": "Reviews",
+    "average": "Average rating: {{ average }} out of 5",
+    "count": {
+      "one": "{{ count }} review",
+      "other": "{{ count }} reviews"
+    },
+    "rating": "Rating: {{ rating }} out of 5",
+    "verified": "Verified purchase",
+    "product": "Product: {{ product }}",
+    "filters_label": "Filter reviews by topic",
+    "all": "All reviews",
+    "showing": {
+      "one": "{{ count }} review shown out of {{ total }}",
+      "other": "{{ count }} reviews shown out of {{ total }}"
+    },
+    "read_more": "Read more",
+    "read_less": "Show less",
+    "topics_label": "Topics",
+    "months": "January,February,March,April,May,June,July,August,September,October,November,December",
+    "decimal_separator": ".",
+    "editor_empty": "Add \"Review\" blocks with genuine reviews (first name, rating, text). Hidden from customers until a review is complete. Only visible in the editor.",
+    "editor_app_empty": "Add your review app block. Hidden from customers until an app block is added. Only visible in the editor."
+  },
+  "media": {
+    "play": "Play the video",
+    "pause": "Pause the video",
+    "show_video": "Show the video",
+    "video_todo": "[TO CONFIRM: cut and thickness video to shoot] Only visible in the editor."
+  },
+  "marquee": {
+    "pause": "Pause the scrolling band",
+    "play": "Play the scrolling band"
+  },
+  "quick_add": {
+    "add": "Add to cart",
+    "trio_line": "Trio: {{ price }} · {{ per_piece }} per pair"
+  }
+}

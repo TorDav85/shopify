@@ -1,0 +1,842 @@
+/** Critical CSS for the theme. This file is included on every page. */
+
+/* Reset styles inspired by https://www.joshwcomeau.com/css/custom-css-reset/ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keeps focused elements clear of the sticky header and of the sticky buy bar (set by JS). */
+  scroll-padding-top: calc(var(--header-height) + 8px);
+  scroll-padding-bottom: var(--sticky-offset, 0px);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100svh;
+}
+
+html:has(dialog[scroll-lock][open], details[scroll-lock][open]) {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+
+select {
+  background-color: var(--color-background);
+  color: currentcolor;
+}
+
+dialog {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+p {
+  text-wrap: pretty;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p:empty {
+  display: none;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):first-child,
+:empty:first-child + :where(p, h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 0;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):last-child,
+:where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
+  margin-block-end: 0;
+}
+
+/* Height of the sticky header (60px bar, plus the inline menu row from 990px). */
+@media (min-width: 990px) {
+  :root {
+    --header-height: 112px;
+  }
+}
+
+/** Theme styles below — direction "Moonly épurée": white, near-black text, black pills, one grotesque. */
+body {
+  font-family: var(--font-body--family);
+  font-style: var(--font-body--style);
+  font-weight: var(--font-body--weight);
+  font-size: 1rem;
+  line-height: 1.55;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+#MainContent:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading--family);
+  font-style: var(--font-heading--style);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+/* Visible focus everywhere: 2px black, offset 2px (white on photos and dark bands). */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.on-dark {
+  --color-focus: #fff;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus {
+  position: fixed !important;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 12px 20px;
+  clip: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  --color-focus: var(--color-button);
+}
+
+/* Progressive enhancement helpers: `.no-js` is swapped for `.js` by an inline script. */
+.no-js .js-only,
+.js .no-js-only {
+  display: none !important;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/** Buttons: pills, 52px high, 15px medium, no capitals. */
+.button-primary,
+.button-secondary,
+.button-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 16px 24px;
+  border: 1px solid var(--color-button);
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.button-primary svg,
+.button-secondary svg,
+.button-light svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+/* Main button: black, white text, full width. Hover: inverted. */
+.button-primary {
+  width: 100%;
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
+
+.button-primary:hover {
+  background: var(--color-background);
+  color: var(--color-button);
+}
+
+/* Secondary button: 1px black outline, transparent. Hover: filled. */
+.button-secondary {
+  background: transparent;
+  color: var(--color-button);
+}
+
+.button-secondary:hover {
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
+
+/* Button on a photo or a dark band: white, black text, white focus ring. */
+.button-light {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+  --color-focus: #fff;
+}
+
+.button-light:hover {
+  opacity: 0.88;
+}
+
+.form-error {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--color-error);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-error__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-error);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.form-error ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+/** Prices: 15px medium, tabular figures */
+.price {
+  font-weight: 500;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/** 44px icon button (header, drawers, dialogs): thin line icon, no fill */
+.round-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.round-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.editor-hint {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/** Section layout utilities */
+
+/**
+ * Setup a grid that enables both full-width and constrained layouts
+ * depending on the class of the child elements.
+ *
+ * By default, a minimum content margin is set on the left and right
+ * sides of the section and the content is centered in the viewport to
+ * not exceed the maximum page width.
+ *
+ * When a child element is given the `full-width` class, it will span
+ * the entire viewport.
+ */
+.shopify-section {
+  --content-width: min(
+    calc(var(--page-width) - var(--page-margin) * 2),
+    calc(100% - var(--page-margin) * 2)
+  );
+  --content-margin: minmax(var(--page-margin), 1fr);
+  --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
+
+  /* This is required to make <img> elements work as background images */
+  position: relative;
+  grid-template-columns: var(--content-grid);
+  display: grid;
+  width: 100%;
+}
+
+/* Child elements, by default, are constrained to the central column of the grid. */
+.shopify-section > * {
+  grid-column: 2;
+}
+
+/* Child elements that use the full-width utility class span the entire viewport. */
+.shopify-section > .full-width {
+  grid-column: 1 / -1;
+}
+
+/** Text link with a 44px touch target (never a button look) */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.text-link__arrow {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+/** Shared typography: eyebrow, page title (H1), section title (H2), lead */
+.eyebrow {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.page-title {
+  font-size: 32px;
+  line-height: 1.05;
+}
+
+.section-title {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.lead {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+@media (min-width: 990px) {
+  .page-title {
+    font-size: 48px;
+  }
+
+  .section-title {
+    font-size: 36px;
+  }
+}
+
+/** Page containers */
+.page-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding-block: 16px 56px;
+}
+
+.section-block {
+  padding-block: 40px;
+}
+
+@media (min-width: 990px) {
+  .section-block {
+    padding-block: 72px;
+  }
+}
+
+/** Form fields: visible label, 52px pill input, error tied to the field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+textarea.field__input {
+  min-height: 160px;
+  border-radius: 20px;
+  resize: vertical;
+}
+
+.field__input[aria-invalid='true'] {
+  border: 2px solid var(--color-error);
+}
+
+.field__error {
+  display: flex;
+  gap: 8px;
+  color: var(--color-error);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-success {
+  padding: 12px 16px;
+  border-left: 2px solid var(--color-button);
+  background: var(--color-surface);
+  font-weight: 500;
+}
+
+[data-form-message]:focus {
+  outline: none;
+}
+
+[data-form-message]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/** Collapsible row (product page, FAQ): native <details>, 18px bold title, "+" turns into "×" */
+.accordion {
+  border-top: 1px solid var(--color-rule);
+}
+
+.accordion:last-child {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding-block: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion__title {
+  font-family: var(--font-heading--family);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.accordion--question .accordion__title {
+  font-size: 17px;
+}
+
+.accordion__icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s ease;
+}
+
+.accordion__icon::before,
+.accordion__icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1.5px;
+  background: currentcolor;
+  transform: translate(-50%, -50%);
+}
+
+.accordion__icon::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.accordion[open] .accordion__icon {
+  transform: rotate(45deg);
+}
+
+.accordion__content {
+  padding-bottom: 20px;
+  color: var(--color-text-secondary);
+}
+
+.accordion__content > * + * {
+  margin-top: 12px;
+}
+
+/**
+ * Buying controls shared by the product page and the home quick add
+ * (`featured-product-video`): offer lines (unit / trio), size pills,
+ * add button states.
+ */
+.mp-label {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mp-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mp-offer legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+/* Flex + wrap: at 375 px everything fits on one row; with larger text
+   (zoom 200 %) the text then the price drop to their own rows. */
+.mp-offer__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  cursor: pointer;
+}
+
+.mp-offer__dot {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 50%;
+  background: var(--color-background);
+}
+
+.mp-offer__thumb {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.mp-offer__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mp-offer__text {
+  display: flex;
+  flex: 1 1 6.5em;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mp-offer__price {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* Badge: black pill, white text, part of the label (accessible name). */
+.mp-offer__badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mp-offer__name {
+  font-weight: 700;
+}
+
+.mp-offer__note {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.mp-offer__input:checked + .mp-offer__line {
+  padding: 9px 15px;
+  border: 2px solid var(--color-button);
+}
+
+.mp-offer__input:checked + .mp-offer__line .mp-offer__dot {
+  border: 6px solid var(--color-button);
+}
+
+.mp-offer__input:focus-visible + .mp-offer__line {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.mp-size__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.mp-size__pills {
+  display: grid;
+  grid-template-columns: repeat(var(--pill-count, 5), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mp-pill {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mp-pill:hover {
+  border-color: var(--color-button);
+}
+
+.mp-pill__input:checked + .mp-pill {
+  border-color: var(--color-button);
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
+
+.mp-pill__input:focus-visible + .mp-pill {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Sold out: dashed border, diagonal bar, grey text (never opacity alone). */
+.mp-pill__input.is-soldout + .mp-pill {
+  border-style: dashed;
+  border-color: var(--color-control-border);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    var(--color-control-border) calc(50% - 0.5px),
+    var(--color-control-border) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  color: var(--color-text-secondary);
+}
+
+.mp-pill__input.is-soldout:checked + .mp-pill {
+  border: 2px dashed var(--color-button);
+  color: var(--color-text);
+}
+
+.mp-note {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.mp-size__message:empty {
+  display: none;
+}
+
+/* Add buttons (product page, quick add): disabled and loading states. */
+.mp-add {
+  position: relative;
+}
+
+.mp-add[aria-disabled='true'],
+.mp-add[aria-disabled='true']:hover {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.mp-add__spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mp-spin 0.8s linear infinite;
+}
+
+.mp-add.is-loading .mp-add__spinner {
+  display: inline-block;
+}
+
+.mp-add.is-loading .mp-add__icon {
+  display: none;
+}
+
+.mp-add.is-loading[aria-disabled='true'] {
+  border-color: var(--color-button);
+  background: var(--color-button);
+  color: var(--color-button-text);
+  cursor: progress;
+}
+
+@keyframes mp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-add__spinner {
+    animation: none;
+    border-right-color: currentcolor;
+    border-style: dotted;
+  }
+}
+
+.mp-noscript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mp-noscript__select {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+}
+
+/** Pagination dots under a media carousel (product gallery, home video): 44px targets, 8px dots. */
+.media-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-dots__dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.media-dots__dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.media-dots__dot[aria-current='true']::before {
+  border-color: var(--color-button);
+  background: var(--color-button);
+}

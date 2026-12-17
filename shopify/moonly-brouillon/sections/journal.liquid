@@ -1,0 +1,107 @@
+{% comment %}
+  "Le journal": the latest three articles of a blog, each with a 3:2
+  picture, its first tag as a mono label and its serif title.
+  In the theme editor, empty slots show placeholders until a blog is chosen.
+{% endcomment %}
+
+{%- assign blog = section.settings.blog -%}
+
+<section class="journal band full-width" id="journal">
+  <div class="journal__inner">
+    <h2 class="heading">
+      {%- if section.settings.number != blank -%}
+        <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+      {%- endif -%}
+      {{ section.settings.title | escape }}
+    </h2>
+
+    <div class="journal__grid">
+      {%- if blog != blank and blog.articles_count > 0 -%}
+        {%- for article in blog.articles limit: section.settings.count -%}
+          <a class="journal__card" href="{{ article.url }}">
+            <div class="journal__frame frame">
+              {%- assign journal_index = forloop.index0 | modulo: 3 | plus: 1 -%}
+              {%- assign journal_fallback = 'moonly-journal-' | append: journal_index | append: '.jpg' -%}
+              {% render 'media', image: article.image, fallback: journal_fallback, alt: article.title, width: 900, sizes: '(min-width: 990px) 33vw, 100vw' %}
+            </div>
+            {%- if article.tags.size > 0 -%}
+              <span class="mono eyebrow">{{ article.tags.first | escape }}</span>
+            {%- endif -%}
+            <span class="journal__title serif">{{ article.title | escape }}</span>
+          </a>
+        {%- endfor -%}
+      {%- else -%}
+        {%- comment -%} No blog yet: the three articles planned in the design. {%- endcomment -%}
+        {%- assign demo_tags = 'Entretien|Guide|Comparatif' | split: '|' -%}
+        {%- capture demo_titles -%}Comment laver sa culotte menstruelle|Culotte menstruelle : quelle taille choisir ?|Culotte menstruelle ou serviette lavable : les différences{%- endcapture -%}
+        {%- assign demo_titles = demo_titles | split: '|' -%}
+        {%- for title in demo_titles -%}
+          {%- assign journal_fallback = 'moonly-journal-' | append: forloop.index | append: '.jpg' -%}
+          <a class="journal__card" href="{{ section.settings.blog.url | default: '#' }}">
+            <div class="journal__frame frame">
+              {% render 'media', fallback: journal_fallback, alt: title, sizes: '(min-width: 990px) 33vw, 100vw' %}
+            </div>
+            <span class="mono eyebrow">{{ demo_tags[forloop.index0] }}</span>
+            <span class="journal__title serif">{{ title }}</span>
+          </a>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .journal__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .journal__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .journal__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .journal__frame {
+    --ratio: 3 / 2;
+  }
+
+  .journal__card:nth-child(odd) .journal__frame {
+    background: #ece7df;
+  }
+
+  .journal__frame img {
+    transition: transform 0.4s ease;
+  }
+
+  .journal__card:hover .journal__frame img {
+    transform: scale(1.03);
+  }
+
+  .journal__title {
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Journal",
+  "class": "section-journal",
+  "settings": [
+    { "type": "text", "id": "number", "label": "Numéro", "default": "05" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Le journal" },
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "range", "id": "count", "label": "Nombre d'articles", "min": 2, "max": 6, "step": 1, "default": 3 }
+  ],
+  "presets": [{ "name": "Journal" }]
+}
+{% endschema %}

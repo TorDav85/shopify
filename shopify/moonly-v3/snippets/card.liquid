@@ -1,0 +1,72 @@
+{% doc %}
+  Renders one product card: a real Shopify product, or a demonstration model
+  of the design (theme picture, name, colour and price passed as text) while
+  the shop has no products yet.
+
+  @param {product} [product] - Shopify product to show
+  @param {string} [name] - Demo: model name
+  @param {string} [label] - Demo: category shown above the name
+  @param {string} [color] - Demo: colour line under the name
+  @param {string} [price] - Demo: price text, for example '29,90 €'
+  @param {string} [file] - Demo: theme asset of the photo
+  @param {string} [file_2] - Demo: theme asset shown on hover
+  @param {string} [url] - Demo: link of the card
+
+  @example
+  {% render 'card', product: product %}
+  {% render 'card', name: 'La Classique', label: 'Essentielles', color: 'Noir', price: '29,90 €', file: 'moonly-classique-noire.jpg' %}
+{% enddoc %}
+
+{%- liquid
+  if product
+    assign card_url = product.url
+    assign card_name = product.title
+    assign card_label = product.type
+    assign card_color = ''
+    for option in product.options_with_values
+      assign option_name = option.name | downcase
+      if option_name == 'couleur' or option_name == 'color'
+        assign card_color = option.values | join: ' · '
+      endif
+    endfor
+  else
+    assign card_url = url | default: routes.all_products_collection_url
+    assign card_name = name
+    assign card_label = label
+    assign card_color = color
+  endif
+-%}
+
+<li class="pcard">
+  <a class="pcard__link" href="{{ card_url }}">
+    <span class="pcard__frame frame">
+      {%- if product -%}
+        {% render 'media', image: product.featured_image, fallback: 'moonly-classique-noire.jpg', alt: product.title, width: 900, sizes: '(min-width: 990px) 25vw, 50vw' %}
+        {%- if product.images.size > 1 -%}
+          <span class="pcard__second">{% render 'media', image: product.images[1], fallback: 'moonly-classique-noire.jpg', width: 900, sizes: '(min-width: 990px) 25vw, 50vw' %}</span>
+        {%- endif -%}
+      {%- else -%}
+        {% render 'media', fallback: file, alt: name, sizes: '(min-width: 990px) 25vw, 50vw' %}
+        {%- if file_2 != blank -%}
+          <span class="pcard__second">{% render 'media', fallback: file_2, alt: '', sizes: '(min-width: 990px) 25vw, 50vw' %}</span>
+        {%- endif -%}
+      {%- endif -%}
+    </span>
+    {%- if card_label != blank -%}
+      <span class="pcard__label mono">{{ card_label | escape }}</span>
+    {%- endif -%}
+    <span class="pcard__name serif">{{ card_name | escape }}</span>
+    {%- if card_color != blank -%}
+      <span class="pcard__color muted">{{ card_color | escape }}</span>
+    {%- endif -%}
+    <span class="pcard__price">
+      {%- if product -%}
+        {%- if product.price_varies -%}Dès {% endif -%}
+        {{ product.price_min | money }}
+        {%- if product.compare_at_price > product.price %} <s class="muted">{{ product.compare_at_price | money }}</s>{% endif -%}
+      {%- else -%}
+        {{ price }}
+      {%- endif -%}
+    </span>
+  </a>
+</li>

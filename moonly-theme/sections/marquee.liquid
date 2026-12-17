@@ -1,0 +1,249 @@
+{% comment %}
+  Scrolling band (marquee), meant to sit right under the home hero.
+
+  Accessibility:
+  - the text is read once: the first copy is the real text, every other copy
+    is aria-hidden;
+  - a visible, focusable pause / play button (44px) stops the movement;
+  - the movement only starts with JavaScript, never when the visitor asks for
+    reduced motion (the band then stays still, the button can start it);
+  - it also stops while the pointer is over the band or the focus is inside;
+  - no blinking: one slow, continuous translation (speed in the settings).
+  Hidden for customers while the text is empty; the section can also be
+  hidden or removed in the editor.
+{% endcomment %}
+
+{%- liquid
+  assign separator = section.settings.separator | strip
+  assign duration = section.settings.speed | default: 30
+-%}
+
+{%- if section.settings.text != blank -%}
+  <marquee-band
+    class="marquee full-width{% if section.settings.uppercase %} marquee--upper{% endif %}"
+    style="--marquee-duration: {{ duration }}s; --marquee-size: {{ section.settings.text_size }}px;"
+    data-state="paused"
+  >
+    <div class="marquee__viewport">
+      <div class="marquee__track">
+        {%- for half in (1..2) -%}
+          <div class="marquee__group" {% if half == 2 %}aria-hidden="true"{% endif %}>
+            {%- for i in (1..4) -%}
+              <span class="marquee__item" {% if half == 1 and i > 1 %}aria-hidden="true"{% endif %}>
+                {{- section.settings.text | escape -}}
+              </span>
+              {%- if separator != blank -%}
+                <span class="marquee__sep" aria-hidden="true">{{ separator | escape }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="marquee__toggle js-only"
+      data-marquee-toggle
+      data-label-pause="{{ 'marquee.pause' | t | escape }}"
+      data-label-play="{{ 'marquee.play' | t | escape }}"
+    >
+      <svg class="marquee__icon marquee__icon--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+      </svg>
+      <svg class="marquee__icon marquee__icon--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5.5v13l10.5-6.5z"/>
+      </svg>
+      <span class="visually-hidden" data-marquee-label>{{ 'marquee.play' | t }}</span>
+    </button>
+  </marquee-band>
+{%- endif -%}
+
+{% stylesheet %}
+  .marquee {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 8px 18px 0;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .marquee__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+  }
+
+  .marquee__group {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .marquee__item,
+  .marquee__sep {
+    flex: 0 0 auto;
+    padding-inline: 0.35em;
+    font-family: var(--font-body--family);
+    font-size: var(--marquee-size, 40px);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .marquee--upper .marquee__item {
+    text-transform: uppercase;
+  }
+
+  .marquee[data-state='running'] .marquee__track {
+    animation: marquee-scroll var(--marquee-duration, 30s) linear infinite;
+  }
+
+  /* Stops while hovered or while the focus is inside (pause button included). */
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track {
+    animation-play-state: paused;
+  }
+
+  /* Reduced motion: still by default; moves only if the visitor presses play. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee[data-state='running'] .marquee__track {
+      animation-duration: var(--marquee-duration, 30s) !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
+
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee__toggle {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-control-border);
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .marquee__toggle:hover {
+    border-color: var(--color-button);
+  }
+
+  .marquee__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .marquee[data-state='running'] .marquee__icon--play,
+  .marquee[data-state='paused'] .marquee__icon--pause {
+    display: none;
+  }
+
+  @media (min-width: 990px) {
+    .marquee {
+      padding-block: 24px;
+      padding-right: var(--page-margin);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('marquee-band')) {
+    class MarqueeBand extends HTMLElement {
+      connectedCallback() {
+        this.button = this.querySelector('[data-marquee-toggle]');
+        this.label = this.querySelector('[data-marquee-label]');
+        this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.onToggle = () => this.setRunning(this.dataset.state !== 'running');
+        this.onMotionChange = (event) => {
+          if (event.matches) this.setRunning(false);
+        };
+        if (this.button) this.button.addEventListener('click', this.onToggle);
+        this.reduce.addEventListener('change', this.onMotionChange);
+        this.setRunning(!this.reduce.matches);
+      }
+
+      disconnectedCallback() {
+        if (this.button) this.button.removeEventListener('click', this.onToggle);
+        this.reduce.removeEventListener('change', this.onMotionChange);
+      }
+
+      setRunning(running) {
+        this.dataset.state = running ? 'running' : 'paused';
+        if (!this.button || !this.label) return;
+        this.label.textContent = running ? this.button.dataset.labelPause : this.button.dataset.labelPlay;
+      }
+    }
+
+    customElements.define('marquee-band', MarqueeBand);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.marquee.name",
+  "class": "section-marquee",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.marquee.text",
+      "info": "t:sections.marquee.text_info",
+      "default": "La Culotte Noire arrive bientôt"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "t:sections.marquee.separator",
+      "default": "•"
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "t:sections.marquee.uppercase",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "t:sections.marquee.text_size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:sections.marquee.speed",
+      "info": "t:sections.marquee.speed_info",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "default": 30
+    }
+  ],
+  "presets": [{ "name": "t:sections.marquee.name" }]
+}
+{% endschema %}

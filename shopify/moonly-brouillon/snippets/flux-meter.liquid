@@ -1,0 +1,41 @@
+{% doc %}
+  Shows a flow level as three drops (filled up to the level), or a moon for
+  night protection. Filled drops use the light accent, empty ones are dimmed.
+
+  @param {string} level - 1, 2, 3 or nuit
+  @param {number} [size] - Icon size in pixels, 18 by default
+
+  @example
+  {% render 'flux-meter', level: '2' %}
+{% enddoc %}
+
+{%- assign size = size | default: 18 -%}
+
+<span class="flux-meter" aria-hidden="true">
+  {%- if level == 'nuit' -%}
+    {%- assign moon_size = size | plus: 2 -%}
+    {% render 'icon', name: 'moon', size: moon_size, class: 'is-on' %}
+  {%- else -%}
+    {%- assign filled = level | plus: 0 -%}
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign state = ''
+        if i <= filled
+          assign state = 'is-on'
+        endif
+      -%}
+      {% render 'icon', name: 'drop', size: size, class: state %}
+    {%- endfor -%}
+  {%- endif -%}
+</span>
+
+{% stylesheet %}
+  .flux-meter {
+    display: inline-flex;
+    color: var(--color-accent-light);
+  }
+
+  .flux-meter .icon:not(.is-on) {
+    opacity: 0.25;
+  }
+{% endstylesheet %}

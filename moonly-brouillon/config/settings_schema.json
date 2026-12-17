@@ -1,0 +1,168 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Moonly (brouillon)",
+    "theme_version": "0.2.0",
+    "theme_author": "Moonly Underwear",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "t:general.layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "max_page_width",
+        "label": "t:labels.page_width",
+        "options": [
+          {
+            "value": "80rem",
+            "label": "t:options.page_width.narrow"
+          },
+          {
+            "value": "90rem",
+            "label": "t:options.page_width.wide"
+          }
+        ],
+        "default": "80rem"
+      },
+      {
+        "type": "range",
+        "id": "min_page_margin",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.page_margin",
+        "default": 24
+      }
+    ]
+  },
+  {
+    "name": "t:general.cart",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Seuil de livraison offerte (€)",
+        "info": "Affiche la barre « Plus que X € pour la livraison offerte ». 0 la masque.",
+        "default": 60
+      },
+      {
+        "type": "inline_richtext",
+        "id": "cart_tip",
+        "label": "Conseil dans le panier",
+        "default": "Passez au <em>pack de 3</em> : une à porter, une au lavage, une de rechange."
+      },
+      {
+        "type": "text",
+        "id": "cart_tip_link_label",
+        "label": "Texte du lien du conseil",
+        "default": "Voir le pack · −[X] %"
+      },
+      {
+        "type": "url",
+        "id": "cart_tip_link",
+        "label": "Lien du conseil"
+      }
+    ]
+  },
+  {
+    "name": "t:general.colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "background_color",
+        "default": "#FBFAF7",
+        "label": "t:labels.background"
+      },
+      {
+        "type": "color",
+        "id": "foreground_color",
+        "default": "#141414",
+        "label": "t:labels.foreground"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#C2361F",
+        "label": "t:labels.accent"
+      },
+      {
+        "type": "color",
+        "id": "accent_light_color",
+        "default": "#E85A3F",
+        "label": "t:labels.accent_light"
+      },
+      {
+        "type": "color",
+        "id": "muted_color",
+        "default": "#5E5A55",
+        "label": "t:labels.muted"
+      },
+      {
+        "type": "color",
+        "id": "line_color",
+        "default": "#DAD6CF",
+        "label": "t:labels.line"
+      },
+      {
+        "type": "color",
+        "id": "surface_color",
+        "default": "#F1EEE8",
+        "label": "t:labels.surface"
+      },
+      {
+        "type": "color",
+        "id": "placeholder_color",
+        "default": "#E4DED5",
+        "label": "t:labels.placeholder"
+      }
+    ]
+  },
+  {
+    "name": "Maquette Nocturne",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Direction artistique Nocturne, appliquée uniquement à la page produit. Décochez pour revenir au style d'origine."
+      },
+      {
+        "type": "checkbox",
+        "id": "nocturne_product",
+        "label": "Activer Nocturne sur la page produit",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "nocturne_night",
+        "label": "Bleu nuit (texte, blocs sombres, boutons)",
+        "default": "#151A2E"
+      },
+      {
+        "type": "color",
+        "id": "nocturne_moon",
+        "label": "Clair de lune (fond)",
+        "default": "#ECE7DB"
+      },
+      {
+        "type": "color",
+        "id": "nocturne_plum",
+        "label": "Prune (accent)",
+        "default": "#5A2B3D"
+      },
+      {
+        "type": "color",
+        "id": "nocturne_clay",
+        "label": "Argile (accent sur fond sombre)",
+        "default": "#C7A68A"
+      },
+      {
+        "type": "color",
+        "id": "nocturne_lavender",
+        "label": "Gris lavande (texte secondaire sur fond sombre)",
+        "default": "#8D899A"
+      }
+    ]
+  }
+]

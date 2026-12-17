@@ -1,0 +1,183 @@
+{% comment %}
+  Size guide page (template page.guide-des-tailles): page title as the H1,
+  measuring method in numbered steps (blocks), then the page content typed
+  in the admin (the size table). Every table is wrapped by the `rte` snippet
+  in a named, focusable container that scrolls sideways on mobile.
+  Links back to the product and to the FAQ (Theme settings > Navigation).
+{% endcomment %}
+
+{%- liquid
+  assign method_id = 'SizeMethod-' | append: section.id
+  assign table_label = 'size_guide.table_label' | t
+-%}
+
+<div class="size-page page-narrow">
+  <div class="size-page__head">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    <h1 class="page-title">{{ page.title | escape }}</h1>
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="size-page__method">
+      <h2 class="size-page__subtitle" id="{{ method_id }}">{{ section.settings.method_heading | escape }}</h2>
+      <ol class="size-page__steps" role="list" aria-labelledby="{{ method_id }}">
+        {%- assign step_number = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.text == blank -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- assign step_number = step_number | plus: 1 -%}
+          <li class="size-page__step" {{ block.shopify_attributes }}>
+            <span class="size-page__number" aria-hidden="true">{{ step_number }}</span>
+            <span class="size-page__text">{{ block.settings.text }}</span>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  {%- endif -%}
+
+  {%- if page.content != blank -%}
+    <div class="size-page__table">
+      {%- if section.settings.table_heading != blank -%}
+        <h2 class="size-page__subtitle">{{ section.settings.table_heading | escape }}</h2>
+      {%- endif -%}
+      {% render 'rte', content: page.content, table_label: table_label %}
+    </div>
+  {%- elsif request.design_mode -%}
+    <p class="editor-hint">{{ 'size_guide.editor_content_empty' | t }}</p>
+  {%- endif -%}
+
+  {%- if settings.nav_product != blank or settings.page_faq != blank -%}
+    <ul class="size-page__links" role="list">
+      {%- if settings.nav_product != blank -%}
+        <li>
+          <a class="text-link" href="{{ settings.nav_product.url }}">
+            {{- 'size_guide.back_to_product' | t: product: settings.nav_product.title -}}
+          </a>
+        </li>
+      {%- endif -%}
+      {%- if settings.page_faq != blank -%}
+        <li>
+          <a class="text-link" href="{{ settings.page_faq.url }}">{{ 'faq.all_questions' | t }}</a>
+        </li>
+      {%- endif -%}
+    </ul>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .size-page__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .size-page__method,
+  .size-page__table {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .size-page__subtitle {
+    font-size: 26px;
+  }
+
+  .size-page__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .size-page__step {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 10px 16px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .size-page__number {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .size-page__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.size_guide_page.name",
+  "class": "section-size-guide-page",
+  "enabled_on": { "templates": ["page"] },
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.size_guide_page.eyebrow",
+      "default": "La Culotte Noire"
+    },
+    {
+      "type": "text",
+      "id": "method_heading",
+      "label": "t:sections.size_guide_page.method_heading",
+      "default": "Prendre vos mesures"
+    },
+    {
+      "type": "text",
+      "id": "table_heading",
+      "label": "t:sections.size_guide_page.table_heading",
+      "info": "t:sections.size_guide_page.table_heading_info",
+      "default": "Le tableau des tailles"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.size_guide_page.step",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "t:sections.common.text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.size_guide_page.name",
+      "blocks": [
+        { "type": "step", "settings": { "text": "Prenez un mètre ruban souple." } },
+        { "type": "step", "settings": { "text": "Tour de taille : mesurez à l'endroit le plus fin." } },
+        { "type": "step", "settings": { "text": "Tour de hanches : mesurez à l'endroit le plus large, pieds joints." } },
+        { "type": "step", "settings": { "text": "Gardez le mètre à plat, sans serrer." } },
+        { "type": "step", "settings": { "text": "Comparez vos deux mesures au tableau ci-dessous." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

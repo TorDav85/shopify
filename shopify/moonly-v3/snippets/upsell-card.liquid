@@ -1,0 +1,91 @@
+{% doc %}
+  Renders one complementary product with a quick "Ajouter" button: a real
+  Shopify product (its form posts to /cart/add, so the cart drawer opens), or
+  a demonstration item (theme picture, name, line and price as text, button
+  inactive) while the product does not exist yet.
+
+  @param {product} [product] - Shopify product to offer
+  @param {string} [name] - Demo: product name
+  @param {string} [line] - Demo: one-line pitch
+  @param {string} [price] - Demo: price text
+  @param {string} [file] - Demo: theme asset of the picture
+  @param {string} [sizes] - Demo: sizes separated by commas, for a size select
+  @param {string} [form_prefix] - Prefix for form ids, unique per placement
+  @param {boolean} [compact] - Smaller horizontal card (cart drawer)
+
+  @example
+  {% render 'upsell-card', product: product, form_prefix: section.id %}
+{% enddoc %}
+
+{%- liquid
+  if product
+    assign u_name = product.title
+    assign u_line = product.description | strip_html | truncatewords: 12
+    assign u_url = product.url
+    assign u_variant = product.selected_or_first_available_variant
+  else
+    assign u_name = name
+    assign u_line = line
+    assign u_url = nil
+  endif
+  assign card_class = 'ucard'
+  if compact
+    assign card_class = 'ucard ucard--compact'
+  endif
+-%}
+
+<li class="{{ card_class }}">
+  <a class="ucard__frame frame"{% if u_url %} href="{{ u_url }}"{% endif %} tabindex="-1">
+    {%- if product -%}
+      {% render 'media', image: product.featured_image, fallback: 'ovela-bouillotte.jpg', alt: u_name, width: 600, sizes: '(min-width: 990px) 20vw, 40vw' %}
+    {%- else -%}
+      {% render 'media', fallback: file, alt: u_name, sizes: '(min-width: 990px) 20vw, 40vw' %}
+    {%- endif -%}
+  </a>
+
+  <div class="ucard__body">
+    <span class="ucard__name serif">
+      {%- if u_url -%}<a href="{{ u_url }}">{{ u_name | escape }}</a>{%- else -%}{{ u_name | escape }}{%- endif -%}
+    </span>
+    {%- if u_line != blank -%}
+      <span class="ucard__line muted">{{ u_line | escape }}</span>
+    {%- endif -%}
+
+    {%- if product -%}
+      {%- assign form_id = 'Upsell-' | append: form_prefix | append: '-' | append: product.id -%}
+      {%- form 'product', product, id: form_id, class: 'ucard__form' -%}
+        <span class="ucard__price">{{ u_variant.price | money }}</span>
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ u_variant.id }}">
+        {%- else -%}
+          <label class="visually-hidden" for="{{ form_id }}-variant">Taille ou modèle</label>
+          <select class="ucard__select" id="{{ form_id }}-variant" name="id">
+            {%- for variant in product.variants -%}
+              <option value="{{ variant.id }}"{% if variant == u_variant %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | escape }}</option>
+            {%- endfor -%}
+          </select>
+        {%- endif -%}
+        <button type="submit" class="ucard__add" name="add"{% unless product.available %} disabled{% endunless %}>
+          {% render 'icon', name: 'plus', size: 14 %}
+          {%- if product.available -%}Ajouter{%- else -%}Épuisé{%- endif -%}
+        </button>
+      {%- endform -%}
+    {%- else -%}
+      <div class="ucard__form">
+        <span class="ucard__price">{{ price }}</span>
+        {%- if sizes != blank -%}
+          {%- assign size_list = sizes | split: ',' -%}
+          <label class="visually-hidden" for="{{ form_prefix }}-{{ name | handle }}-size">Taille</label>
+          <select class="ucard__select" id="{{ form_prefix }}-{{ name | handle }}-size">
+            {%- for size in size_list -%}
+              <option{% if size == 'M/38' %} selected{% endif %}>{{ size }}</option>
+            {%- endfor -%}
+          </select>
+        {%- endif -%}
+        <button type="button" class="ucard__add" disabled title="Aperçu : disponible une fois le produit créé dans Shopify">
+          {% render 'icon', name: 'plus', size: 14 %}Ajouter
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+</li>

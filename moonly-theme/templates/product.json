@@ -1,0 +1,160 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "moonly-product",
+      "blocks": {
+        "launch-notify": {
+          "type": "launch-notify",
+          "static": true,
+          "settings": {
+            "heading": "",
+            "text": "",
+            "tag": "lancement-culotte-noire",
+            "consent": "",
+            "style": "stacked"
+          }
+        },
+        "composition": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Composition",
+            "content": ""
+          },
+          "blocks": {
+            "materials": {
+              "type": "materials",
+              "settings": {
+                "heading": "Matières"
+              },
+              "blocks": {
+                "material_1": {
+                  "type": "_material",
+                  "settings": {
+                    "name": "",
+                    "share": ""
+                  }
+                },
+                "material_2": {
+                  "type": "_material",
+                  "settings": {
+                    "name": "",
+                    "share": ""
+                  }
+                }
+              },
+              "block_order": [
+                "material_1",
+                "material_2"
+              ]
+            },
+            "guarantees": {
+              "type": "guarantees",
+              "settings": {
+                "heading": "Garanties"
+              },
+              "blocks": {
+                "guarantee_1": {
+                  "type": "_guarantee",
+                  "settings": {
+                    "text": ""
+                  }
+                },
+                "guarantee_2": {
+                  "type": "_guarantee",
+                  "settings": {
+                    "text": ""
+                  }
+                }
+              },
+              "block_order": [
+                "guarantee_1",
+                "guarantee_2"
+              ]
+            }
+          },
+          "block_order": [
+            "materials",
+            "guarantees"
+          ]
+        },
+        "entretien": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Entretien",
+            "content": ""
+          }
+        },
+        "livraison": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Livraison",
+            "content": ""
+          }
+        },
+        "retours": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Retours",
+            "content": ""
+          }
+        }
+      },
+      "block_order": [
+        "composition",
+        "entretien",
+        "livraison",
+        "retours"
+      ],
+      "settings": {
+        "sales_open": false,
+        "show_tax_note": true,
+        "eyebrow": "Culotte menstruelle lavable",
+        "usage_heading": "Pour quel usage ?",
+        "usage_text": "",
+        "reassurance_1": "",
+        "reassurance_2": "",
+        "gallery_labels": "Face, Dos, Portée, Tissu",
+        "size_guide_page": "",
+        "size_guide_content": "",
+        "marker_1": "",
+        "marker_icon_1": "none",
+        "marker_2": "",
+        "marker_icon_2": "none",
+        "marker_3": "",
+        "marker_icon_3": "none",
+        "badge_unit": "",
+        "badge_trio": "",
+        "trio_image": "",
+        "reassurance_icon_1": "parcel",
+        "reassurance_icon_2": "return",
+        "reassurance_3": "",
+        "reassurance_icon_3": "lock",
+        "ship_show": false,
+        "ship_cutoff_hour": 12,
+        "ship_days": "lun, mar, mer, jeu, ven",
+        "ship_timezone": "Europe/Paris",
+        "ship_holidays": ""
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "settings": {
+        "heading": "Avis",
+        "source": "manual"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "reviews"
+  ]
+}

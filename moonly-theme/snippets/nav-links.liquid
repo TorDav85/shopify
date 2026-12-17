@@ -1,0 +1,145 @@
+{% doc %}
+  List of navigation links shared by the header (inline list and mobile menu)
+  and the footer columns. Shows the menu chosen in the editor; when no menu
+  is chosen or the menu is empty, falls back to the pages chosen in
+  Theme settings > Navigation, and only lists what is actually defined.
+  The link of the page being viewed gets aria-current="page".
+
+  Fallbacks:
+  - 'main': La Culotte Noire (product), size guide, FAQ, contact
+  - 'shop': La Culotte Noire (product), cart
+  - 'help': size guide, care, FAQ, shipping and returns, contact
+  - 'legal': store policies that exist (privacy, terms, refund, shipping, legal notice)
+  - 'none': nothing
+
+  @param {object} [menu] - Link list chosen in the editor
+  @param {string} [fallback] - 'main', 'shop', 'help', 'legal' or 'none' (default 'none')
+  @param {string} [list_class] - Class of the <ul>
+  @param {boolean} [nested] - Also list second level links (default false)
+
+  @example
+  {% render 'nav-links', menu: section.settings.menu, fallback: 'main', list_class: 'menu-drawer__list', nested: true %}
+{% enddoc %}
+
+{%- liquid
+  assign sep = '@@'
+  assign field = '::'
+  assign items = ''
+  assign has_menu = false
+  if menu != blank
+    if menu.links.size > 0
+      assign has_menu = true
+    endif
+  endif
+
+  unless has_menu
+    case fallback
+      when 'main'
+        if settings.nav_product != blank
+          assign items = items | append: settings.nav_product.url | append: field | append: settings.nav_product.title | append: sep
+        endif
+        if settings.page_size_guide != blank
+          assign label = 'nav.size_guide' | t
+          assign items = items | append: settings.page_size_guide.url | append: field | append: label | append: sep
+        endif
+        if settings.page_faq != blank
+          assign label = 'nav.faq' | t
+          assign items = items | append: settings.page_faq.url | append: field | append: label | append: sep
+        endif
+        if settings.page_contact != blank
+          assign label = 'nav.contact' | t
+          assign items = items | append: settings.page_contact.url | append: field | append: label | append: sep
+        endif
+      when 'shop'
+        if settings.nav_product != blank
+          assign items = items | append: settings.nav_product.url | append: field | append: settings.nav_product.title | append: sep
+        endif
+        assign label = 'nav.cart' | t
+        assign items = items | append: routes.cart_url | append: field | append: label | append: sep
+      when 'help'
+        if settings.page_size_guide != blank
+          assign label = 'nav.size_guide' | t
+          assign items = items | append: settings.page_size_guide.url | append: field | append: label | append: sep
+        endif
+        if settings.page_care != blank
+          assign label = 'nav.care' | t
+          assign items = items | append: settings.page_care.url | append: field | append: label | append: sep
+        endif
+        if settings.page_faq != blank
+          assign label = 'nav.faq' | t
+          assign items = items | append: settings.page_faq.url | append: field | append: label | append: sep
+        endif
+        if settings.page_shipping != blank
+          assign label = 'nav.shipping' | t
+          assign items = items | append: settings.page_shipping.url | append: field | append: label | append: sep
+        endif
+        if settings.page_contact != blank
+          assign label = 'nav.contact' | t
+          assign items = items | append: settings.page_contact.url | append: field | append: label | append: sep
+        endif
+      when 'legal'
+        if shop.privacy_policy != blank
+          assign items = items | append: shop.privacy_policy.url | append: field | append: shop.privacy_policy.title | append: sep
+        endif
+        if shop.terms_of_service != blank
+          assign items = items | append: shop.terms_of_service.url | append: field | append: shop.terms_of_service.title | append: sep
+        endif
+        if shop.refund_policy != blank
+          assign items = items | append: shop.refund_policy.url | append: field | append: shop.refund_policy.title | append: sep
+        endif
+        if shop.shipping_policy != blank
+          assign items = items | append: shop.shipping_policy.url | append: field | append: shop.shipping_policy.title | append: sep
+        endif
+        for policy in shop.policies
+          if policy.url contains 'legal-notice'
+            assign items = items | append: policy.url | append: field | append: policy.title | append: sep
+          endif
+        endfor
+    endcase
+  endunless
+
+  assign item_list = items | split: sep
+  assign localized_prefix = routes.root_url | remove_last: '/'
+-%}
+
+{%- if has_menu -%}
+  <ul class="{{ list_class }}" role="list">
+    {%- for link in menu.links -%}
+      <li>
+        <a class="nav-link" href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+          {{- link.title | escape -}}
+        </a>
+        {%- if nested and link.links.size > 0 -%}
+          <ul class="nav-sublist" role="list">
+            {%- for child in link.links -%}
+              <li>
+                <a class="nav-link nav-link--child" href="{{ child.url }}" {% if child.current %}aria-current="page"{% endif %}>
+                  {{- child.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- elsif item_list.size > 0 -%}
+  <ul class="{{ list_class }}" role="list">
+    {%- for entry in item_list -%}
+      {%- liquid
+        assign parts = entry | split: field
+        assign url = parts[0]
+        assign prefixed_url = localized_prefix | append: url
+        assign is_current = false
+        if request.path == url or request.path == prefixed_url
+          assign is_current = true
+        endif
+      -%}
+      <li>
+        <a class="nav-link" href="{{ url }}" {% if is_current %}aria-current="page"{% endif %}>
+          {{- parts[1] | escape -}}
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

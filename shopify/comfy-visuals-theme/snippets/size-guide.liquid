@@ -1,0 +1,128 @@
+{% doc %}
+  Renders a "Size guide" button and the accessible dialog it opens.
+  The content comes from the theme editor (rich text or a page); nothing is
+  rendered for customers while it is empty. Opening and closing are handled
+  by the parent `menstrual-product` element.
+
+  @param {string} section_id - The id of the parent section
+  @param {string} [guide_heading] - Title of the dialog
+  @param {string} [guide_html] - HTML content of the size guide
+
+  @example
+  {% render 'size-guide', section_id: section.id, guide_html: section.settings.size_guide_content %}
+{% enddoc %}
+
+{%- liquid
+  assign has_guide = false
+  if guide_html != blank
+    assign has_guide = true
+  endif
+
+  assign guide_title = 'products.menstrual.size_guide' | t
+  if guide_heading != blank
+    assign guide_title = guide_heading
+  endif
+
+  assign dialog_id = 'SizeGuide-' | append: section_id
+-%}
+
+{%- if has_guide or request.design_mode -%}
+  <button
+    type="button"
+    class="mp-guide__open"
+    aria-haspopup="dialog"
+    aria-controls="{{ dialog_id }}"
+    data-guide-open
+  >
+    {{- 'products.menstrual.size_guide' | t -}}
+  </button>
+
+  <dialog class="mp-guide" id="{{ dialog_id }}" aria-labelledby="{{ dialog_id }}-title" data-guide>
+    <div class="mp-guide__header">
+      <h2 class="mp-guide__title" id="{{ dialog_id }}-title">{{ guide_title | escape }}</h2>
+      <button
+        type="button"
+        class="mp-guide__close"
+        aria-label="{{ 'products.menstrual.close' | t | escape }}"
+        data-guide-close
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="mp-guide__content">
+      {%- if has_guide -%}
+        {{ guide_html }}
+      {%- else -%}
+        <p>{{ 'products.menstrual.editor_size_guide_empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </dialog>
+{%- endif -%}
+
+{% stylesheet %}
+  .mp-guide__open {
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mp-guide {
+    width: calc(100% - 2rem);
+    max-width: 40rem;
+    max-height: 85svh;
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+  }
+
+  .mp-guide::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+  }
+
+  .mp-guide__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1rem;
+  }
+
+  .mp-guide__title {
+    font-size: 1.25rem;
+  }
+
+  .mp-guide__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .mp-guide__content {
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  .mp-guide__content table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .mp-guide__content th,
+  .mp-guide__content td {
+    padding: 0.5rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+    text-align: left;
+  }
+{% endstylesheet %}

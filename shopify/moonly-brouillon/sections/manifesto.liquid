@@ -1,0 +1,96 @@
+{% comment %}
+  Brand statement in large serif on the left, numbered values on the right.
+{% endcomment %}
+
+<section class="manifesto band full-width">
+  <div class="manifesto__grid">
+    <p class="manifesto__statement serif">
+      {{ section.settings.statement | escape }}
+      {%- if section.settings.statement_accent != blank %}
+        <em>{{ section.settings.statement_accent | escape }}</em>
+      {%- endif %}
+      {{ section.settings.statement_end | escape }}
+    </p>
+
+    <ol class="manifesto__values" role="list">
+      {%- for block in section.blocks -%}
+        <li class="manifesto__value {% if forloop.first %}rule-top--strong{% endif %} rule-top" {{ block.shopify_attributes }}>
+          <span class="mono eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <span>
+            <strong>{{ block.settings.title | escape }}</strong>
+            <span class="muted">{{ block.settings.text | escape }}</span>
+          </span>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+
+{% stylesheet %}
+  .manifesto__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2.5rem 4rem;
+  }
+
+  .manifesto__statement {
+    flex: 2 1 32.5rem;
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+
+  .manifesto__values {
+    flex: 1 1 17.5rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .manifesto__value {
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.875rem;
+  }
+
+  .manifesto__value .mono {
+    padding-top: 0.25rem;
+  }
+
+  .manifesto__value strong {
+    display: block;
+    font-weight: 500;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Manifeste",
+  "class": "section-manifesto",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "text", "id": "statement", "label": "Phrase (début)", "default": "Pensée pour les jours où l'on a" },
+    { "type": "text", "id": "statement_accent", "label": "Phrase (italique)", "default": "mieux à faire" },
+    { "type": "text", "id": "statement_end", "label": "Phrase (fin)", "default": "que penser à ses règles." }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Valeur",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titre", "default": "Discrète" },
+        { "type": "text", "id": "text", "label": "Texte", "default": "Une coupe taille haute qui se porte comme une culotte classique." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Manifeste",
+      "blocks": [
+        { "type": "value", "settings": { "title": "Discrète", "text": "Une coupe taille haute qui se porte comme une culotte classique." } },
+        { "type": "value", "settings": { "title": "Réutilisable", "text": "Elle se rince, se lave et se reporte, cycle après cycle." } },
+        { "type": "value", "settings": { "title": "Transparente", "text": "Chaque matière est listée. Aucune promesse qu'on ne peut pas prouver." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,297 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "home-hero",
+      "settings": {
+        "eyebrow": "Culotte menstruelle lavable",
+        "heading": "Une seule culotte. Un premier achat simple.",
+        "subheading": "<p>La Culotte Noire arrive bientôt. On vous explique tout avant : la taille, l'usage, l'entretien.</p>",
+        "button_label": "M'avertir du lancement",
+        "button_anchor": "inscription",
+        "image": "",
+        "subheading_below_mobile": true,
+        "overlay_opacity": 30
+      }
+    },
+    "steps": {
+      "type": "home-steps",
+      "blocks": {
+        "step_porter": {
+          "type": "step",
+          "settings": {
+            "title": "Vous la portez",
+            "text": ""
+          }
+        },
+        "step_rincer": {
+          "type": "step",
+          "settings": {
+            "title": "Vous la rincez",
+            "text": ""
+          }
+        },
+        "step_laver": {
+          "type": "step",
+          "settings": {
+            "title": "Vous la lavez",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "step_porter",
+        "step_rincer",
+        "step_laver"
+      ],
+      "settings": {
+        "heading": "Comment ça marche"
+      }
+    },
+    "featured": {
+      "type": "featured-product",
+      "settings": {
+        "product": "",
+        "eyebrow": ""
+      },
+      "disabled": true
+    },
+    "layers": {
+      "type": "home-layers",
+      "blocks": {
+        "layer_1": {
+          "type": "layer",
+          "settings": {
+            "title": "",
+            "text": ""
+          }
+        },
+        "layer_2": {
+          "type": "layer",
+          "settings": {
+            "title": "",
+            "text": ""
+          }
+        },
+        "layer_3": {
+          "type": "layer",
+          "settings": {
+            "title": "",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "layer_1",
+        "layer_2",
+        "layer_3"
+      ],
+      "settings": {
+        "heading": "Ce qu'il y a dedans",
+        "intro": ""
+      }
+    },
+    "size": {
+      "type": "home-size",
+      "settings": {
+        "heading": "Votre taille en deux mesures",
+        "text": "<p>Tour de taille, tour de hanches, mètre ruban à plat, sans serrer. Le guide fait le reste.</p>",
+        "page": ""
+      }
+    },
+    "reassurance": {
+      "type": "home-reassurance",
+      "blocks": {
+        "line_1": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "check"
+          }
+        },
+        "line_2": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "check"
+          }
+        },
+        "line_3": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "check"
+          }
+        },
+        "line_4": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "check"
+          }
+        }
+      },
+      "block_order": [
+        "line_1",
+        "line_2",
+        "line_3",
+        "line_4"
+      ],
+      "settings": {
+        "heading": "",
+        "layout": "rows"
+      }
+    },
+    "manifesto": {
+      "type": "home-manifesto",
+      "settings": {
+        "text": "Chaque matière est listée. Aucune promesse qu'on ne peut pas prouver."
+      }
+    },
+    "signup": {
+      "type": "launch-signup",
+      "blocks": {
+        "launch-notify": {
+          "type": "launch-notify",
+          "static": true,
+          "settings": {
+            "heading": "Soyez prévenue le jour du lancement.",
+            "text": "<p>Un e-mail le jour de l'ouverture des ventes.</p>",
+            "tag": "lancement-culotte-noire",
+            "consent": "",
+            "style": "inline"
+          }
+        }
+      },
+      "settings": {
+        "anchor": "inscription"
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q_taille": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle taille choisir ?",
+            "answer": "<p>Mesurez votre tour de taille et votre tour de hanches avec un mètre ruban souple, à plat, sans serrer. Comparez ensuite vos mesures au guide des tailles.</p>"
+          }
+        },
+        "q_lavage": {
+          "type": "question",
+          "settings": {
+            "question": "Comment la laver ?",
+            "answer": ""
+          }
+        },
+        "q_dispo": {
+          "type": "question",
+          "settings": {
+            "question": "Quand sera-t-elle disponible ?",
+            "answer": "<p>La date n'est pas encore fixée. Inscrivez-vous pour recevoir un e-mail le jour de l'ouverture des ventes.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q_taille",
+        "q_lavage",
+        "q_dispo"
+      ],
+      "settings": {
+        "title_mode": "heading",
+        "heading": "Questions fréquentes",
+        "show_page_content": false,
+        "show_all_link": true,
+        "faq_page": "",
+        "show_contact": false,
+        "structured_data": false
+      }
+    },
+    "reassurance_band": {
+      "type": "home-reassurance",
+      "blocks": {
+        "band_1": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "parcel"
+          }
+        },
+        "band_2": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "return"
+          }
+        },
+        "band_3": {
+          "type": "line",
+          "settings": {
+            "text": "",
+            "icon": "lock"
+          }
+        }
+      },
+      "block_order": [
+        "band_1",
+        "band_2",
+        "band_3"
+      ],
+      "settings": {
+        "layout": "band",
+        "heading": ""
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "settings": {
+        "heading": "Avis",
+        "source": "manual"
+      }
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "text": "La Culotte Noire arrive bientôt",
+        "separator": "•",
+        "uppercase": false,
+        "text_size": 40,
+        "speed": 30
+      }
+    },
+    "featured_video": {
+      "type": "featured-product-video",
+      "settings": {
+        "product": "",
+        "eyebrow": "",
+        "sales_open": false,
+        "signup_anchor": "inscription",
+        "show_link": true,
+        "video_autoplay": false
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "marquee",
+    "reassurance_band",
+    "steps",
+    "featured_video",
+    "featured",
+    "layers",
+    "size",
+    "reassurance",
+    "manifesto",
+    "signup",
+    "reviews",
+    "faq"
+  ]
+}

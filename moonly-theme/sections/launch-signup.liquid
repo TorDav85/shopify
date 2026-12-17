@@ -1,0 +1,68 @@
+{% comment %}
+  Launch sign-up (home page): anchor target of the hero button
+  (id "inscription" by default). Reuses the `launch-notify` block (native
+  `customer` form + customer tag), so sign-ups land in the same place as the
+  ones from the product page. Here the block uses its "inline" look: bold
+  title, text, pill e-mail field with a round arrow button inside.
+  No discount, no countdown.
+{% endcomment %}
+
+{%- assign anchor = section.settings.anchor | default: 'inscription' | remove: '#' | strip -%}
+
+<div class="signup section-block" id="{{ anchor | escape }}" tabindex="-1">
+  <div class="signup__frame">
+    {% content_for 'block', type: 'launch-notify', id: 'launch-notify' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .signup {
+    border-top: 1px solid var(--color-rule);
+    scroll-margin-top: var(--header-height);
+  }
+
+  .signup:focus {
+    outline: none;
+  }
+
+  .signup__frame {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .signup__frame .launch-notify {
+    gap: 14px;
+    padding: 0;
+    background: transparent;
+  }
+
+  .signup__frame .launch-notify__heading {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  @media (min-width: 990px) {
+    .signup__frame .launch-notify__heading {
+      font-size: 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.signup.name",
+  "class": "section-launch-signup",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "t:sections.signup.anchor",
+      "info": "t:sections.signup.anchor_info",
+      "default": "inscription"
+    }
+  ],
+  "presets": [{ "name": "t:sections.signup.name" }]
+}
+{% endschema %}

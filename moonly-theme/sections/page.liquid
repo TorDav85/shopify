@@ -1,0 +1,74 @@
+{% comment %}
+  Generic page (Entretien, Livraison et retours, À propos…): page title as
+  the only H1, then the content typed in the admin. Lists, links and tables
+  are styled by the `rte` snippet (tables scroll sideways on mobile inside a
+  named, keyboard-focusable container). Optional "Besoin d'aide ?" box with
+  the help pages of Theme settings > Navigation.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
+{% endcomment %}
+
+<div class="page-narrow">
+  <h1 class="page-title">{{ page.title | escape }}</h1>
+
+  {%- if page.content != blank -%}
+    {% render 'rte', content: page.content %}
+  {%- elsif request.design_mode -%}
+    <p class="editor-hint">{{ 'general.editor_page_empty' | t }}</p>
+  {%- endif -%}
+
+  {%- if section.settings.show_help_links -%}
+    {%- capture help_links -%}
+      {%- render 'nav-links', fallback: 'help', list_class: 'page-help__list' -%}
+    {%- endcapture -%}
+    {%- assign help_links = help_links | strip -%}
+    {%- if help_links != blank -%}
+      <nav class="page-help" aria-labelledby="PageHelp-{{ section.id }}">
+        <h2 class="page-help__title" id="PageHelp-{{ section.id }}">{{ 'general.help_heading' | t }}</h2>
+        {{ help_links }}
+      </nav>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .page-help {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .page-help__title {
+    margin-bottom: 4px;
+    font-size: 21px;
+  }
+
+  .page-help__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .page-help__list .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.page",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_help_links",
+      "label": "t:sections.page.show_help_links",
+      "info": "t:sections.page.show_help_links_info",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

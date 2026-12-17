@@ -1,0 +1,84 @@
+{% comment %}
+  Referral strip: gift icon, serif title with italic amount, one line of
+  explanation and an outlined button.
+{% endcomment %}
+
+<section class="referral band full-width" style="--band-padding: 4rem">
+  <div class="referral__inner">
+    <div class="referral__text">
+      <span class="referral__icon">{% render 'icon', name: 'gift', size: 28 %}</span>
+      <div>
+        <h2 class="referral__title">
+          {{ section.settings.title | escape }}
+          {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+        </h2>
+        {%- if section.settings.text != blank -%}
+          <p class="muted">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+    {%- if section.settings.button_label != blank -%}
+      <a class="btn btn--outline" href="{{ section.settings.button_link | default: '#' }}">
+        {{- section.settings.button_label | escape -}}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .referral__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+
+  .referral__text {
+    flex: 1 1 32.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .referral__icon {
+    flex: none;
+    color: var(--color-accent);
+  }
+
+  .referral__title {
+    margin-bottom: 0.375rem;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 1;
+  }
+
+  .referral .btn {
+    flex: 0 1 20rem;
+  }
+
+  @media (max-width: 749px) {
+    .referral__text {
+      align-items: flex-start;
+    }
+
+    .referral .btn {
+      flex-basis: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Parrainage",
+  "class": "section-referral",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Parrainez une amie," },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "[10] € chacune." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Elle reçoit [10] € sur sa première commande, vous [10] € sur la suivante." },
+    { "type": "text", "id": "button_label", "label": "Bouton", "default": "Obtenir mon lien de parrainage" },
+    { "type": "url", "id": "button_link", "label": "Lien du bouton" }
+  ],
+  "presets": [{ "name": "Parrainage" }]
+}
+{% endschema %}

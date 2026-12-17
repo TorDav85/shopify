@@ -1,0 +1,93 @@
+{% comment %}
+  This section is used in the list-collections template to render a list of
+  collections.
+
+  Moonly layout: page heading, then one large card per collection with its
+  picture, serif name and product count.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+<header class="page-head">
+  <p class="mono eyebrow">La boutique</p>
+  <h1 class="page-head__title display">{{ 'collections.title' | t }}</h1>
+</header>
+
+<ul class="collections-list" role="list">
+  {%- for collection in collections -%}
+    {%- assign collection_index = forloop.index0 | modulo: 4 -%}
+    {%- assign collection_files = 'noire,nuit,leger,abondant' | split: ',' -%}
+    {%- assign collection_fallback = 'moonly-modele-' | append: collection_files[collection_index] | append: '.jpg' -%}
+    <li>
+      <a class="collection-card" href="{{ collection.url }}">
+        <span class="collection-card__frame frame">
+          {% render 'media',
+            image: collection.featured_image,
+            fallback: collection_fallback,
+            alt: collection.title,
+            width: 900,
+            sizes: '(min-width: 990px) 33vw, 100vw'
+          %}
+        </span>
+        <span class="collection-card__row">
+          <span class="collection-card__title serif">{{ collection.title | escape }}</span>
+          <span class="mono muted">{{ collection.products_count }} modèle{% if collection.products_count > 1 %}s{% endif %}</span>
+        </span>
+        {%- if collection.description != blank -%}
+          <span class="muted">{{ collection.description | strip_html | truncatewords: 16 }}</span>
+        {%- endif -%}
+      </a>
+    </li>
+  {%- endfor -%}
+</ul>
+
+{% stylesheet %}
+  .collections-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 2.5rem 1rem;
+    padding-block: 3rem 6rem;
+  }
+
+  .collection-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .collection-card__frame {
+    --ratio: 4 / 5;
+    display: block;
+  }
+
+  .collection-card__frame img {
+    transition: transform 0.5s ease;
+  }
+
+  .collection-card:hover .collection-card__frame img {
+    transform: scale(1.03);
+  }
+
+  .collection-card__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .collection-card__title {
+    font-size: 2rem;
+    line-height: 1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collections_grid",
+  "settings": [],
+  "presets": [{ "name": "t:general.collections_grid" }]
+}
+{% endschema %}

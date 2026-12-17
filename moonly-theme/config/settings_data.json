@@ -1,0 +1,29 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "type_heading_font": "archivo_n7",
+    "type_body_font": "archivo_n4",
+    "max_page_width": "90rem",
+    "min_page_margin": 20,
+    "radius_card": 8,
+    "color_error": "#B3261E",
+    "color_rule": "#E5E5E5",
+    "format_option_name": "Format",
+    "size_option_name": "Taille",
+    "color_background": "#FFFFFF",
+    "color_text": "#2B2B2B",
+    "color_text_secondary": "#666666",
+    "color_surface": "#F5F5F5",
+    "color_control_border": "#8A8A8A",
+    "color_button": "#000000",
+    "color_button_text": "#FFFFFF"
+  }
+}

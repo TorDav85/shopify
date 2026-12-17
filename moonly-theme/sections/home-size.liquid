@@ -1,0 +1,86 @@
+{% comment %}
+  "Votre taille en deux mesures": short text and a text link to the size
+  guide page (section setting, or Theme settings > Navigation). The link is
+  hidden while no page is chosen (editor hint only).
+{% endcomment %}
+
+{%- assign guide = section.settings.page | default: settings.page_size_guide -%}
+
+<div class="size-cta section-block">
+  <div class="size-cta__card">
+    <svg class="size-cta__tape" aria-hidden="true" focusable="false" viewBox="0 0 240 24" fill="none">
+      <rect x="0.75" y="0.75" width="238.5" height="22.5" rx="11.25" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M24 1v8M48 1v12M72 1v8M96 1v12M120 1v8M144 1v12M168 1v8M192 1v12M216 1v8" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <h2 class="section-title">{{ section.settings.heading | escape }}</h2>
+    {%- if section.settings.text != blank -%}
+      <div class="size-cta__text lead">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {%- if guide != blank -%}
+      <a class="text-link" href="{{ guide.url }}">
+        {{- 'home.size_guide_link' | t -}}
+        <svg class="text-link__arrow" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    {%- elsif request.design_mode -%}
+      <p class="editor-hint">{{ 'home.editor_page_missing' | t }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .size-cta__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 28px 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .size-cta__tape {
+    width: 160px;
+    height: auto;
+    color: var(--color-text);
+  }
+
+  .size-cta__text {
+    max-width: 48ch;
+  }
+
+  @media (min-width: 990px) {
+    .size-cta__card {
+      padding: 48px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.size_cta.name",
+  "class": "section-home-size",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading",
+      "default": "Votre taille en deux mesures"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text",
+      "default": "<p>Tour de taille, tour de hanches, mètre ruban à plat, sans serrer. Le guide fait le reste.</p>"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "t:sections.size_cta.page",
+      "info": "t:sections.common.page_fallback_info"
+    }
+  ],
+  "presets": [{ "name": "t:sections.size_cta.name" }]
+}
+{% endschema %}

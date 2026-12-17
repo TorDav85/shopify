@@ -1,0 +1,574 @@
+{% comment %}
+  Customer reviews with topic filters (product page or home page).
+
+  Source A (default, "Avis saisis à la main"): one "Avis" block per review.
+  A review is shown only when it has an author, a text and a rating (1 to 5)
+  chosen in the editor. The average rating and the number of reviews are
+  computed here from the blocks, never typed. The "Achat vérifié" mention
+  only shows when its box is ticked.
+  Source B ("App d'avis"): only the app blocks (@app) are rendered.
+
+  The whole section stays hidden for customers while there is no review
+  (source A) or no app block (source B).
+
+  Topic filters: toggle buttons built from the topics typed in the reviews
+  (comma separated), "Tous les avis" pressed by default, the number of shown
+  reviews is announced politely. Without JavaScript every review shows and
+  the filters stay hidden. Long reviews are clamped behind a "Lire la suite"
+  button (aria-expanded).
+
+  No JSON-LD Review / AggregateRating is generated from hand-typed reviews:
+  Google may treat such markup as self-serving or unverifiable. Use a review
+  app that handles its own structured data if rich results are wanted.
+{% endcomment %}
+
+{%- liquid
+  assign source = section.settings.source
+  assign separator = '@@moonly@@'
+  assign review_count = 0
+  assign rating_total = 0
+  assign app_count = 0
+  assign topic_keys = ''
+  assign topic_labels = ''
+
+  for block in section.blocks
+    if block.type == '@app'
+      assign app_count = app_count | plus: 1
+      continue
+    endif
+    assign block_rating = block.settings.rating | plus: 0
+    if block.settings.author == blank or block.settings.text == blank or block_rating < 1
+      continue
+    endif
+    assign review_count = review_count | plus: 1
+    assign rating_total = rating_total | plus: block_rating
+    assign block_topics = block.settings.topics | split: ','
+    for raw_topic in block_topics
+      assign topic_label = raw_topic | strip
+      if topic_label == blank
+        continue
+      endif
+      assign topic_key = topic_label | handleize
+      assign topic_marker = '|' | append: topic_key | append: '|'
+      assign known_keys = '|' | append: topic_keys | append: '|'
+      unless known_keys contains topic_marker
+        if topic_keys == ''
+          assign topic_keys = topic_key
+          assign topic_labels = topic_label
+        else
+          assign topic_keys = topic_keys | append: '|' | append: topic_key
+          assign topic_labels = topic_labels | append: separator | append: topic_label
+        endif
+      endunless
+    endfor
+  endfor
+
+  assign topic_key_list = topic_keys | split: '|'
+  assign topic_label_list = topic_labels | split: separator
+
+  assign visible = false
+  if source == 'app'
+    if app_count > 0
+      assign visible = true
+    endif
+  elsif review_count > 0
+    assign visible = true
+  endif
+
+  if review_count > 0
+    assign average_x10 = rating_total | times: 10.0 | divided_by: review_count | round
+    assign average_int = average_x10 | divided_by: 10
+    assign average_dec = average_x10 | modulo: 10
+    assign average_text = average_int | append: ''
+    if average_dec > 0
+      assign decimal_separator = 'reviews.decimal_separator' | t
+      assign average_text = average_text | append: decimal_separator | append: average_dec
+    endif
+    assign average_percent = average_x10 | times: 2
+  endif
+
+  assign heading_id = 'ReviewsTitle-' | append: section.id
+  assign status_id = 'ReviewsStatus-' | append: section.id
+  assign months = 'reviews.months' | t | split: ','
+  assign reviews_heading = section.settings.heading
+  if reviews_heading == blank
+    assign reviews_heading = 'reviews.heading' | t
+  endif
+-%}
+
+{%- if visible or request.design_mode -%}
+  <moonly-reviews class="reviews section-block" data-total="{{ review_count }}">
+    <div class="reviews__head">
+      <h2 class="section-title" id="{{ heading_id }}">
+        {{- reviews_heading | escape -}}
+      </h2>
+    </div>
+
+    {%- if source == 'app' -%}
+      {%- if app_count > 0 -%}
+        <div class="reviews__app">
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              {% render block %}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <p class="editor-hint">{{ 'reviews.editor_app_empty' | t }}</p>
+      {%- endif -%}
+    {%- elsif review_count > 0 -%}
+      <p class="reviews__summary">
+        {% render 'rating-stars', percent: average_percent, css_class: 'reviews__summary-stars' %}
+        <span>
+          {{- 'reviews.average' | t: average: average_text -}}
+          <span class="reviews__summary-sep" aria-hidden="true"> · </span>
+          <span class="visually-hidden">, </span>
+          {{- 'reviews.count' | t: count: review_count -}}
+        </span>
+      </p>
+
+      {%- if topic_keys != '' -%}
+        <div class="reviews__filters js-only" role="group" aria-label="{{ 'reviews.filters_label' | t | escape }}">
+          <button type="button" class="reviews__filter" aria-pressed="true" data-topic="">
+            {{- 'reviews.all' | t -}}
+          </button>
+          {%- for topic_key in topic_key_list -%}
+            <button type="button" class="reviews__filter" aria-pressed="false" data-topic="{{ topic_key }}">
+              {{- topic_label_list[forloop.index0] | escape -}}
+            </button>
+          {%- endfor -%}
+        </div>
+        <p class="reviews__status js-only" id="{{ status_id }}" aria-live="polite" data-reviews-status>
+          {{- 'reviews.showing' | t: count: review_count, total: review_count -}}
+        </p>
+      {%- endif -%}
+
+      <ul class="reviews__list" role="list" aria-labelledby="{{ heading_id }}">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            if block.type == '@app'
+              continue
+            endif
+            assign block_rating = block.settings.rating | plus: 0
+            if block.settings.author == blank or block.settings.text == blank or block_rating < 1
+              continue
+            endif
+
+            assign keys = ''
+            assign block_topics = block.settings.topics | split: ','
+            for raw_topic in block_topics
+              assign topic_label = raw_topic | strip
+              if topic_label != blank
+                assign topic_key = topic_label | handleize
+                assign keys = keys | append: ' ' | append: topic_key
+              endif
+            endfor
+            assign keys = keys | strip
+
+            assign text_size = block.settings.text | size
+            assign is_long = false
+            if text_size > 320
+              assign is_long = true
+            endif
+
+            assign date_raw = block.settings.date | strip
+            assign date_parts = date_raw | split: '-'
+            assign date_display = ''
+            if date_parts.size == 3 and date_parts[0].size == 4
+              assign month_index = date_parts[1] | plus: 0 | minus: 1
+              assign day_number = date_parts[2] | plus: 0
+              if month_index >= 0 and month_index < 12 and day_number > 0
+                assign date_display = day_number | append: ' ' | append: months[month_index] | append: ' ' | append: date_parts[0]
+              endif
+            endif
+            assign rating_percent = block_rating | times: 20
+            assign author_id = 'ReviewAuthor-' | append: block.id
+            assign text_id = 'ReviewText-' | append: block.id
+          -%}
+          <li class="review" data-topics=" {{ keys }} " {{ block.shopify_attributes }}>
+            <article class="review__card" aria-labelledby="{{ author_id }}">
+              <div class="review__head">
+                <h3 class="review__author" id="{{ author_id }}">{{ block.settings.author | escape }}</h3>
+                {%- if date_display != '' -%}
+                  <time class="review__date" datetime="{{ date_raw | escape }}">{{ date_display }}</time>
+                {%- elsif date_raw != blank -%}
+                  <p class="review__date">{{ date_raw | escape }}</p>
+                {%- endif -%}
+              </div>
+              <p class="review__rating">
+                {% render 'rating-stars', percent: rating_percent %}
+                <span class="visually-hidden">{{ 'reviews.rating' | t: rating: block_rating }}</span>
+              </p>
+              {%- if block.settings.verified -%}
+                <p class="review__verified">
+                  {%- render 'moonly-icon', name: 'check', css_class: 'review__verified-icon', size: 16 -%}
+                  {{- 'reviews.verified' | t -}}
+                </p>
+              {%- endif -%}
+              <div class="review__text" id="{{ text_id }}" {% if is_long %}data-clamp{% endif %}>
+                {{- block.settings.text | escape | newline_to_br -}}
+              </div>
+              {%- if is_long -%}
+                <button
+                  type="button"
+                  class="review__more js-only"
+                  aria-expanded="false"
+                  aria-controls="{{ text_id }}"
+                  data-review-more
+                >
+                  {{- 'reviews.read_more' | t -}}
+                </button>
+              {%- endif -%}
+              {%- if block.settings.product != blank -%}
+                <p class="review__product">{{ 'reviews.product' | t: product: block.settings.product }}</p>
+              {%- endif -%}
+              {%- if keys != '' -%}
+                <ul class="review__topics" role="list" aria-label="{{ 'reviews.topics_label' | t | escape }}">
+                  {%- for raw_topic in block_topics -%}
+                    {%- assign topic_label = raw_topic | strip -%}
+                    {%- if topic_label != blank -%}
+                      <li class="review__topic">{{ topic_label | escape }}</li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <script type="application/json" data-reviews-strings>
+        {
+          "showingOne": {{ 'reviews.showing.one' | t: count: '[count]', total: '[total]' | json }},
+          "showingOther": {{ 'reviews.showing.other' | t: count: '[count]', total: '[total]' | json }},
+          "readMore": {{ 'reviews.read_more' | t | json }},
+          "readLess": {{ 'reviews.read_less' | t | json }}
+        }
+      </script>
+    {%- else -%}
+      <p class="editor-hint">{{ 'reviews.editor_empty' | t }}</p>
+    {%- endif -%}
+  </moonly-reviews>
+{%- endif -%}
+
+{% stylesheet %}
+  .reviews {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .reviews__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-weight: 700;
+  }
+
+  .reviews__summary-stars svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  .reviews__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .reviews__filter {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .reviews__filter:hover {
+    border-color: var(--color-button);
+  }
+
+  .reviews__filter[aria-pressed='true'] {
+    border-color: var(--color-button);
+    background: var(--color-button);
+    color: var(--color-button-text);
+  }
+
+  .reviews__status {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .reviews__list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review__card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .review__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .review__author {
+    font-family: var(--font-body--family);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .review__date,
+  .review__product {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .review__rating {
+    line-height: 0;
+  }
+
+  .review__verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .review__verified-icon {
+    color: var(--color-text);
+  }
+
+  .review__text {
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .js .review__text[data-clamp]:not(.is-expanded) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .review__more {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .review__more:hover {
+    color: var(--color-text);
+  }
+
+  .review__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review__topic {
+    padding: 2px 10px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  @media (min-width: 990px) {
+    .reviews__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('moonly-reviews')) {
+    class MoonlyReviews extends HTMLElement {
+      connectedCallback() {
+        const stringsEl = this.querySelector('[data-reviews-strings]');
+        this.strings = stringsEl ? JSON.parse(stringsEl.textContent) : {};
+        this.status = this.querySelector('[data-reviews-status]');
+        this.onClick = this.onClick.bind(this);
+        this.addEventListener('click', this.onClick);
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.onClick);
+      }
+
+      onClick(event) {
+        const filter = event.target.closest('[data-topic]');
+        if (filter) {
+          this.filter(filter);
+          return;
+        }
+        const more = event.target.closest('[data-review-more]');
+        if (more) this.toggle(more);
+      }
+
+      filter(button) {
+        const topic = button.dataset.topic;
+        this.querySelectorAll('[data-topic]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        const items = Array.from(this.querySelectorAll('.review'));
+        let shown = 0;
+        items.forEach((item) => {
+          const match = !topic || (item.dataset.topics || '').includes(' ' + topic + ' ');
+          item.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (this.status) {
+          const template = shown === 1 ? this.strings.showingOne : this.strings.showingOther;
+          if (template) this.status.textContent = template.replace('[count]', shown).replace('[total]', items.length);
+        }
+      }
+
+      toggle(button) {
+        const text = document.getElementById(button.getAttribute('aria-controls'));
+        if (!text) return;
+        const expanded = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(expanded));
+        text.classList.toggle('is-expanded', expanded);
+        button.textContent = expanded ? this.strings.readLess : this.strings.readMore;
+      }
+    }
+
+    customElements.define('moonly-reviews', MoonlyReviews);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.reviews.name",
+  "class": "section-reviews",
+  "max_blocks": 50,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.reviews.intro_info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading",
+      "default": "Avis"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "t:sections.reviews.source",
+      "options": [
+        { "value": "manual", "label": "t:sections.reviews.source_manual" },
+        { "value": "app", "label": "t:sections.reviews.source_app" }
+      ],
+      "default": "manual"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.reviews.structured_data_info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "t:sections.reviews.review",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.reviews.review_info"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.reviews.author",
+          "info": "t:sections.reviews.author_info"
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "t:sections.reviews.date",
+          "info": "t:sections.reviews.date_info"
+        },
+        {
+          "type": "select",
+          "id": "rating",
+          "label": "t:sections.reviews.rating",
+          "options": [
+            { "value": "0", "label": "t:sections.reviews.rating_unset" },
+            { "value": "1", "label": "1" },
+            { "value": "2", "label": "2" },
+            { "value": "3", "label": "3" },
+            { "value": "4", "label": "4" },
+            { "value": "5", "label": "5" }
+          ],
+          "default": "0"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.reviews.text"
+        },
+        {
+          "type": "text",
+          "id": "product",
+          "label": "t:sections.reviews.product",
+          "info": "t:sections.reviews.product_info"
+        },
+        {
+          "type": "text",
+          "id": "topics",
+          "label": "t:sections.reviews.topics",
+          "info": "t:sections.reviews.topics_info"
+        },
+        {
+          "type": "checkbox",
+          "id": "verified",
+          "label": "t:sections.reviews.verified",
+          "info": "t:sections.reviews.verified_info",
+          "default": false
+        }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.reviews.name"
+    }
+  ]
+}
+{% endschema %}

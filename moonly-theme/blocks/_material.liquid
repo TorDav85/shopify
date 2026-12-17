@@ -1,0 +1,64 @@
+{% doc %}
+  One material of the "Matières" list: name (`<dt>`) and share in %
+  (`<dd>`). Rendered only when both fields are filled, so the `<dl>` stays
+  valid and nothing unconfirmed shows.
+
+  @example
+  {% content_for 'block', type: '_material', id: 'material-1' %}
+{% enddoc %}
+
+{%- if block.settings.name != blank and block.settings.share != blank -%}
+  <div class="materials__row" {{ block.shopify_attributes }}>
+    <dt class="materials__name">{{ block.settings.name | escape }}</dt>
+    <dd class="materials__share">{{ block.settings.share | escape }}</dd>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .materials__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .materials__row:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .materials__name {
+    min-width: 0;
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .materials__share {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:blocks.material.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "t:blocks.material.material_name",
+      "info": "t:blocks.material.material_name_info"
+    },
+    {
+      "type": "text",
+      "id": "share",
+      "label": "t:blocks.material.share",
+      "info": "t:blocks.material.share_info"
+    }
+  ]
+}
+{% endschema %}

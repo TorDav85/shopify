@@ -1,0 +1,40 @@
+{% doc %}
+  Renders a picture inside a `.frame`: the image chosen in the editor when
+  there is one, otherwise one of the theme's own Moonly visuals, so a page
+  never shows an empty placeholder.
+
+  @param {image} [image] - Image chosen in the editor (or a product image)
+  @param {string} fallback - Name of a theme asset, for example 'moonly-hero.jpg'
+  @param {string} [alt] - Alternative text for the fallback picture
+  @param {string} [sizes] - The sizes attribute, '100vw' by default
+  @param {number} [width] - Largest width to request, 1600 by default
+  @param {boolean} [eager] - Load at once (first screen) instead of lazily
+
+  @example
+  {% render 'media', image: section.settings.image, fallback: 'moonly-hero.jpg', eager: true %}
+{% enddoc %}
+
+{%- liquid
+  assign sizes = sizes | default: '100vw'
+  assign width = width | default: 1600
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+-%}
+
+{%- if image != blank -%}
+  {{ image | image_url: width: width | image_tag: loading: loading, fetchpriority: priority, sizes: sizes }}
+{%- else -%}
+  <img
+    src="{{ fallback | asset_url }}"
+    alt="{{ alt | escape }}"
+    width="1080"
+    height="1350"
+    loading="{{ loading }}"
+    fetchpriority="{{ priority }}"
+    decoding="async"
+  >
+{%- endif -%}

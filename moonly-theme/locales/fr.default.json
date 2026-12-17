@@ -1,0 +1,238 @@
+{
+  "404": {
+    "title": "Cette page n'existe pas",
+    "not_found": "Le lien est peut-être ancien ou mal saisi.",
+    "back_to_shopping": "Continuer mes achats"
+  },
+  "blog": {
+    "article_comments": "Commentaires",
+    "article_metadata_html": "{{ date }} par {{ author }}",
+    "comment_form_body": "Commentaire",
+    "comment_form_email": "E-mail",
+    "comment_form_name": "Nom",
+    "comment_form_submit": "Publier",
+    "comment_form_title": "Ajouter un commentaire",
+    "comment_posted": "Merci, votre commentaire a été envoyé."
+  },
+  "cart": {
+    "checkout": "Passer au paiement",
+    "title": {
+      "one": "Votre panier ({{ count }} article)",
+      "other": "Votre panier ({{ count }} articles)"
+    },
+    "update": "Mettre à jour le panier",
+    "remove": "Supprimer",
+    "header_link": {
+      "one": "Panier, {{ count }} article",
+      "other": "Panier, {{ count }} articles"
+    },
+    "close": "Fermer le panier",
+    "shipping_remaining": "Plus que {{ amount }} pour la livraison offerte.",
+    "shipping_reached": "La livraison est offerte pour ce panier.",
+    "subtotal": "Sous-total",
+    "shipping_note": "Frais de livraison calculés à l'étape suivante.",
+    "view_cart": "Voir le panier",
+    "empty": "Votre panier est vide.",
+    "empty_product_text": "{{ product }} et son guide des tailles vous attendent sur sa fiche.",
+    "empty_product_button": "Voir {{ product }}",
+    "continue_shopping": "Continuer mes achats",
+    "trio_reminder": "Bon à savoir : le trio existe aussi, {{ price }} les trois. Pratique pour en avoir une au lavage.",
+    "trio_reminder_link": "Voir le trio",
+    "updated": "Panier mis à jour.",
+    "update_error": "La mise à jour n'a pas fonctionné. Réessayez dans un instant.",
+    "stock_adjusted": "Stock insuffisant : la quantité a été ramenée à [quantity].",
+    "stock_insufficient": "Stock insuffisant pour cette quantité dans cette taille.",
+    "line_name": "{{ product }}, taille {{ size }}",
+    "minus_piece": "Retirer une culotte ({{ name }})",
+    "plus_piece": "Ajouter une culotte ({{ name }})",
+    "minus_trio": "Retirer un trio ({{ name }})",
+    "plus_trio": "Ajouter un trio ({{ name }})",
+    "option": "{{ name }} : {{ value }}",
+    "format_unit": "À l'unité",
+    "format_trio": "Trio · 3 culottes, soit {{ price }} la culotte",
+    "quantity_label": "Quantité ({{ name }})",
+    "original_price": "Prix initial"
+  },
+  "customers": {
+    "login": {
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "title": "Connexion"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "empty": "Aucun produit dans cette collection pour le moment."
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Ajouter à Apple Wallet",
+    "card": "Carte cadeau",
+    "expired": "Cette carte cadeau a expiré",
+    "expires_on": "Expire le {{ expires_on }}",
+    "use_at_checkout": "Utilisez cette carte cadeau au moment du paiement"
+  },
+  "password": {
+    "title": "Cette boutique est privée",
+    "password": "Mot de passe",
+    "enter": "Entrer",
+    "staff_access": "Accès réservé à l'équipe"
+  },
+  "search": {
+    "title": "Recherche",
+    "placeholder": "Rechercher des articles, pages ou produits",
+    "submit": "Rechercher",
+    "no_results_html": "Aucun résultat pour {{ terms }}",
+    "results_for_html": "{{ count }} résultats pour {{ terms }}",
+    "label": "Rechercher sur le site"
+  },
+  "accessibility": {
+    "skip_to_content": "Aller au contenu"
+  },
+  "general": {
+    "back_home": "Retour à l'accueil",
+    "main_menu": "Menu principal",
+    "menu": "Menu",
+    "menu_close": "Fermer le menu",
+    "table_label": "Tableau",
+    "editor_page_empty": "Ajoutez le contenu de cette page dans l'admin Shopify (Boutique en ligne > Pages). Visible seulement dans l'éditeur.",
+    "help_heading": "Besoin d'aide ?",
+    "pagination": "Pagination",
+    "pagination_previous": "Page précédente",
+    "pagination_next": "Page suivante",
+    "pagination_current": "Page {{ current }} sur {{ total }}",
+    "search": "Rechercher",
+    "account": "Mon compte"
+  },
+  "product": {
+    "gallery_label": "Photos de {{ product }}",
+    "gallery_chips": "Choisir une photo",
+    "photo_number": "Photo {{ number }}",
+    "show_photo": "Voir la photo : ",
+    "size_guide": "Guide des tailles",
+    "size_guide_close": "Fermer le guide des tailles",
+    "editor_size_guide_empty": "Choisissez une page ou saisissez le guide des tailles dans l'éditeur. Le lien reste masqué pour les clientes tant qu'il est vide.",
+    "editor_accordion_empty": "Ajoutez le contenu de ce volet dans l'éditeur. Il reste masqué pour les clientes tant qu'il est vide.",
+    "editor_consent_empty": "[À CONFIRMER : mention d'information sur l'utilisation de l'adresse e-mail et lien vers la politique de confidentialité.] Cette note n'est visible que dans l'éditeur.",
+    "launch_heading": "M'avertir du lancement",
+    "launch_email": "Adresse e-mail",
+    "launch_submit": "M'avertir du lancement",
+    "launch_success": "C'est noté : votre adresse est enregistrée.",
+    "offer_legend": "Choisissez votre formule",
+    "offer_unit": "À l'unité",
+    "offer_unit_note": "1 culotte",
+    "offer_trio": "Le trio · 3 culottes",
+    "offer_trio_note": "soit {{ price }} la culotte",
+    "price_from": "À partir de {{ price }}",
+    "tax_included": "Prix TTC",
+    "to_choose": "à choisir",
+    "pill_sold_out": "épuisée",
+    "size_sold_out_message": "Cette taille est épuisée pour le moment.",
+    "size_required": "Choisissez une taille pour continuer.",
+    "choose_size": "Choisir une taille",
+    "add_to_cart": "Ajouter au panier · {{ price }}",
+    "add_trio": "Ajouter le trio · {{ price }}",
+    "add_to_cart_plain": "Ajouter au panier",
+    "sold_out_size": "Épuisée dans cette taille",
+    "unavailable": "Combinaison indisponible",
+    "loading": "Ajout en cours…",
+    "add_error": "L'ajout n'a pas fonctionné. Réessayez dans un instant.",
+    "added": "{{ product }}, taille {{ size }}, a été ajoutée à votre panier.",
+    "added_trio": "Le trio {{ product }}, taille {{ size }}, a été ajouté à votre panier.",
+    "added_no_size": "{{ product }} a été ajoutée à votre panier.",
+    "no_js_label": "Choisissez votre taille et votre formule",
+    "bar_no_size": "Taille à choisir",
+    "short_unit": "Unité",
+    "short_trio": "Trio",
+    "bar_add": "Ajouter",
+    "bar_sold_out": "Épuisée",
+    "markers_label": "Repères",
+    "ship_before": "Commandée aujourd'hui avant {{ hour }} h, expédiée le {{ date }}",
+    "ship_after": "Commandée maintenant, expédiée le {{ date }}",
+    "editor_materials_empty": "[À CONFIRMER : matières et composition en %.] Ajoutez un bloc « Matière » par matière. Masqué pour les clientes tant qu'aucune ligne n'a un nom et un pourcentage.",
+    "editor_guarantees_empty": "[À CONFIRMER : garanties validées.] Ajoutez un bloc « Garantie » par ligne. Masqué pour les clientes tant qu'il est vide."
+  },
+  "nav": {
+    "size_guide": "Guide des tailles",
+    "care": "Entretien",
+    "faq": "Questions",
+    "shipping": "Livraison et retours",
+    "contact": "Contact",
+    "cart": "Panier"
+  },
+  "footer": {
+    "payment_methods": "Moyens de paiement acceptés",
+    "editor_column_empty": "Aucun lien : choisissez un menu ou les pages de Paramètres du thème > Navigation. Colonne masquée pour les clientes."
+  },
+  "home": {
+    "featured_link": "Voir la fiche complète",
+    "size_guide_link": "Voir le guide des tailles",
+    "reassurance_heading": "En bref",
+    "editor_text_empty": "[À CONFIRMER : texte de cette étape, usage et notice à valider.] Visible seulement dans l'éditeur.",
+    "editor_layers_empty": "[À CONFIRMER : composition validée de chaque couche.] Section masquée pour les clientes tant qu'aucune couche n'a de titre.",
+    "editor_product_empty": "Choisissez le produit mis en avant (ici ou dans Paramètres du thème > Navigation). Section masquée pour les clientes tant qu'aucun produit n'est choisi.",
+    "editor_page_missing": "Choisissez la page du guide des tailles (ici ou dans Paramètres du thème > Navigation). Le lien reste masqué pour les clientes.",
+    "editor_reassurance_empty": "[À CONFIRMER : livraison, retours, paiement…] Section masquée pour les clientes tant que toutes les lignes sont vides.",
+    "reassurance_band_label": "Infos pratiques"
+  },
+  "faq": {
+    "all_questions": "Toutes les questions",
+    "contact_prompt": "Une autre question ?",
+    "contact_link": "Écrivez-nous",
+    "editor_answer_empty": "[À CONFIRMER : réponse.] Question masquée pour les clientes tant que la réponse est vide.",
+    "editor_group_empty": "Groupe masqué pour les clientes tant qu'aucune question en dessous n'a de réponse."
+  },
+  "contact": {
+    "name": "Votre nom",
+    "email": "Votre e-mail",
+    "message": "Votre message",
+    "submit": "Envoyer le message",
+    "success": "Merci, votre message a bien été envoyé.",
+    "errors_title": "Le message n'a pas été envoyé. À corriger :",
+    "required_note": "Tous les champs sont obligatoires.",
+    "editor_privacy_empty": "[À CONFIRMER : mention sur l'utilisation des données du formulaire et lien vers la politique de confidentialité.] Visible seulement dans l'éditeur."
+  },
+  "size_guide": {
+    "table_label": "Tableau des tailles",
+    "back_to_product": "Voir {{ product }}",
+    "editor_content_empty": "[À CONFIRMER : tableau des tailles.] Collez-le dans le contenu de la page (Boutique en ligne > Pages). Masqué pour les clientes tant qu'il est vide."
+  },
+  "reviews": {
+    "heading": "Avis",
+    "average": "Note moyenne : {{ average }} sur 5",
+    "count": {
+      "one": "{{ count }} avis",
+      "other": "{{ count }} avis"
+    },
+    "rating": "Note : {{ rating }} sur 5",
+    "verified": "Achat vérifié",
+    "product": "Produit : {{ product }}",
+    "filters_label": "Filtrer les avis par sujet",
+    "all": "Tous les avis",
+    "showing": {
+      "one": "{{ count }} avis affiché sur {{ total }}",
+      "other": "{{ count }} avis affichés sur {{ total }}"
+    },
+    "read_more": "Lire la suite",
+    "read_less": "Réduire",
+    "topics_label": "Sujets",
+    "months": "janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre",
+    "decimal_separator": ",",
+    "editor_empty": "Ajoutez des blocs « Avis » avec de vrais avis (prénom, note, texte). Section masquée pour les clientes tant qu'aucun avis n'est complet. Visible seulement dans l'éditeur.",
+    "editor_app_empty": "Ajoutez le bloc de votre app d'avis. Section masquée pour les clientes tant qu'aucun bloc d'app n'est ajouté. Visible seulement dans l'éditeur."
+  },
+  "media": {
+    "play": "Lire la vidéo",
+    "pause": "Mettre la vidéo en pause",
+    "show_video": "Voir la vidéo",
+    "video_todo": "[À CONFIRMER : vidéo coupe et épaisseur à tourner] Visible seulement dans l'éditeur."
+  },
+  "marquee": {
+    "pause": "Mettre en pause le bandeau défilant",
+    "play": "Faire défiler le bandeau"
+  },
+  "quick_add": {
+    "add": "Ajouter au panier",
+    "trio_line": "Trio : {{ price }} · soit {{ per_piece }} la culotte"
+  }
+}

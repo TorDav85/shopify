@@ -1,0 +1,167 @@
+{% comment %}
+  This section is used in the search template to render search results for
+  products, articles, and pages.
+
+  Moonly layout: large search field, then products as shop cards and
+  articles or pages as text rows.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/search
+{% endcomment %}
+
+<header class="page-head">
+  <p class="mono eyebrow">{{ 'search.title' | t }}</p>
+  <form class="search-form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="visually-hidden" for="SearchInput">{{ 'search.title' | t }}</label>
+    <input
+      class="search-form__input serif"
+      id="SearchInput"
+      type="search"
+      name="q"
+      value="{{ search.terms | escape }}"
+      placeholder="Que cherchez-vous ?"
+      autocomplete="off"
+    >
+    <button class="icon-btn search-form__submit" type="submit" aria-label="{{ 'search.submit' | t }}">
+      {% render 'icon', name: 'search', size: 26 %}
+    </button>
+  </form>
+</header>
+
+<div class="search-page">
+  {%- if search.performed -%}
+    <p class="mono muted search-page__count">
+      {%- if search.results_count == 0 -%}
+        {{ 'search.no_results_html' | t: terms: search.terms }}
+      {%- else -%}
+        {{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}
+      {%- endif -%}
+    </p>
+
+    {%- if search.results_count > 0 -%}
+      {% paginate search.results by 24 %}
+        <ul class="search-page__grid" role="list">
+          {%- for result in search.results -%}
+            {%- if result.object_type == 'product' -%}
+              <li class="search-card">
+                <a href="{{ result.url }}">
+                  <span class="search-card__frame frame">
+                    {% render 'media', image: result.featured_image, fallback: 'moonly-classique-noire.jpg', alt: result.title, width: 700, sizes: '(min-width: 990px) 25vw, 50vw' %}
+                  </span>
+                  <span class="search-card__title serif">{{ result.title | escape }}</span>
+                  <span>{{ result.price | money }}</span>
+                </a>
+              </li>
+            {%- else -%}
+              <li class="search-row">
+                <a href="{{ result.url }}">
+                  <span class="mono eyebrow">{% if result.object_type == 'article' %}Journal{% else %}Page{% endif %}</span>
+                  <span class="search-row__title serif">{{ result.title | escape }}</span>
+                  <span class="muted">{{ result.content | strip_html | truncatewords: 22 }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+        {%- if paginate.pages > 1 -%}
+          <nav class="pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>
+        {%- endif -%}
+      {% endpaginate %}
+    {%- else -%}
+      <a class="btn btn--outline search-page__back" href="{{ routes.all_products_collection_url }}">
+        {{- '404.back_to_shopping' | t -}}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .search-form {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .search-form__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1;
+  }
+
+  .search-form__input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.6;
+  }
+
+  .search-form__input:focus-visible {
+    outline: none;
+  }
+
+  .search-form:focus-within {
+    border-bottom-color: var(--color-accent);
+  }
+
+  .page-head:has(.search-form) {
+    border-bottom: 0;
+  }
+
+  .search-page {
+    padding-block: 1.5rem 6rem;
+  }
+
+  .search-page__count {
+    margin-bottom: 2rem;
+  }
+
+  .search-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 2.5rem 1rem;
+  }
+
+  .search-card a,
+  .search-row a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+
+  .search-card__frame {
+    --ratio: 3 / 4;
+    display: block;
+  }
+
+  .search-card__title {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .search-row {
+    grid-column: 1 / -1;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .search-row__title {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .search-page__back {
+    min-width: 16rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "settings": []
+}
+{% endschema %}

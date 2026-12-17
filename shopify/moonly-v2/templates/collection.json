@@ -1,0 +1,25 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "collection",
+      "blocks": {
+        "pack3": { "type": "pack", "settings": { "name": "Pack de 3", "badge": "−[X] %", "price": "[Prix] €" } },
+        "pack5": { "type": "pack", "settings": { "name": "Pack de 5", "badge": "−[X] %", "price": "[Prix] €" } }
+      },
+      "block_order": ["pack3", "pack5"],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

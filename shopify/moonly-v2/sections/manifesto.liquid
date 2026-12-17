@@ -1,0 +1,168 @@
+{% comment %}
+  Brand statement on a night band: as the section scrolls through the
+  screen, its words light up from grey to moonlight in reading order.
+  Numbered values on the right. Without JavaScript every word is lit.
+{% endcomment %}
+
+<section class="manifesto band band--dark full-width">
+  <div class="manifesto__grid">
+    <p class="manifesto__statement serif" data-word-fill>
+      {%- assign words = section.settings.statement | split: ' ' -%}
+      {%- for word in words %} <span class="manifesto__word">{{ word | escape }}</span>{% endfor -%}
+      {%- if section.settings.statement_accent != blank -%}
+        {%- assign words = section.settings.statement_accent | split: ' ' -%}
+        {%- for word in words %} <em class="manifesto__word">{{ word | escape }}</em>{% endfor -%}
+      {%- endif -%}
+      {%- assign words = section.settings.statement_end | split: ' ' -%}
+      {%- for word in words %} <span class="manifesto__word">{{ word | escape }}</span>{% endfor -%}
+    </p>
+
+    <ol class="manifesto__values" role="list">
+      {%- for block in section.blocks -%}
+        <li class="manifesto__value {% if forloop.first %}rule-top--strong{% endif %} rule-top" {{ block.shopify_attributes }}>
+          <span class="mono eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <span>
+            <strong>{{ block.settings.title | escape }}</strong>
+            <span class="muted">{{ block.settings.text | escape }}</span>
+          </span>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+
+{% stylesheet %}
+  .manifesto__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2.5rem 4rem;
+  }
+
+  .manifesto__statement {
+    flex: 2 1 32.5rem;
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+
+  .manifesto__values {
+    flex: 1 1 17.5rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .manifesto__value {
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.875rem;
+  }
+
+  .manifesto__value .mono {
+    padding-top: 0.25rem;
+  }
+
+  .manifesto__value strong {
+    display: block;
+    font-weight: 500;
+  }
+
+  .manifesto {
+    border-bottom: 0;
+  }
+
+  .manifesto__values {
+    border-color: var(--color-line);
+  }
+
+  .manifesto__statement em {
+    color: var(--color-accent-light);
+  }
+
+  /* Word fill: each word's lit share (0 to 1) is set by the script below. */
+  .manifesto__word {
+    transition: color 0.2s linear;
+  }
+
+  .word-fill .manifesto__word {
+    color: color-mix(in srgb, currentcolor calc(var(--lit, 0) * 100%), var(--color-line));
+  }
+
+  .word-fill em.manifesto__word {
+    color: color-mix(in srgb, var(--color-accent-light) calc(var(--lit, 0) * 100%), var(--color-line));
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || (window.Shopify && window.Shopify.designMode)) return;
+
+    const statements = document.querySelectorAll('[data-word-fill]');
+    if (!statements.length) return;
+
+    const update = () => {
+      statements.forEach((statement) => {
+        const words = statement.querySelectorAll('.manifesto__word');
+        const box = statement.getBoundingClientRect();
+        const view = window.innerHeight;
+        // 0 when the statement's top reaches 85% of the screen, 1 when its bottom passes 45%.
+        const start = view * 0.85;
+        const end = view * 0.45;
+        const progress = Math.min(1, Math.max(0, (start - box.top) / (start - end + box.height)));
+        // A soft edge of three words between lit and unlit.
+        const head = progress * (words.length + 3);
+        words.forEach((word, index) => {
+          const lit = Math.min(1, Math.max(0, (head - index) / 3));
+          word.style.setProperty('--lit', lit.toFixed(3));
+        });
+      });
+    };
+
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    statements.forEach((statement) => statement.classList.add('word-fill'));
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Manifeste",
+  "class": "section-manifesto",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "text", "id": "statement", "label": "Phrase (début)", "default": "Pensée pour les jours où l'on a" },
+    { "type": "text", "id": "statement_accent", "label": "Phrase (italique)", "default": "mieux à faire" },
+    { "type": "text", "id": "statement_end", "label": "Phrase (fin)", "default": "que penser à ses règles." }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Valeur",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titre", "default": "Discrète" },
+        { "type": "text", "id": "text", "label": "Texte", "default": "Une coupe taille haute qui se porte comme une culotte classique." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Manifeste",
+      "blocks": [
+        { "type": "value", "settings": { "title": "Discrète", "text": "Une coupe taille haute qui se porte comme une culotte classique." } },
+        { "type": "value", "settings": { "title": "Réutilisable", "text": "Elle se rince, se lave et se reporte, cycle après cycle." } },
+        { "type": "value", "settings": { "title": "Transparente", "text": "Chaque matière est listée. Aucune promesse qu'on ne peut pas prouver." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

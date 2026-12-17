@@ -1,0 +1,600 @@
+{% comment %}
+  Home "video + quick add" (direction "Moonly épurée").
+
+  Top: full-bleed media carousel (shared snippet `moonly-gallery`): the
+  video of the section setting, otherwise the first video of the product,
+  then the product photos, with round pagination dots. The video is muted;
+  it only plays on its own when "Lecture automatique" is on (muted loop,
+  visible pause button, never with reduced motion). In the editor, an empty
+  video slot shows "[À CONFIRMER : …]".
+
+  Below: product title (H2), real prices read from the variants (single
+  price; when the offer option has a "trio" value, a line "Trio : X € · soit
+  Y € la culotte", computed by `price-per-piece`), offer choice when the
+  product has the offer option (shared `.mp-offer` lines), size pills
+  (shared `.mp-pill`), then an outline "Ajouter au panier" button. No
+  quantity selector: the trio replaces it.
+
+  The buying logic is the shared Web Component `<moonly-product>` (snippet
+  `moonly-product-script`, same as the product page): /cart/add.js, then the
+  cart drawer opens. `data-update-url="false"` keeps the home URL.
+  Without JavaScript: a native select of every variant and a submit button.
+
+  While sales are closed (section setting "Ventes ouvertes", off by default)
+  a black "M'avertir du lancement" button links to the sign-up form
+  (#inscription) instead of the add button.
+  Hidden for customers while no product is chosen.
+{% endcomment %}
+
+{%- liquid
+  assign featured = section.settings.product | default: settings.nav_product
+  assign format_name = settings.format_option_name | default: 'Format' | downcase | strip
+  assign size_name = settings.size_option_name | default: 'Taille' | downcase | strip
+  assign anchor = section.settings.signup_anchor | default: 'inscription' | remove: '#' | strip
+
+  assign format_position = 0
+  assign size_position = 0
+  if featured != blank
+    unless featured.has_only_default_variant
+      for option in featured.options_with_values
+        assign option_name = option.name | downcase | strip
+        if option_name == format_name
+          assign format_position = option.position
+        elsif option_name == size_name
+          assign size_position = option.position
+        endif
+      endfor
+      if size_position == 0
+        for option in featured.options_with_values
+          if option.position != format_position
+            assign size_position = option.position
+            break
+          endif
+        endfor
+      endif
+    endunless
+  endif
+
+  assign has_format = false
+  if format_position > 0
+    assign has_format = true
+  endif
+  assign format_index = format_position | minus: 1
+  assign size_index = size_position | minus: 1
+
+  assign unit_value = ''
+  assign trio_value = ''
+  assign first_format_value = ''
+  if has_format
+    assign format_option = featured.options_with_values[format_index]
+    for value in format_option.values
+      assign value_name = value.name | downcase
+      if forloop.first
+        assign first_format_value = value.name
+      endif
+      if value_name contains 'trio'
+        if trio_value == ''
+          assign trio_value = value.name
+        endif
+      elsif value_name contains 'unit'
+        if unit_value == ''
+          assign unit_value = value.name
+        endif
+      endif
+    endfor
+  endif
+
+  assign current_format = ''
+  if has_format
+    if unit_value != ''
+      assign current_format = unit_value
+    else
+      assign current_format = first_format_value
+    endif
+  endif
+
+  # Preselected variant: only when no size has to be chosen.
+  assign selected_variant = nil
+  if featured != blank
+    if featured.has_only_default_variant
+      assign selected_variant = featured.selected_or_first_available_variant
+    elsif has_format and featured.options.size == 1
+      for variant in featured.variants
+        if variant.options[format_index] == current_format
+          assign selected_variant = variant
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  # Price summary, from the real variant prices.
+  assign unit_min = -1
+  assign unit_max = -1
+  assign trio_min = -1
+  assign trio_max = -1
+  if has_format
+    for variant in featured.variants
+      assign value = variant.options[format_index]
+      if value == trio_value
+        if trio_min < 0 or variant.price < trio_min
+          assign trio_min = variant.price
+        endif
+        if variant.price > trio_max
+          assign trio_max = variant.price
+        endif
+      elsif value == unit_value
+        if unit_min < 0 or variant.price < unit_min
+          assign unit_min = variant.price
+        endif
+        if variant.price > unit_max
+          assign unit_max = variant.price
+        endif
+      endif
+    endfor
+  endif
+
+  assign video = section.settings.video
+  if video == blank and featured != blank
+    assign product_videos = featured.media | where: 'media_type', 'video'
+    assign video = product_videos.first
+  endif
+
+  assign form_id = 'QuickAdd-' | append: section.id
+  assign size_msg_id = 'QuickAddSize-' | append: section.id
+  assign title_id = 'QuickAddTitle-' | append: section.id
+  assign add_label = 'quick_add.add' | t
+-%}
+
+{%- if featured != blank -%}
+  <moonly-product class="fpv full-width" data-section-id="{{ section.id }}" data-update-url="false">
+    <div class="fpv__media">
+      {% render 'moonly-gallery',
+        product: featured,
+        section_id: section.id,
+        video: video,
+        video_autoplay: section.settings.video_autoplay,
+        video_todo: true,
+        lazy: true,
+        sizes: '(min-width: 990px) 50vw, 100vw'
+      %}
+    </div>
+
+    <div class="fpv__info">
+      <div class="fpv__heading">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="fpv__title" id="{{ title_id }}">{{ featured.title | escape }}</h2>
+
+        <div class="fpv__prices">
+          {%- if trio_min >= 0 -%}
+            {%- if unit_min >= 0 -%}
+              <p class="fpv__price price">
+                {%- if unit_max > unit_min -%}
+                  {%- assign unit_price = unit_min | money -%}
+                  {{ 'product.price_from' | t: price: unit_price }}
+                {%- else -%}
+                  {{ unit_min | money }}
+                {%- endif -%}
+              </p>
+            {%- endif -%}
+            {%- liquid
+              capture per_piece
+                render 'price-per-piece', price: trio_min
+              endcapture
+              assign trio_price = trio_min | money
+              if trio_max > trio_min
+                assign trio_price = 'product.price_from' | t: price: trio_price
+              endif
+            -%}
+            <p class="fpv__trio">{{ 'quick_add.trio_line' | t: price: trio_price, per_piece: per_piece }}</p>
+          {%- else -%}
+            <p class="fpv__price price">
+              {%- if featured.price_varies -%}
+                {%- assign min_price = featured.price_min | money -%}
+                {{ 'product.price_from' | t: price: min_price }}
+              {%- else -%}
+                {{ featured.price | money }}
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if has_format -%}
+        <fieldset class="mp-offer fpv__offer js-only">
+          <legend class="mp-label">{{ 'product.offer_legend' | t }}</legend>
+          {%- for value in format_option.values -%}
+            {%- liquid
+              assign offer_id = 'QuickOffer-' | append: section.id | append: '-' | append: forloop.index
+              assign offer_kind = 'other'
+              if value.name == trio_value
+                assign offer_kind = 'trio'
+              elsif value.name == unit_value
+                assign offer_kind = 'unit'
+              endif
+              assign line_variant = nil
+              for variant in featured.variants
+                if variant.options[format_index] == value.name
+                  if line_variant == nil
+                    assign line_variant = variant
+                  endif
+                  if variant.available
+                    assign line_variant = variant
+                    break
+                  endif
+                endif
+              endfor
+            -%}
+            <div class="mp-offer__item">
+              <input
+                class="mp-offer__input visually-hidden"
+                type="radio"
+                id="{{ offer_id }}"
+                name="QuickFormat-{{ section.id }}"
+                value="{{ value.name | escape }}"
+                data-format-input
+                data-kind="{{ offer_kind }}"
+                {% if value.name == current_format %}
+                  checked
+                {% endif %}
+              >
+              <label class="mp-offer__line" for="{{ offer_id }}">
+                <span class="mp-offer__dot" aria-hidden="true"></span>
+                <span class="mp-offer__text">
+                  {%- case offer_kind -%}
+                    {%- when 'trio' -%}
+                      <span class="mp-offer__name">{{ 'product.offer_trio' | t }}</span>
+                      <span class="mp-offer__note" data-offer-note>
+                        {%- if line_variant -%}
+                          {%- capture per_piece -%}{%- render 'price-per-piece', price: line_variant.price -%}{%- endcapture -%}
+                          {{- 'product.offer_trio_note' | t: price: per_piece -}}
+                        {%- endif -%}
+                      </span>
+                    {%- when 'unit' -%}
+                      <span class="mp-offer__name">{{ 'product.offer_unit' | t }}</span>
+                      <span class="mp-offer__note">{{ 'product.offer_unit_note' | t }}</span>
+                    {%- else -%}
+                      <span class="mp-offer__name">{{ value.name | escape }}</span>
+                  {%- endcase -%}
+                </span>
+                <span class="mp-offer__price price" data-offer-price>
+                  {%- if line_variant -%}{{ line_variant.price | money }}{%- endif -%}
+                </span>
+              </label>
+            </div>
+          {%- endfor -%}
+        </fieldset>
+      {%- endif -%}
+
+      {%- unless featured.has_only_default_variant -%}
+        {%- for option in featured.options_with_values -%}
+          {%- if option.position == format_position -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- liquid
+            assign option_index = option.position | minus: 1
+            assign label_id = 'QuickOptionLabel-' | append: section.id | append: '-' | append: option.position
+          -%}
+          <div class="mp-size js-only" data-option-group data-index="{{ option_index }}">
+            <div class="mp-size__head">
+              <p class="mp-label" id="{{ label_id }}">
+                {{- option.name | escape }} :
+                <span data-option-selected>{{ 'product.to_choose' | t }}</span>
+              </p>
+              {%- if option.position == size_position and settings.page_size_guide != blank -%}
+                <a class="fpv__guide" href="{{ settings.page_size_guide.url }}">{{ 'product.size_guide' | t }}</a>
+              {%- endif -%}
+            </div>
+            <div
+              class="mp-size__pills"
+              role="radiogroup"
+              aria-labelledby="{{ label_id }}"
+              aria-describedby="{{ size_msg_id }}"
+              style="--pill-count: {{ option.values.size | at_most: 6 }}"
+            >
+              {%- for value in option.values -%}
+                {%- liquid
+                  assign pill_id = 'QuickOption-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index
+                  assign pill_available = false
+                  for variant in featured.variants
+                    if variant.options[option_index] == value.name and variant.available
+                      if has_format
+                        if variant.options[format_index] == current_format
+                          assign pill_available = true
+                          break
+                        endif
+                      else
+                        assign pill_available = true
+                        break
+                      endif
+                    endif
+                  endfor
+                -%}
+                <input
+                  class="mp-pill__input visually-hidden{% unless pill_available %} is-soldout{% endunless %}"
+                  type="radio"
+                  id="{{ pill_id }}"
+                  name="QuickOption-{{ section.id }}-{{ option.position }}"
+                  value="{{ value.name | escape }}"
+                  data-option-input
+                >
+                <label class="mp-pill" for="{{ pill_id }}">
+                  {{- value.name | escape -}}
+                  <span class="visually-hidden" data-soldout-text {% if pill_available %}hidden{% endif %}>
+                    ({{- 'product.pill_sold_out' | t -}})
+                  </span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+        <div class="mp-size__message fpv__message js-only" id="{{ size_msg_id }}" aria-live="polite" data-size-message></div>
+      {%- endunless -%}
+
+      {%- if section.settings.sales_open -%}
+        {%- form 'product', featured, id: form_id, class: 'mp-form fpv__form', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ selected_variant.id }}" disabled data-variant-id>
+          <input type="hidden" name="quantity" value="1">
+
+          <button
+            type="submit"
+            name="add"
+            class="button-secondary mp-add fpv__add js-only"
+            data-add-button
+            aria-describedby="{{ title_id }}"
+          >
+            {%- render 'moonly-icon', name: 'bag', css_class: 'mp-add__icon', size: 20 -%}
+            <span class="mp-add__spinner" aria-hidden="true"></span>
+            <span data-add-label>{{ add_label }}</span>
+          </button>
+
+          <noscript>
+            <div class="mp-noscript">
+              <label class="mp-label" for="QuickNoJs-{{ section.id }}">{{ 'product.no_js_label' | t }}</label>
+              <select class="mp-noscript__select" id="QuickNoJs-{{ section.id }}" name="id">
+                {%- for variant in featured.variants -%}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant.id == featured.selected_or_first_available_variant.id %}
+                      selected
+                    {% endif %}
+                    {% unless variant.available %}
+                      disabled
+                    {% endunless %}
+                  >
+                    {{- variant.title | escape }} — {{ variant.price | money -}}
+                    {%- unless variant.available %} ({{ 'product.pill_sold_out' | t }}){% endunless -%}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <button type="submit" class="button-secondary">{{ add_label }}</button>
+            </div>
+          </noscript>
+
+          <div class="mp-form__errors" aria-live="assertive" data-add-error></div>
+        {%- endform -%}
+      {%- else -%}
+        <a class="button-primary fpv__notify" href="#{{ anchor | escape }}">{{ 'product.launch_submit' | t }}</a>
+      {%- endif -%}
+
+      {%- if section.settings.show_link -%}
+        <a class="text-link fpv__link" href="{{ featured.url }}" aria-describedby="{{ title_id }}">
+          {{- 'home.featured_link' | t -}}
+          {%- render 'moonly-icon', name: 'arrow', css_class: 'text-link__arrow', size: 16 -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <script type="application/json" data-product-json>
+      {
+        "title": {{ featured.title | json }},
+        "formatIndex": {{ format_index }},
+        "sizeIndex": {{ size_index }},
+        "optionCount": {% if featured.has_only_default_variant %}0{% else %}{{ featured.options.size }}{% endif %},
+        "trioValue": {{ trio_value | json }},
+        "unitValue": {{ unit_value | json }},
+        "variants": [
+          {%- for variant in featured.variants -%}
+            {%- capture per_piece -%}{%- render 'price-per-piece', price: variant.price -%}{%- endcapture -%}
+            {
+              "id": {{ variant.id }},
+              "available": {{ variant.available | json }},
+              "options": {{ variant.options | json }},
+              "price": {{ variant.price | money | strip_html | json }},
+              "perPiece": {{ per_piece | strip_html | strip | json }},
+              "thumb": null
+            }
+            {%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+    <script type="application/json" data-strings>
+      {
+        "addToCart": {{ add_label | json }},
+        "addTrio": {{ add_label | json }},
+        "chooseSize": {{ add_label | json }},
+        "soldOutSize": {{ 'product.sold_out_size' | t | json }},
+        "unavailable": {{ 'product.unavailable' | t | json }},
+        "loading": {{ 'product.loading' | t | json }},
+        "toChoose": {{ 'product.to_choose' | t | json }},
+        "sizeRequired": {{ 'product.size_required' | t | json }},
+        "sizeSoldOut": {{ 'product.size_sold_out_message' | t | json }},
+        "error": {{ 'product.add_error' | t | json }},
+        "added": {{ 'product.added' | t: product: '[product]', size: '[size]' | json }},
+        "addedTrio": {{ 'product.added_trio' | t: product: '[product]', size: '[size]' | json }},
+        "addedNoSize": {{ 'product.added_no_size' | t: product: '[product]' | json }},
+        "trioNote": {{ 'product.offer_trio_note' | t: price: '[price]' | json }},
+        "barNoSize": {{ 'product.bar_no_size' | t | json }},
+        "shortUnit": {{ 'product.short_unit' | t | json }},
+        "shortTrio": {{ 'product.short_trio' | t | json }},
+        "barAdd": {{ 'product.bar_add' | t | json }},
+        "barSoldOut": {{ 'product.bar_sold_out' | t | json }},
+        "shipBefore": "",
+        "shipAfter": ""
+      }
+    </script>
+  </moonly-product>
+
+  {% render 'moonly-product-script' %}
+{%- elsif request.design_mode -%}
+  <div class="section-block">
+    <p class="editor-hint">{{ 'home.editor_product_empty' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .fpv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0 48px;
+  }
+
+  /* The carousel is edge to edge: no page margin to cancel here. */
+  .fpv .mp-gallery__track {
+    margin: 0;
+  }
+
+  .fpv__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 8px var(--page-margin) 0;
+  }
+
+  .fpv__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fpv__title {
+    font-size: 30px;
+    line-height: 1.08;
+  }
+
+  .fpv__prices {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fpv__price {
+    font-size: 17px;
+  }
+
+  .fpv__trio {
+    color: var(--color-text-secondary);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fpv__guide {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .fpv__message {
+    margin-top: calc(var(--block-gap) * -0.5);
+  }
+
+  .fpv__add,
+  .fpv__notify,
+  .fpv__form .button-secondary {
+    width: 100%;
+  }
+
+  .fpv__link {
+    align-self: center;
+  }
+
+  @media (min-width: 990px) {
+    .fpv {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 56px;
+      max-width: var(--page-width);
+      margin-inline: auto;
+      padding: 72px var(--page-margin);
+    }
+
+    .fpv__info {
+      max-width: 520px;
+      margin-inline: 0;
+      padding: 0;
+    }
+
+    .fpv__title {
+      font-size: 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.quick_add.name",
+  "class": "section-featured-product-video",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.featured_product.product",
+      "info": "t:sections.featured_product.product_info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.featured_product.eyebrow"
+    },
+    {
+      "type": "checkbox",
+      "id": "sales_open",
+      "label": "t:sections.product.sales_open",
+      "info": "t:sections.quick_add.sales_open_info",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "signup_anchor",
+      "label": "t:sections.quick_add.signup_anchor",
+      "info": "t:sections.hero.button_anchor_info",
+      "default": "inscription"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_link",
+      "label": "t:sections.quick_add.show_link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.quick_add.header_video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.quick_add.video",
+      "info": "t:sections.quick_add.video_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "video_autoplay",
+      "label": "t:sections.quick_add.video_autoplay",
+      "info": "t:sections.quick_add.video_autoplay_info",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "t:sections.quick_add.name" }],
+  "enabled_on": { "templates": ["index"] }
+}
+{% endschema %}

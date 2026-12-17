@@ -1,0 +1,105 @@
+{% doc %}
+  Outputs rich text typed in the Shopify admin (page, article, setting) with
+  readable lists, links and tables. Every table is wrapped in a scroll
+  container that can receive keyboard focus and has a name, so a wide table
+  scrolls sideways on mobile without breaking the page (WCAG 1.4.10, 2.1.1).
+
+  @param {string} content - The HTML to output
+  @param {string} [table_label] - Accessible name of the table scroll container (default: "Tableau")
+
+  @example
+  {% render 'rte', content: page.content, table_label: 'Tableau des tailles' %}
+{% enddoc %}
+
+{%- liquid
+  assign label = 'general.table_label' | t
+  if table_label != blank
+    assign label = table_label
+  endif
+  capture table_open
+    echo '<div class="rte__table" role="region" tabindex="0" aria-label="'
+    echo label | escape
+    echo '"><table'
+  endcapture
+  assign html = content | replace: '<table', table_open | replace: '</table>', '</table></div>'
+-%}
+
+<div class="rte">{{ html }}</div>
+
+{% stylesheet %}
+  .rte {
+    line-height: 1.65;
+  }
+
+  .rte > * + * {
+    margin-top: 16px;
+  }
+
+  .rte h2 {
+    margin-top: 32px;
+    font-size: 26px;
+  }
+
+  .rte h3 {
+    margin-top: 24px;
+    font-size: 21px;
+  }
+
+  .rte ul,
+  .rte ol {
+    padding-left: 1.4em;
+  }
+
+  .rte li + li {
+    margin-top: 6px;
+  }
+
+  .rte a {
+    font-weight: 500;
+    text-decoration-thickness: 1px;
+  }
+
+  .rte img {
+    border-radius: 0;
+  }
+
+  .rte__table {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .rte__table table {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rte__table caption {
+    padding: 12px 16px 0;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .rte__table th,
+  .rte__table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  .rte__table thead th,
+  .rte__table tr:first-child th {
+    background: var(--color-surface);
+    font-weight: 700;
+  }
+
+  .rte__table tr:last-child td {
+    border-bottom: 0;
+  }
+{% endstylesheet %}

@@ -1,0 +1,19 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "nocturne_product": true,
+    "nocturne_night": "#151A2E",
+    "nocturne_moon": "#ECE7DB",
+    "nocturne_plum": "#5A2B3D",
+    "nocturne_clay": "#C7A68A",
+    "nocturne_lavender": "#8D899A"
+  }
+}

@@ -1,0 +1,516 @@
+{% doc %}
+  Shared Web Component `<moonly-product>`: variant choice (offer + size
+  pills), price updates, add to cart through /cart/add.js, cart drawer
+  opening, size guide dialog, sticky buy bar and estimated shipping date.
+  Used by the product page (`moonly-product`) and by the home quick add
+  (`featured-product-video`). Every optional part (bar, guide, shipping)
+  is skipped when its markup is absent. The element reads its data from
+  two JSON scripts inside it: `[data-product-json]` and `[data-strings]`.
+  Attribute `data-update-url="false"` keeps the page URL unchanged
+  (no ?variant=) when the choice changes.
+
+  The snippet outputs no HTML: render it next to the element so its
+  JavaScript is bundled wherever the element is used.
+
+  @example
+  {% render 'moonly-product-script' %}
+{% enddoc %}
+
+{% javascript %}
+  if (!customElements.get('moonly-product')) {
+    const moonlyReduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    class MoonlyProduct extends HTMLElement {
+      connectedCallback() {
+        const dataEl = this.querySelector('[data-product-json]');
+        const stringsEl = this.querySelector('[data-strings]');
+        if (!dataEl || !stringsEl) return;
+        this.data = JSON.parse(dataEl.textContent);
+        this.strings = JSON.parse(stringsEl.textContent);
+
+        this.form = this.querySelector('form.mp-form');
+        this.idInput = this.querySelector('[data-variant-id]');
+        this.addButton = this.querySelector('[data-add-button]');
+        this.addLabel = this.querySelector('[data-add-label]');
+        this.errorRegion = this.querySelector('[data-add-error]');
+        this.sizeMessage = this.querySelector('[data-size-message]');
+        this.bar = this.querySelector('[data-buy-bar]');
+        this.guide = this.querySelector('dialog[data-guide]');
+        this.ship = this.querySelector('[data-ship-estimate]');
+        this.busy = false;
+
+        // JavaScript is running: the hidden variant id replaces the no-JS select.
+        if (this.idInput) this.idInput.disabled = false;
+
+        this.onChange = this.onChange.bind(this);
+        this.onClick = this.onClick.bind(this);
+        this.onSubmit = this.onSubmit.bind(this);
+        this.addEventListener('change', this.onChange);
+        this.addEventListener('click', this.onClick);
+        if (this.form) this.form.addEventListener('submit', this.onSubmit);
+        if (this.guide) {
+          this.guide.addEventListener('close', () => {
+            this.guideOpen = false;
+            this.updateBar();
+            if (this.guideOpener) this.guideOpener.focus();
+          });
+        }
+
+        this.update(true);
+        this.setupBar();
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('change', this.onChange);
+        this.removeEventListener('click', this.onClick);
+        if (this.form) this.form.removeEventListener('submit', this.onSubmit);
+        if (this.observers) this.observers.forEach((observer) => observer.disconnect());
+        if (this.bar) document.documentElement.style.removeProperty('--sticky-offset');
+      }
+
+      /* ---------- Selection ---------- */
+
+      readSelection() {
+        const selection = new Array(this.data.optionCount).fill(null);
+        if (this.data.formatIndex >= 0) {
+          const format = this.querySelector('[data-format-input]:checked');
+          selection[this.data.formatIndex] = format ? format.value : null;
+        }
+        this.querySelectorAll('[data-option-group]').forEach((group) => {
+          const checked = group.querySelector('[data-option-input]:checked');
+          selection[Number(group.dataset.index)] = checked ? checked.value : null;
+        });
+        return selection;
+      }
+
+      matches(variant, selection) {
+        return variant.options.every((value, i) => selection[i] === null || selection[i] === value);
+      }
+
+      isTrio(variant) {
+        return Boolean(
+          variant && this.data.formatIndex >= 0 && this.data.trioValue &&
+          variant.options[this.data.formatIndex] === this.data.trioValue
+        );
+      }
+
+      sizeText(variant) {
+        if (!variant) return '';
+        return variant.options.filter((_, i) => i !== this.data.formatIndex).join(' / ');
+      }
+
+      update(initial) {
+        const selection = this.readSelection();
+        const complete = selection.every((value) => value !== null);
+        let variant = complete
+          ? this.data.variants.find((v) => v.options.every((value, i) => value === selection[i])) || null
+          : null;
+        if (this.data.optionCount === 0) variant = this.data.variants[0] || null;
+        this.complete = complete;
+        this.variant = variant;
+
+        if (this.idInput) this.idInput.value = variant ? variant.id : '';
+
+        // Selected value next to each option label + sold-out state of each pill.
+        this.querySelectorAll('[data-option-group]').forEach((group) => {
+          const index = Number(group.dataset.index);
+          const label = group.querySelector('[data-option-selected]');
+          if (label) label.textContent = selection[index] || this.strings.toChoose;
+
+          group.querySelectorAll('[data-option-input]').forEach((input) => {
+            const candidate = selection.slice();
+            candidate[index] = input.value;
+            const available = this.data.variants.some((v) => v.available && this.matches(v, candidate));
+            input.classList.toggle('is-soldout', !available);
+            const hiddenText = input.nextElementSibling && input.nextElementSibling.querySelector('[data-soldout-text]');
+            if (hiddenText) hiddenText.hidden = available;
+          });
+        });
+
+        // Price of each offer line, for the chosen size when there is one.
+        this.querySelectorAll('[data-format-input]').forEach((input) => {
+          const candidate = selection.slice();
+          candidate[this.data.formatIndex] = input.value;
+          const pool = this.data.variants.filter((v) => this.matches(v, candidate));
+          const lineVariant = pool.find((v) => v.available) || pool[0];
+          const line = input.nextElementSibling;
+          if (!line || !lineVariant) return;
+          const price = line.querySelector('[data-offer-price]');
+          const note = line.querySelector('[data-offer-note]');
+          if (price) price.textContent = lineVariant.price;
+          if (note) note.textContent = this.strings.trioNote.replace('[price]', lineVariant.perPiece);
+          // Thumbnail of the formula: image of its variant (unless a dedicated trio image is set).
+          const thumb = line.querySelector('[data-thumb]');
+          if (thumb && thumb.dataset.fixed !== 'true' && lineVariant.thumb && thumb.dataset.current !== lineVariant.thumb) {
+            thumb.removeAttribute('srcset');
+            thumb.src = lineVariant.thumb;
+            thumb.dataset.current = lineVariant.thumb;
+          }
+        });
+
+        const simplePrice = this.querySelector('[data-price]');
+        if (simplePrice && variant) simplePrice.textContent = variant.price;
+
+        this.renderButton();
+
+        if (this.sizeMessage) {
+          if (variant && !variant.available) {
+            this.setSizeMessage('note', this.strings.sizeSoldOut);
+          } else if (!complete && this.sizeMessage.dataset.kind === 'required') {
+            // Keep the "choose a size" prompt until a size is picked.
+          } else {
+            this.setSizeMessage(null);
+          }
+        }
+
+        // The quick add of the home page keeps the page URL (data-update-url="false").
+        if (!initial && variant && this.dataset.updateUrl !== 'false') {
+          const url = new URL(window.location.href);
+          url.searchParams.set('variant', variant.id);
+          window.history.replaceState({}, '', url.toString());
+        }
+
+        this.renderBar();
+        this.renderShipping(selection);
+      }
+
+      /* ---------- Estimated shipping date ---------- */
+
+      zonedNow(timeZone) {
+        const format = new Intl.DateTimeFormat('en-US', {
+          timeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          hourCycle: 'h23'
+        });
+        const parts = {};
+        format.formatToParts(new Date()).forEach((part) => {
+          parts[part.type] = part.value;
+        });
+        return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), hour: Number(parts.hour) % 24 };
+      }
+
+      shippingEstimate() {
+        const el = this.ship;
+        const prep = parseInt(el.dataset.prep, 10);
+        if (!Number.isFinite(prep) || prep < 0) return null;
+        const cutoff = Math.min(Math.max(parseInt(el.dataset.cutoff, 10) || 0, 0), 24);
+
+        const dayNumbers = { dim: 0, lun: 1, mar: 2, mer: 3, jeu: 4, ven: 5, sam: 6, sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+        let shipDays = (el.dataset.days || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .split(/[^a-z]+/)
+          .map((token) => token.slice(0, 3))
+          .filter((token) => token in dayNumbers)
+          .map((token) => dayNumbers[token]);
+        if (!shipDays.length) shipDays = [1, 2, 3, 4, 5];
+        const holidays = new Set((el.dataset.holidays || '').split(/[\s,;]+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+
+        let now;
+        try {
+          now = this.zonedNow(el.dataset.tz || 'Europe/Paris');
+        } catch (error) {
+          now = this.zonedNow('Europe/Paris');
+        }
+
+        // Pure calendar dates in UTC: no daylight saving surprises.
+        const isShipDay = (date) => shipDays.includes(date.getUTCDay()) && !holidays.has(date.toISOString().slice(0, 10));
+        const nextShipDay = (date) => {
+          for (let guard = 0; guard < 366; guard += 1) {
+            date.setUTCDate(date.getUTCDate() + 1);
+            if (isShipDay(date)) return true;
+          }
+          return false;
+        };
+
+        const date = new Date(Date.UTC(now.year, now.month - 1, now.day));
+        const beforeCutoff = isShipDay(date) && now.hour < cutoff;
+        if (!beforeCutoff && !nextShipDay(date)) return null;
+        for (let n = 0; n < prep; n += 1) {
+          if (!nextShipDay(date)) return null;
+        }
+
+        const lang = document.documentElement.lang || '';
+        const locale = !lang || /^fr/i.test(lang) ? 'fr-FR' : lang;
+        const dateText = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
+        return beforeCutoff
+          ? this.strings.shipBefore.replace('[hour]', String(cutoff)).replace('[date]', dateText)
+          : this.strings.shipAfter.replace('[date]', dateText);
+      }
+
+      // Silent update (no live region): hidden when the chosen variant is sold out
+      // or when nothing matching the current choice is available.
+      renderShipping(selection) {
+        if (!this.ship) return;
+        const pool = this.data.variants.filter((v) => this.matches(v, selection));
+        const available = this.variant ? this.variant.available : pool.some((v) => v.available);
+        const text = available ? this.shippingEstimate() : null;
+        const target = this.ship.querySelector('[data-ship-text]');
+        if (text && target && target.textContent !== text) target.textContent = text;
+        this.ship.hidden = !text;
+      }
+
+      renderButton() {
+        if (!this.addButton || this.busy) return;
+        const variant = this.variant;
+        let state = 'add';
+        let label;
+        if (!this.complete) {
+          state = 'choose';
+          label = this.strings.chooseSize;
+        } else if (!variant) {
+          state = 'unavailable';
+          label = this.strings.unavailable;
+        } else if (!variant.available) {
+          state = 'soldout';
+          label = this.strings.soldOutSize;
+        } else {
+          label = (this.isTrio(variant) ? this.strings.addTrio : this.strings.addToCart).replace('[price]', variant.price);
+        }
+        this.addButton.dataset.state = state;
+        this.addLabel.textContent = label;
+        if (state === 'soldout' || state === 'unavailable') {
+          this.addButton.setAttribute('aria-disabled', 'true');
+        } else {
+          this.addButton.removeAttribute('aria-disabled');
+        }
+      }
+
+      setSizeMessage(kind, text) {
+        if (!this.sizeMessage) return;
+        if ((this.sizeMessage.dataset.kind || '') === (kind || '') && this.sizeMessage.dataset.text === (text || '')) return;
+        this.sizeMessage.dataset.text = text || '';
+        this.sizeMessage.textContent = '';
+        this.sizeMessage.dataset.kind = kind || '';
+        if (!kind) return;
+        const box = document.createElement(kind === 'required' ? 'div' : 'p');
+        if (kind === 'required') {
+          box.className = 'form-error';
+          const icon = document.createElement('span');
+          icon.className = 'form-error__icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '!';
+          const message = document.createElement('p');
+          message.textContent = text;
+          box.append(icon, message);
+        } else {
+          box.className = 'mp-note';
+          box.textContent = text;
+        }
+        this.sizeMessage.append(box);
+      }
+
+      onChange(event) {
+        if (event.target.matches('[data-option-input], [data-format-input]')) this.update(false);
+      }
+
+      promptSize() {
+        this.setSizeMessage('required', this.strings.sizeRequired);
+        const groups = Array.from(this.querySelectorAll('[data-option-group]'));
+        const group = groups.find((g) => !g.querySelector('[data-option-input]:checked')) || groups[0];
+        if (!group) return;
+        group.scrollIntoView({ behavior: moonlyReduceMotion() ? 'auto' : 'smooth', block: 'center' });
+        const first = group.querySelector('[data-option-input]');
+        if (first) first.focus({ preventScroll: true });
+      }
+
+      /* ---------- Add to cart ---------- */
+
+      onSubmit(event) {
+        event.preventDefault();
+        if (this.busy) return;
+        if (!this.complete) {
+          this.promptSize();
+          return;
+        }
+        if (!this.variant || !this.variant.available) return;
+        this.add();
+      }
+
+      setLoading(loading) {
+        this.busy = loading;
+        const button = this.addButton;
+        if (loading) {
+          button.style.width = button.offsetWidth + 'px';
+          button.classList.add('is-loading');
+          button.setAttribute('aria-disabled', 'true');
+          button.setAttribute('aria-busy', 'true');
+          this.addLabel.textContent = this.strings.loading;
+        } else {
+          button.style.width = '';
+          button.classList.remove('is-loading');
+          button.removeAttribute('aria-busy');
+          this.renderButton();
+        }
+        this.renderBar();
+      }
+
+      showError(detail) {
+        this.errorRegion.textContent = '';
+        const box = document.createElement('div');
+        box.className = 'form-error';
+        const icon = document.createElement('span');
+        icon.className = 'form-error__icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '!';
+        const text = document.createElement('div');
+        const main = document.createElement('p');
+        main.textContent = this.strings.error;
+        text.append(main);
+        if (detail) {
+          const extra = document.createElement('p');
+          extra.textContent = detail;
+          text.append(extra);
+        }
+        box.append(icon, text);
+        this.errorRegion.append(box);
+      }
+
+      async add() {
+        const variant = this.variant;
+        const drawer = document.querySelector('cart-drawer');
+        const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+        const body = new FormData(this.form);
+        if (drawer) {
+          body.append('sections', drawer.sectionIds().join(','));
+          body.append('sections_url', window.location.pathname);
+        }
+
+        this.errorRegion.textContent = '';
+        this.setLoading(true);
+        try {
+          const response = await fetch(root + 'cart/add.js', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body
+          });
+          const data = await response.json();
+          if (!response.ok || data.status) {
+            this.setLoading(false);
+            this.showError(response.status === 422 ? data.description : '');
+            return;
+          }
+          this.setLoading(false);
+          if (!drawer) {
+            window.location.href = root + 'cart';
+            return;
+          }
+          drawer.renderSections(data.sections);
+          drawer.open(this.addButton);
+          drawer.announce(this.addedMessage(variant));
+        } catch (error) {
+          this.setLoading(false);
+          this.showError('');
+        }
+      }
+
+      addedMessage(variant) {
+        const size = this.sizeText(variant);
+        let template = this.strings.added;
+        if (!size) template = this.strings.addedNoSize;
+        else if (this.isTrio(variant)) template = this.strings.addedTrio;
+        return template.replace('[product]', this.data.title).replace('[size]', size);
+      }
+
+      /* ---------- Clicks: size guide, sticky bar ---------- */
+
+      onClick(event) {
+        const opener = event.target.closest('[data-guide-open]');
+        if (opener && this.guide && typeof this.guide.showModal === 'function') {
+          event.preventDefault();
+          this.guideOpener = opener;
+          this.guideOpen = true;
+          this.updateBar();
+          this.guide.showModal();
+          return;
+        }
+        if (this.guide && event.target.closest('[data-guide-close]')) {
+          this.guide.close();
+          return;
+        }
+        if (this.guide && event.target === this.guide) {
+          this.guide.close();
+          return;
+        }
+        if (event.target.closest('[data-bar-add]')) {
+          if (!this.complete) {
+            this.promptSize();
+            return;
+          }
+          if (!this.variant || !this.variant.available || this.busy) return;
+          if (typeof this.form.requestSubmit === 'function') this.form.requestSubmit(this.addButton);
+          else this.addButton.click();
+        }
+      }
+
+      /* ---------- Sticky buy bar ---------- */
+
+      setupBar() {
+        this.observers = this.observers || [];
+        if (!this.bar || !this.addButton || !('IntersectionObserver' in window)) return;
+        this.pastButton = false;
+        this.footerVisible = false;
+
+        const buttonObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.pastButton = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          });
+          this.updateBar();
+        });
+        buttonObserver.observe(this.addButton);
+        this.observers.push(buttonObserver);
+
+        const footer = document.querySelector('.shopify-section-group-footer-group, footer');
+        if (footer) {
+          const footerObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              this.footerVisible = entry.isIntersecting;
+            });
+            this.updateBar();
+          });
+          footerObserver.observe(footer);
+          this.observers.push(footerObserver);
+        }
+      }
+
+      updateBar() {
+        if (!this.bar) return;
+        const show = Boolean(this.pastButton && !this.footerVisible && !this.guideOpen);
+        if (!show && this.bar.contains(document.activeElement) && this.addButton) this.addButton.focus({ preventScroll: true });
+        this.bar.hidden = !show;
+        document.documentElement.style.setProperty('--sticky-offset', show ? this.bar.offsetHeight + 16 + 'px' : '0px');
+      }
+
+      renderBar() {
+        if (!this.bar) return;
+        const choice = this.bar.querySelector('[data-bar-choice]');
+        const price = this.bar.querySelector('[data-bar-price]');
+        const button = this.bar.querySelector('[data-bar-add]');
+        const selection = this.readSelection();
+        const parts = [];
+        if (this.data.formatIndex >= 0) {
+          parts.push(selection[this.data.formatIndex] === this.data.trioValue ? this.strings.shortTrio : this.strings.shortUnit);
+        }
+        const others = selection.filter((_, i) => i !== this.data.formatIndex);
+        if (others.some((value) => value === null)) parts.push(this.strings.barNoSize);
+        else if (others.length) parts.push(others.join(' / '));
+        choice.textContent = parts.join(' · ');
+
+        const pool = this.data.variants.filter((v) => this.matches(v, selection));
+        const shown = this.variant || pool.find((v) => v.available) || pool[0];
+        price.textContent = shown ? shown.price : '';
+
+        const soldOut = Boolean(this.complete && (!this.variant || !this.variant.available));
+        button.textContent = soldOut ? this.strings.barSoldOut : this.strings.barAdd;
+        if (soldOut || this.busy) button.setAttribute('aria-disabled', 'true');
+        else button.removeAttribute('aria-disabled');
+      }
+    }
+
+    customElements.define('moonly-product', MoonlyProduct);
+  }
+{% endjavascript %}

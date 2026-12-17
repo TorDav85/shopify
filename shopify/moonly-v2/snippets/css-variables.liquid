@@ -1,0 +1,47 @@
+{% style %}
+  :root {
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-sans: Geist, system-ui, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --color-background: {{ settings.background_color }};
+    --color-foreground: {{ settings.foreground_color }};
+    --color-accent: {{ settings.accent_color }};
+    --color-accent-light: {{ settings.accent_light_color }};
+    --color-muted: {{ settings.muted_color }};
+    --color-line: {{ settings.line_color }};
+    --color-surface: {{ settings.surface_color }};
+    --color-placeholder: {{ settings.placeholder_color }};
+    --color-muted-on-dark: #b9b4ac;
+    --color-line-on-dark: #3a3733;
+    --color-on-accent-muted: #fbe3dd;
+    --style-border-radius-inputs: 0px;
+  }
+
+  {%- comment -%} Nocturne: the whole site, switched on in the theme settings. {%- endcomment -%}
+  {%- if settings.nocturne_product -%}
+    :root {
+      --nocturne-night: {{ settings.nocturne_night }};
+      --nocturne-moon: {{ settings.nocturne_moon }};
+      --nocturne-plum: {{ settings.nocturne_plum }};
+      --nocturne-clay: {{ settings.nocturne_clay }};
+      --nocturne-lavender: {{ settings.nocturne_lavender }};
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Manrope', system-ui, sans-serif;
+      --font-mono: 'Manrope', system-ui, sans-serif;
+      --color-background: var(--nocturne-moon);
+      --color-foreground: var(--nocturne-night);
+      --color-accent: var(--nocturne-plum);
+      --color-accent-light: var(--nocturne-clay);
+      --color-muted: color-mix(in srgb, var(--nocturne-night) 70%, var(--nocturne-lavender));
+      --color-line: color-mix(in srgb, var(--nocturne-night) 18%, var(--nocturne-moon));
+      --color-surface: color-mix(in srgb, var(--nocturne-clay) 22%, var(--nocturne-moon));
+      --color-placeholder: color-mix(in srgb, var(--nocturne-clay) 38%, var(--nocturne-moon));
+      --color-muted-on-dark: var(--nocturne-lavender);
+      --color-line-on-dark: color-mix(in srgb, var(--nocturne-lavender) 30%, var(--nocturne-night));
+      --color-on-accent-muted: color-mix(in srgb, var(--nocturne-moon) 80%, var(--nocturne-plum));
+      --style-border-radius-inputs: 999px;
+    }
+  {%- endif -%}
+{% endstyle %}

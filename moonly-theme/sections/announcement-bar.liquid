@@ -1,0 +1,92 @@
+{% comment %}
+  Optional announcement bar above the header (black band, white text).
+  Hidden when the "Afficher" setting is off or the text is empty.
+  When "Lien vers l'inscription" is on, the whole text links to the launch
+  sign-up form of the home page (#inscription by default).
+{% endcomment %}
+
+{%- liquid
+  assign anchor = section.settings.anchor | default: 'inscription' | remove: '#' | strip
+  assign signup_url = routes.root_url | append: '#' | append: anchor
+  if request.page_type == 'index'
+    assign signup_url = '#' | append: anchor
+  endif
+-%}
+
+{%- if section.settings.show and section.settings.text != blank -%}
+  <div class="announcement on-dark full-width">
+    <p class="announcement__text">
+      {%- if section.settings.link_signup -%}
+        <a class="announcement__link" href="{{ signup_url }}">{{ section.settings.text | escape }}</a>
+      {%- else -%}
+        {{ section.settings.text | escape }}
+      {%- endif -%}
+    </p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .announcement {
+    background: var(--color-button);
+    color: var(--color-button-text);
+    display: grid;
+    place-items: center;
+    padding: 0 var(--page-margin);
+  }
+
+  .announcement__text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-block: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .announcement__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-button-text);
+    text-underline-offset: 0.25em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.announcement.name",
+  "class": "section-announcement",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show",
+      "label": "t:sections.announcement.show",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.announcement.text",
+      "default": "Lancement de La Culotte Noire bientôt : soyez prévenue."
+    },
+    {
+      "type": "checkbox",
+      "id": "link_signup",
+      "label": "t:sections.announcement.link_signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "t:sections.announcement.anchor",
+      "info": "t:sections.announcement.anchor_info",
+      "default": "inscription"
+    }
+  ],
+  "presets": [{ "name": "t:sections.announcement.name" }],
+  "enabled_on": { "groups": ["header"] }
+}
+{% endschema %}

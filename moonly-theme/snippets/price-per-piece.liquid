@@ -1,0 +1,16 @@
+{% doc %}
+  Price of one piece inside the trio: trio price ÷ 3, rounded to the cent.
+  Single source of this calculation for the product page, the cart line and
+  the home page featured product. The price is always computed from the
+  real variant price, never typed.
+
+  @param {number} price - Trio variant price, in cents
+
+  @example
+  {%- capture per_piece -%}{% render 'price-per-piece', price: variant.price %}{%- endcapture -%}
+{% enddoc %}
+
+{%- liquid
+  assign per_piece_cents = price | times: 1.0 | divided_by: 3 | round
+  echo per_piece_cents | money
+-%}
