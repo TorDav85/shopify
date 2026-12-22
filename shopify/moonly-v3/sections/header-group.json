@@ -17,29 +17,23 @@
         "shipping": {
           "type": "message",
           "settings": {
-            "text": "Culottes dès 27,90 € · le trio 64,90 €",
-            "highlight": false
+            "text": "Cinq coupes de culottes menstruelles lavables",
+            "highlight": false,
+            "link": "/#categories"
           }
         },
         "launch": {
           "type": "message",
           "settings": {
-            "text": "Soit 21,63 € la culotte en trio",
-            "highlight": true
-          }
-        },
-        "returns": {
-          "type": "message",
-          "settings": {
-            "text": "Parrainez une amie : 10 € pour vous",
-            "highlight": false
+            "text": "Trio Seconde Peau · 18,80 € de moins que trois achetées séparément",
+            "highlight": false,
+            "trio_message": true
           }
         }
       },
       "block_order": [
         "shipping",
-        "launch",
-        "returns"
+        "launch"
       ],
       "settings": {}
     },

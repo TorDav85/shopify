@@ -1,0 +1,271 @@
+{% comment %}
+  Home product spotlight: three pictures on the left, title, price, short
+  text, segmented size picker and the call to action on the right.
+
+  The size buttons are the product's variants posted as `id`, so the form
+  works without JavaScript. While "Sales are open" is off, the button
+  scrolls to the launch sign-up instead of adding to the cart.
+{% endcomment %}
+
+{%- liquid
+  assign product = section.settings.product
+  assign form_id = 'FeaturedProductForm-' | append: section.id
+  if product != blank
+    assign current_variant = product.selected_or_first_available_variant
+    assign images = product.images
+  endif
+-%}
+
+<section class="featured band full-width" id="boutique">
+  <div class="featured__grid">
+    <div class="featured__gallery">
+      {%- for i in (0..2) -%}
+        {%- liquid
+          assign image = nil
+          if images and images[i]
+            assign image = images[i]
+          endif
+          case i
+            when 0
+              assign picked = section.settings.image_1
+              assign fallback = 'moonly-classique-noire.jpg'
+              assign alt = 'Culotte noire, vue de face'
+            when 1
+              assign picked = section.settings.image_2
+              assign fallback = 'moonly-classique-bordeaux.jpg'
+              assign alt = 'Culotte noire, vue de dos'
+            else
+              assign picked = section.settings.image_3
+              assign fallback = 'moonly-dentelle-asymetrique.jpg'
+              assign alt = 'Détail de la matière'
+          endcase
+          if image == nil and picked != blank
+            assign image = picked
+          endif
+        -%}
+        <div class="featured__frame frame {% if i == 0 %}featured__frame--wide{% endif %}">
+          {% render 'media', image: image, fallback: fallback, alt: alt, width: 1400, sizes: '(min-width: 990px) 40vw, 100vw' %}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="featured__info">
+      <h2 class="heading">
+        {%- if section.settings.number != blank -%}
+          <span class="heading__num mono">{{ section.settings.number | escape }}</span>
+        {%- endif -%}
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+
+      <p class="featured__price">
+        {%- if product != blank -%}
+          {{ current_variant.price | money }}
+        {%- else -%}
+          [Prix] €
+        {%- endif -%}
+        <span class="mono muted">TTC</span>
+      </p>
+
+      {%- if section.settings.text != blank -%}
+        <div class="muted">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- capture notify_button -%}
+        <a class="btn btn--primary btn--block" href="{{ section.settings.notify_link | default: '#lancement' }}">
+          {{- section.settings.notify_label | escape -}}
+          {% render 'icon', name: 'arrow-right' %}
+        </a>
+        {%- if section.settings.notify_note != blank -%}
+          <p class="mono muted">{{ section.settings.notify_note | escape }}</p>
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if product == blank -%}
+        <div class="featured__form">{{ notify_button }}</div>
+      {%- else -%}
+      {%- form 'product', product, id: form_id, class: 'featured__form' -%}
+        {%- unless product.has_only_default_variant -%}
+          <fieldset class="segmented">
+            <div class="segmented__header">
+              <legend class="mono">{{ product.options.first | escape }}</legend>
+              {%- if section.settings.size_guide_link != blank -%}
+                <a href="{{ section.settings.size_guide_link }}">Guide des tailles</a>
+              {%- endif -%}
+            </div>
+            <div class="segmented__options" style="--count: {{ product.variants.size | at_most: 6 }}">
+              {%- for variant in product.variants limit: 6 -%}
+                <input
+                  class="segmented__input visually-hidden"
+                  type="radio"
+                  id="{{ form_id }}-{{ variant.id }}"
+                  name="id"
+                  value="{{ variant.id }}"
+                  {% if variant.id == current_variant.id %}checked{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                <label class="segmented__label" for="{{ form_id }}-{{ variant.id }}">{{ variant.title | escape }}</label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- else -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+        {%- endunless -%}
+
+        {%- if section.settings.sales_open -%}
+          <button type="submit" name="add" class="btn btn--primary btn--block" {% unless current_variant.available %}disabled{% endunless %}>
+            {{- 'products.menstrual.add_to_cart' | t -}}
+            {% render 'icon', name: 'arrow-right' %}
+          </button>
+        {%- else -%}
+          {{ notify_button }}
+        {%- endif -%}
+      {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .featured__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 4rem;
+  }
+
+  .featured__gallery {
+    flex: 1 1 32.5rem;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .featured__frame {
+    --ratio: 4 / 5;
+    background: var(--color-placeholder);
+  }
+
+  .featured__frame--wide {
+    --ratio: 16 / 11;
+    grid-column: 1 / -1;
+    background: var(--color-placeholder);
+  }
+
+  .featured__info {
+    flex: 1 1 23.75rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+  }
+
+  .featured__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .featured__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+  }
+
+  /* Segmented size picker: one bordered row, the checked size is filled. */
+  .segmented {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .segmented__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .segmented__header legend {
+    float: left;
+    padding: 0;
+  }
+
+  .segmented__header a {
+    font-size: 0.9375rem;
+  }
+
+  .segmented__options {
+    display: grid;
+    grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr));
+    border: 1px solid var(--color-foreground);
+  }
+
+  .segmented__label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .segmented__label:not(:nth-child(2)) {
+    border-inline-start: 1px solid var(--color-foreground);
+  }
+
+  .segmented__label:hover {
+    background: var(--color-surface);
+  }
+
+  .segmented__input:checked + .segmented__label {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .segmented__input:focus-visible + .segmented__label {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+  }
+
+  .segmented__input:disabled + .segmented__label {
+    color: var(--color-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Produit mis en avant",
+  "class": "section-featured-product",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Produit" },
+    { "type": "text", "id": "number", "label": "Numéro", "default": "01" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "La culotte" },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "noire" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Texte",
+      "default": "<p>Taille haute, coloris noir, du XS au XL. [Description courte de la coupe et de la sensation au porter.]</p>"
+    },
+    { "type": "url", "id": "size_guide_link", "label": "Lien du guide des tailles" },
+    { "type": "header", "content": "Achat" },
+    { "type": "checkbox", "id": "sales_open", "label": "Les ventes sont ouvertes", "default": false },
+    { "type": "text", "id": "notify_label", "label": "Bouton avant le lancement", "default": "M'avertir du lancement" },
+    { "type": "url", "id": "notify_link", "label": "Lien du bouton avant le lancement", "info": "Vide : descend vers l'inscription au lancement." },
+    { "type": "text", "id": "notify_note", "label": "Note sous le bouton" },
+    { "type": "header", "content": "Images de secours", "info": "Utilisées tant que le produit n'a pas de photos." },
+    { "type": "image_picker", "id": "image_1", "label": "Image large" },
+    { "type": "image_picker", "id": "image_2", "label": "Image 2" },
+    { "type": "image_picker", "id": "image_3", "label": "Image 3" }
+  ],
+  "presets": [{ "name": "Produit mis en avant" }]
+}
+{% endschema %}

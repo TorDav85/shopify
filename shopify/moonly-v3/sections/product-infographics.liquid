@@ -1,0 +1,77 @@
+{% comment %}
+  Explanatory text cards for the product page.
+{% endcomment %}
+
+{%- assign type_handle = product.type | handle -%}
+
+{%- unless type_handle == 'complement' or product.tags contains 'complement' -%}
+  <section class="infog band band--surface full-width">
+    <div class="infog__inner">
+      <h2 class="heading infog__title">
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      <div class="infog__list">
+        {%- for block in section.blocks -%}
+          <article class="infog__card" {{ block.shopify_attributes }}>
+            <h3 class="infog__card-title">{{ block.settings.title | escape }}</h3>
+            <p>{{ block.settings.text | escape }}</p>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endunless -%}
+
+{% stylesheet %}
+  .infog__title {
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+
+  .infog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 28rem));
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .infog__card {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-photo);
+    background: var(--color-background);
+  }
+
+  .infog__card-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+  }
+
+  .infog__card p {
+    margin: 0;
+    line-height: 1.65;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Conseils produit",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Pourquoi la choisir," },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "comment la porter." }
+  ],
+  "blocks": [
+    {
+      "type": "infographic",
+      "name": "Explication",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titre", "default": "Une culotte qui simplifie le quotidien" },
+        { "type": "textarea", "id": "text", "label": "Explication", "default": "Elle se porte comme une culotte classique, sans rien à insérer ni effet couche. Elle reste bien en place et se lave pour être réutilisée cycle après cycle." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Conseils produit", "blocks": [{ "type": "infographic" }] }]
+}
+{% endschema %}

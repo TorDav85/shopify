@@ -1,0 +1,56 @@
+{% doc %}
+  Renders the eight demonstration models of the design as product cards,
+  used while a collection is empty. Each model belongs to one of the five
+  categories: essentielles, plumetis, dentelle, sans-couture, trios.
+  Each card opens the real product when it exists, otherwise its preview
+  page (/?view=demo-<handle>).
+
+  @param {string} [category] - Collection handle: only that category's models
+  @param {number} [limit] - Maximum number of cards
+
+  @example
+  {% render 'demo-products', category: collection.handle, limit: 8 %}
+{% enddoc %}
+
+{%- liquid
+  assign limit = limit | default: 8
+  assign prices = '2990,2990,3090,3090,3190,3240,2790,6490' | split: ','
+  assign models = 'La Classique|La Classique|La Plumetis|La Plumetis|La Taille Haute Dentelle|L’Asymétrique|La Seconde Peau|Le Trio Seconde Peau' | split: '|'
+  assign colors = 'Noir|Bordeaux|Noir|Bordeaux|Noir|Noir|Noir|3 culottes noires' | split: '|'
+  assign cats = 'essentielles,essentielles,plumetis,plumetis,dentelle,dentelle,sans-couture,trios' | split: ','
+  assign labels = 'Essentielles|Essentielles|Plumetis|Plumetis|Dentelle|Dentelle|Sans couture|Trios' | split: '|'
+  assign files = 'classique-noire,classique-bordeaux,plumetis-noire,plumetis-bordeaux,dentelle-taille-haute,dentelle-asymetrique,seconde-peau,seconde-peau-plat' | split: ','
+  assign seconds = ',,,,,,seconde-peau-plat,seconde-peau' | split: ','
+  assign handles = 'la-classique,la-classique,la-plumetis,la-plumetis,la-taille-haute-dentelle,l-asymetrique,la-seconde-peau,le-trio-seconde-peau' | split: ','
+  assign shown = 0
+-%}
+
+{%- for model in models -%}
+  {%- liquid
+    assign i = forloop.index0
+    if category != blank and category != 'all' and category != 'frontpage'
+      if cats contains category
+        unless cats[i] == category
+          continue
+        endunless
+      endif
+    endif
+    if shown >= limit
+      break
+    endif
+    assign shown = shown | plus: 1
+    assign file = 'moonly-' | append: files[i] | append: '.jpg'
+    assign file_2 = ''
+    if seconds[i] != blank
+      assign file_2 = 'moonly-' | append: seconds[i] | append: '.jpg'
+    endif
+    assign price = prices[i] | times: 1 | money
+    assign demo_handle = handles[i]
+    if all_products[demo_handle].id != blank
+      assign url = all_products[demo_handle].url
+    else
+      assign url = routes.root_url | append: '?view=demo-' | append: demo_handle
+    endif
+  -%}
+  {% render 'card', name: model, label: labels[i], color: colors[i], price: price, file: file, file_2: file_2, url: url %}
+{%- endfor -%}

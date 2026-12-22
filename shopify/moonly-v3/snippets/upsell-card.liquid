@@ -54,7 +54,7 @@
     {%- if product -%}
       {%- assign form_id = 'Upsell-' | append: form_prefix | append: '-' | append: product.id -%}
       {%- form 'product', product, id: form_id, class: 'ucard__form' -%}
-        <span class="ucard__price">{{ u_variant.price | money }}</span>
+        <span class="ucard__price">{% render 'ovela-price', cents: u_variant.price %}</span>
         {%- if product.has_only_default_variant -%}
           <input type="hidden" name="id" value="{{ u_variant.id }}">
         {%- else -%}

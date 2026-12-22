@@ -44,7 +44,10 @@
     if seconds[i] != blank
       assign file_2 = 'moonly-' | append: seconds[i] | append: '.jpg'
     endif
-    assign price = prices[i] | times: 1 | money
+    assign demo_cents = prices[i] | times: 1
+    capture price
+      render 'ovela-price', cents: demo_cents
+    endcapture
     assign demo_handle = handles[i]
     if all_products[demo_handle].id != blank
       assign url = all_products[demo_handle].url

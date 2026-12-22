@@ -1,0 +1,105 @@
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "comment-ca-marche": {
+          "type": "question",
+          "settings": {
+            "question": "Comment fonctionne une culotte menstruelle ?",
+            "answer": "<p>La protection est intégrée à la culotte. Chez OVELA, elle associe trois couches : une couche drainante au contact de la peau, un cœur absorbant et une membrane imperméable. Vous l’enfilez comme une culotte habituelle, sans rien à insérer ni à coller.</p>"
+          }
+        },
+        "choisir": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle culotte menstruelle choisir ?",
+            "answer": "<p>Partez de la coupe que vous aimez porter. <a href=\"/products/la-seconde-peau\">La Seconde Peau</a> est sans couture et discrète sous un legging. <a href=\"/products/la-classique\">La Classique</a> monte à mi-hauteur. <a href=\"/products/la-plumetis\">La Plumetis</a> a du tulle sur les hanches. <a href=\"/products/la-taille-haute-dentelle\">La Taille Haute Dentelle</a> et <a href=\"/products/l-asymetrique\">L’Asymétrique</a> couvrent le ventre.</p>"
+          }
+        },
+        "absorption": {
+          "type": "question",
+          "settings": {
+            "question": "Quel niveau d’absorption choisir ?",
+            "answer": "<p>Choisissez selon votre flux : léger en fin de cycle ou pour le spotting, moyen pour le quotidien du cycle, abondant pour les journées chargées, très abondant pour le début de cycle et les nuits. Chaque fiche produit indique le niveau de son modèle.</p>"
+          }
+        },
+        "taille": {
+          "type": "question",
+          "settings": {
+            "question": "Comment choisir ma taille ?",
+            "answer": "<p>Les modèles vont du XS/34 au 2XL/44. Mesurez votre tour de taille et votre tour de bassin, puis consultez le <a href=\"/pages/guide-des-tailles\">guide des tailles</a>. Entre deux tailles, envoyez-nous vos mesures depuis la <a href=\"/pages/contact\">page Contact</a>.</p>"
+          }
+        },
+        "rotation": {
+          "type": "question",
+          "settings": {
+            "question": "Combien de culottes prévoir ?",
+            "answer": "<p>Comptez les culottes que vous utilisez entre deux lessives, puis celles dont vous aurez besoin pendant le séchage. Trois pièces constituent une bonne base : une à porter, une au lavage, une de rechange. C’est le principe du <a href=\"/products/le-trio-seconde-peau\">Trio Seconde Peau</a>.</p>"
+          }
+        },
+        "entretien": {
+          "type": "question",
+          "settings": {
+            "question": "Comment laver ma culotte menstruelle ?",
+            "answer": "<p>Rincez-la à l’eau froide après utilisation, lavez-la en machine à 30 °C sans adoucissant, puis laissez-la sécher complètement à l’air libre avant de la reporter. Suivez aussi l’étiquette de votre modèle. <a href=\"/blogs/conseils/comment-laver-une-culotte-menstruelle\">Lire la méthode complète</a>.</p>"
+          }
+        },
+        "trio": {
+          "type": "question",
+          "settings": {
+            "question": "Que contient le Trio Seconde Peau ?",
+            "answer": "<p>Trois culottes menstruelles La Seconde Peau, noires et de même taille, à un prix inférieur à trois culottes achetées séparément.</p>"
+          }
+        },
+        "maillot": {
+          "type": "question",
+          "settings": {
+            "question": "Comment fonctionne un maillot de bain menstruel ?",
+            "answer": "<p>Le bas du maillot intègre une culotte de bain menstruelle. OVELA propose un <a href=\"/products/le-maillot-menstruel-1-piece\">maillot une pièce</a> à fines bretelles et un <a href=\"/products/le-maillot-menstruel-2-pieces\">maillot deux pièces</a> à haut triangle, du XS/34 au 2XL/44.</p>"
+          }
+        },
+        "livraison": {
+          "type": "question",
+          "settings": {
+            "question": "Quels sont les frais de livraison ?",
+            "answer": "<p>La livraison standard en France coûte 7,99 € et devient gratuite dès 65 € d’achat. La livraison express coûte 10,99 €. Le délai estimé est indiqué au moment de la commande.</p>"
+          }
+        },
+        "retours": {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je retourner une culotte menstruelle ?",
+            "answer": "<p>Oui, sous 14 jours après réception, si elle n’a été ni portée ni lavée et qu’elle est dans son emballage d’origine avec ses étiquettes. Ces conditions d’hygiène s’appliquent aussi aux maillots. Voir <a href=\"/pages/livraison-et-retours\">livraison et retours</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "comment-ca-marche",
+        "choisir",
+        "absorption",
+        "taille",
+        "rotation",
+        "entretien",
+        "trio",
+        "maillot",
+        "livraison",
+        "retours"
+      ],
+      "settings": {
+        "number": "",
+        "title": "Culottes menstruelles OVELA",
+        "contact_label": "",
+        "contact_link": ""
+      }
+    }
+  },
+  "order": [
+    "main",
+    "faq"
+  ]
+}

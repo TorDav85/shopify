@@ -3,30 +3,102 @@
     "categories": {
       "type": "categories",
       "blocks": {
-        "c1": { "type": "category", "settings": { "title": "Essentielles", "handle": "essentielles", "fallback": "moonly-classique-noire.jpg", "text": "La coupe classique, en noir ou bordeaux." } },
-        "c2": { "type": "category", "settings": { "title": "Plumetis", "handle": "plumetis", "fallback": "moonly-plumetis-bordeaux.jpg", "text": "Des empiècements de tulle plumetis sur les hanches." } },
-        "c3": { "type": "category", "settings": { "title": "Dentelle", "handle": "dentelle", "fallback": "moonly-dentelle-taille-haute.jpg", "text": "Taille haute ou asymétrique, en dentelle noire." } },
-        "c4": { "type": "category", "settings": { "title": "Sans couture", "handle": "sans-couture", "fallback": "moonly-seconde-peau.jpg", "text": "Bords coupés à vif, invisible sous les vêtements." } },
-        "c5": { "type": "category", "settings": { "title": "Trios", "handle": "trios", "fallback": "moonly-seconde-peau-plat.jpg", "text": "Trois culottes, 21,63 € pièce." } }
+        "c1": {
+          "type": "category",
+          "settings": {
+            "title": "La Classique",
+            "handle": "essentielles",
+            "fallback": "moonly-classique-noire.jpg",
+            "text": "La coupe classique, en noir ou bordeaux."
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "title": "Plumetis",
+            "handle": "plumetis",
+            "fallback": "moonly-plumetis-bordeaux.jpg",
+            "text": "Des empiècements de tulle plumetis sur les hanches."
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "title": "Taille Haute Dentelle",
+            "handle": "dentelle",
+            "fallback": "moonly-dentelle-taille-haute.jpg",
+            "text": "Une large ceinture en dentelle noire."
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "title": "La Seconde Peau",
+            "handle": "sans-couture",
+            "fallback": "moonly-seconde-peau.jpg",
+            "text": "Bords fins pour limiter les marques sous les vêtements."
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "title": "Asymétrique",
+            "handle": "l-asymetrique",
+            "fallback": "moonly-dentelle-asymetrique.jpg",
+            "text": "Une taille haute et une dentelle en diagonale."
+          }
+        }
       },
-      "block_order": ["c1", "c2", "c3", "c4", "c5"],
-      "settings": { "eyebrow": "Les catégories", "title": "Par", "title_accent": "coupe." }
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {
+        "eyebrow": "Les catégories",
+        "title": "Cinq coupes,",
+        "title_accent": "laquelle vous ressemble ?"
+      }
     },
     "main": {
       "type": "collection",
       "blocks": {
-        "single": { "type": "pack", "settings": { "name": "À l'unité", "price": "dès 27,90 €" } },
-        "trio": { "type": "pack", "settings": { "name": "Le trio", "badge": "−28 %", "price": "64,90 € · 21,63 € la culotte", "link": "/collections/trios" } }
+        "single": {
+          "type": "pack",
+          "settings": {
+            "name": "À l'unité",
+            "price": "dès 27,90 €"
+          }
+        },
+        "trio": {
+          "type": "pack",
+          "settings": {
+            "name": "Trio Seconde Peau",
+            "badge": "18,80 € d’économie",
+            "price": "64,90 € les 3 · soit environ 21,63 € pièce",
+            "link": "/collections/trios"
+          }
+        }
       },
-      "block_order": ["single", "trio"],
+      "block_order": [
+        "single",
+        "trio"
+      ],
       "settings": {
+        "title": "Culottes menstruelles",
+        "title_accent": "et accessoires",
+        "text": "Comparez les coupes, les coloris et les formats disponibles dans la collection OVELA.",
         "packs_eyebrow": "L'offre",
         "packs_title": "Une pour essayer,",
-        "packs_accent": "trois pour tout le cycle.",
-        "packs_note": "Le trio : une à porter, une au lavage, une de rechange."
+        "packs_accent": "trois pour alterner.",
+        "packs_note": "Trois Seconde Peau noires de même taille. Une à porter, une au lavage, une de rechange."
       }
     }
   },
-  "order": ["main", "categories"]
+  "order": [
+    "main",
+    "categories"
+  ]
 }
-

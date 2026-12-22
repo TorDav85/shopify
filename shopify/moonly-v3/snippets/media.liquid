@@ -1,7 +1,8 @@
 {% doc %}
   Renders a picture inside a `.frame`: the image chosen in the editor when
-  there is one, otherwise one of the theme's own Moonly visuals, so a page
-  never shows an empty placeholder.
+  there is one. Otherwise, on the local preview templates (?view=demo-… and
+  ?view=apercu), one of the theme's illustration photos; on the real store,
+  the OVELA logo on the surface colour.
 
   @param {image} [image] - Image chosen in the editor (or a product image)
   @param {string} fallback - Name of a theme asset, for example 'moonly-plumetis-noire.jpg'
@@ -27,7 +28,7 @@
 
 {%- if image != blank -%}
   {{ image | image_url: width: width | image_tag: loading: loading, fetchpriority: priority, sizes: sizes }}
-{%- else -%}
+{%- elsif template.suffix contains 'demo' or template.suffix contains 'apercu' -%}
   <img
     src="{{ fallback | asset_url }}"
     alt="{{ alt | escape }}"
@@ -37,4 +38,6 @@
     fetchpriority="{{ priority }}"
     decoding="async"
   >
+{%- else -%}
+  {% render 'logo-placeholder', alt: alt %}
 {%- endif -%}

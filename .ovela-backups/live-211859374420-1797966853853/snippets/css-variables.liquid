@@ -1,0 +1,22 @@
+{% style %}
+  :root {
+    --font-serif: 'Bodoni Moda', 'Didot', Georgia, serif;
+    --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+    --font-mono: 'Hanken Grotesk', system-ui, sans-serif;
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --color-background: {{ settings.background_color }};
+    --color-foreground: {{ settings.foreground_color }};
+    --color-accent: {{ settings.accent_color }};
+    --color-accent-light: {{ settings.accent_light_color }};
+    --color-muted: {{ settings.muted_color }};
+    --color-line: {{ settings.line_color }};
+    --color-surface: {{ settings.surface_color }};
+    --color-placeholder: {{ settings.placeholder_color }};
+    --color-muted-on-dark: color-mix(in srgb, {{ settings.background_color }} 72%, {{ settings.accent_light_color }});
+    --color-line-on-dark: color-mix(in srgb, {{ settings.background_color }} 22%, {{ settings.accent_color }});
+    --color-on-accent-muted: color-mix(in srgb, {{ settings.background_color }} 82%, {{ settings.accent_color }});
+    --style-border-radius-inputs: 6px;
+    --radius-photo: 4px;
+  }
+{% endstyle %}

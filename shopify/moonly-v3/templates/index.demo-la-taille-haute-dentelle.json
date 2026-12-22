@@ -16,7 +16,7 @@
           "type": "product-accordion",
           "settings": {
             "heading": "Composition",
-            "content": "<p>[Composition de chaque couche en %, comme sur l'étiquette]</p>",
+            "content": "",
             "open": true
           }
         },
@@ -24,7 +24,7 @@
           "type": "product-accordion",
           "settings": {
             "heading": "Lavage et entretien",
-            "content": "<p>Rincez-la à l'eau froide, puis [vos consignes de lavage].</p>",
+            "content": "",
             "open": false
           }
         },
@@ -32,7 +32,7 @@
           "type": "product-accordion",
           "settings": {
             "heading": "Livraison",
-            "content": "<p>[Vos modes et tarifs de livraison]</p>",
+            "content": "",
             "open": false
           }
         },
@@ -40,7 +40,7 @@
           "type": "product-accordion",
           "settings": {
             "heading": "Retours",
-            "content": "<p>[Vos conditions de retour, adaptées à l'hygiène]</p>",
+            "content": "",
             "open": false
           }
         }
@@ -110,13 +110,13 @@
           "type": "story",
           "settings": {
             "category": "Sans couture",
-            "title": "Invisible",
+            "title": "Des bords fins",
             "title_accent": "sous les vêtements.",
-            "text": "<p>La plus discrète de la collection : bords coupés à vif, rien qui marque sous un pantalon ajusté ou une robe près du corps.</p>",
+            "text": "<p>Les bords coupés à vif limitent les marques sous un pantalon ajusté.</p>",
             "point_1_title": "Bords coupés à vif",
             "point_1_text": "Pas d’élastique apparent à la taille ni aux cuisses.",
             "point_2_title": "Une coupe échancrée",
-            "point_2_text": "Elle suit la ligne de l’aine et disparaît sous les vêtements.",
+            "point_2_text": "Elle dégage les hanches.",
             "point_3_title": "Noire, toute simple",
             "point_3_text": "La base à avoir en plusieurs exemplaires.",
             "fallback": "moonly-seconde-peau-plat.jpg"
@@ -127,10 +127,10 @@
           "settings": {
             "category": "Trios",
             "title": "Trois culottes,",
-            "title_accent": "tout le cycle couvert.",
-            "text": "<p>Une à porter, une au lavage, une de rechange : avec trois culottes, il y en a toujours une propre.</p>",
-            "point_1_title": "21,63 € la culotte",
-            "point_1_text": "64,90 € les trois, au lieu de 89,70 € à l’unité.",
+            "title_accent": "une rotation simple.",
+            "text": "<p>Une à porter, une au lavage, une de rechange. Adaptez votre rotation à votre rythme de lessive.</p>",
+            "point_1_title": "Un lot de trois",
+            "point_1_text": "Le prix affiché pour le trio couvre les trois pièces.",
             "point_2_title": "Le même modèle en trois exemplaires",
             "point_2_text": "Trois Seconde Peau noires, dans la même taille.",
             "point_3_title": "Une seule commande",
@@ -151,40 +151,6 @@
         "demo_category": "Dentelle"
       }
     },
-    "layers": {
-      "type": "layers",
-      "blocks": {
-        "l1": {
-          "type": "layer",
-          "settings": {
-            "title": "Couche en contact",
-            "text": "[Matière et rôle]"
-          }
-        },
-        "l2": {
-          "type": "layer",
-          "settings": {
-            "title": "Couche absorbante",
-            "text": "[Matière et rôle]"
-          }
-        },
-        "l3": {
-          "type": "layer",
-          "settings": {
-            "title": "Couche anti-fuites",
-            "text": "[Matière et rôle]"
-          }
-        }
-      },
-      "block_order": [
-        "l1",
-        "l2",
-        "l3"
-      ],
-      "settings": {
-        "number": ""
-      }
-    },
     "cross": {
       "type": "product-showcase",
       "settings": {
@@ -200,29 +166,29 @@
         "q1": {
           "type": "question",
           "settings": {
-            "question": "Combien de temps peut-on la porter ?",
-            "answer": "<p>[Selon vos tests et la notice]</p>"
+            "question": "Comment lire les tailles des culottes OVELA ?",
+            "answer": "<p>Chaque taille associe une lettre et une taille française. Par exemple, M/38 correspond au 38 et L/40 au 40. Les culottes vont du XS/34 au 2XL/44.</p>"
           }
         },
         "q2": {
           "type": "question",
           "settings": {
-            "question": "Comment la laver ?",
-            "answer": "<p>Rinçage à l'eau froide, puis [vos consignes de lavage].</p>"
+            "question": "Comment prendre mes mesures ?",
+            "answer": "<p>Mesurez en centimètres votre taille à son point le plus étroit et votre bassin à son point le plus large. Gardez le mètre horizontal, sans serrer. Si vous hésitez, envoyez-nous vos deux mesures et le nom de la coupe.</p>"
           }
         },
         "q3": {
           "type": "question",
           "settings": {
-            "question": "Quelle taille choisir ?",
-            "answer": "<p>Mesurez votre tour de taille et de hanches, puis reportez-vous au guide des tailles.</p>"
+            "question": "Comment vérifier la couleur disponible dans ma taille ?",
+            "answer": "<p>Sur les modèles proposés en plusieurs coloris, sélectionnez la couleur et la taille sur la fiche. Si la combinaison est épuisée, essayez une autre couleur dans la même taille.</p>"
           }
         },
         "q4": {
           "type": "question",
           "settings": {
-            "question": "Puis-je la retourner ?",
-            "answer": "<p>Pour des raisons d'hygiène : [vos conditions, par exemple produit non porté et sous emballage scellé].</p>"
+            "question": "Que vérifier avant de commander un trio ?",
+            "answer": "<p>Le Trio Seconde Peau contient trois culottes identiques. Pour commander un seul lot, sélectionnez une quantité de 1 sur la fiche du trio.</p>"
           }
         }
       },
@@ -239,7 +205,8 @@
     },
     "referral": {
       "type": "referral",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "upsell": {
       "type": "upsell",
@@ -248,13 +215,89 @@
         "title": "Pour compléter",
         "title_accent": "votre commande."
       }
+    },
+    "absorption": {
+      "type": "product-absorption",
+      "blocks": {
+        "leger": {
+          "type": "level",
+          "settings": {
+            "title": "Flux léger",
+            "usage": "Fin de cycle, spotting"
+          }
+        },
+        "moyen": {
+          "type": "level",
+          "settings": {
+            "title": "Flux moyen",
+            "usage": "Le quotidien du cycle"
+          }
+        },
+        "abondant": {
+          "type": "level",
+          "settings": {
+            "title": "Flux abondant",
+            "usage": "Journées chargées, travail"
+          }
+        },
+        "tres_abondant": {
+          "type": "level",
+          "settings": {
+            "title": "Flux très abondant",
+            "usage": "Début de cycle, nuits"
+          }
+        }
+      },
+      "block_order": [
+        "leger",
+        "moyen",
+        "abondant",
+        "tres_abondant"
+      ],
+      "settings": {
+        "eyebrow": "Capacité d'absorption",
+        "title": "Combien absorbe",
+        "trio_name": "chaque culotte du trio",
+        "text": "<p>Choisissez le niveau d’absorption selon votre flux.</p>",
+        "current_label": "Ce modèle",
+        "note": "",
+        "demo_handle": "la-taille-haute-dentelle"
+      }
+    },
+    "infographics": {
+      "type": "product-infographics",
+      "blocks": {
+        "comparatif": {
+          "type": "infographic",
+          "settings": {
+            "title": "Une culotte qui simplifie le quotidien",
+            "text": "La protection est intégrée à la culotte. Vous l’enfilez comme votre lingerie habituelle, sans rien à insérer ni à coller. Après lavage, vous pouvez la réutiliser."
+          }
+        },
+        "entretien": {
+          "type": "infographic",
+          "settings": {
+            "title": "Du rinçage au séchage",
+            "text": "Après usage, rincez votre culotte à l’eau froide. Suivez les indications de lavage de son étiquette et laissez-la sécher à l’air libre avant de la reporter."
+          }
+        }
+      },
+      "block_order": [
+        "comparatif",
+        "entretien"
+      ],
+      "settings": {
+        "title": "Pourquoi la choisir,",
+        "title_accent": "comment la porter."
+      }
     }
   },
   "order": [
     "main",
     "upsell",
     "story",
-    "layers",
+    "absorption",
+    "infographics",
     "cross",
     "referral",
     "faq"

@@ -1,0 +1,51 @@
+{% doc %}
+  Renders the complementary products (Theme settings › Produits
+  complémentaires) as upsell cards, leaving out the current product and the
+  products already in the cart. While none is chosen, shows the three
+  demonstration items: hot water bottle, one-piece and two-piece swimsuits.
+
+  @param {string} form_prefix - Prefix for form ids, unique per placement
+  @param {number} [limit] - Maximum number of cards
+  @param {boolean} [compact] - Smaller horizontal cards (cart drawer)
+  @param {string} [exclude_handle] - Handle of the product to leave out
+
+  @example
+  {% render 'upsell-list', form_prefix: section.id, limit: 3 %}
+{% enddoc %}
+
+{%- liquid
+  assign limit = limit | default: 3
+  assign shown = 0
+  assign in_cart = cart.items | map: 'product_id'
+-%}
+
+{%- if settings.upsell_products != blank -%}
+  {%- for product in settings.upsell_products -%}
+    {%- liquid
+      if product.handle == exclude_handle
+        continue
+      endif
+      if in_cart contains product.id
+        continue
+      endif
+      if shown >= limit
+        break
+      endif
+      assign shown = shown | plus: 1
+    -%}
+    {% render 'upsell-card', product: product, form_prefix: form_prefix, compact: compact %}
+  {%- endfor -%}
+{%- elsif settings.demo_products or request.design_mode -%}
+  {%- liquid
+    assign names = 'La Bouillotte OVELA|Le Maillot menstruel 1 pièce|Le Maillot menstruel 2 pièces' | split: '|'
+    assign lines = 'Une chaleur douce sur le ventre, les jours de règles douloureuses.|Un maillot de bain menstruel, pour profiter de l’eau pendant vos règles.|Haut triangle et culotte de bain menstruelle, pour la plage comme la piscine.' | split: '|'
+    assign prices = '1990,4990,4490' | split: ','
+    assign files = 'ovela-bouillotte.jpg,ovela-maillot-1-piece.jpg,ovela-maillot-2-pieces.jpg' | split: ','
+    assign size_lists = '|XS/34,S/36,M/38,L/40,XL/42,2XL/44|XS/34,S/36,M/38,L/40,XL/42,2XL/44' | split: '|'
+  -%}
+  {%- for name in names limit: limit -%}
+    {%- assign i = forloop.index0 -%}
+    {%- assign price = prices[i] | times: 1 | money -%}
+    {% render 'upsell-card', name: name, line: lines[i], price: price, file: files[i], sizes: size_lists[i], form_prefix: form_prefix, compact: compact %}
+  {%- endfor -%}
+{%- endif -%}

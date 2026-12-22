@@ -1,0 +1,88 @@
+{% comment %}
+  This section is used in the 404 template to render page shown when customers
+  enter an invalid store URL.
+
+  Moonly layout: big serif message beside the moon, search and two ways back.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/404
+{% endcomment %}
+
+<div class="not-found">
+  <div class="not-found__text">
+    <p class="mono eyebrow">Erreur 404</p>
+    <h1 class="display not-found__title">Cette page est <em>passée de l'autre côté de la lune.</em></h1>
+    <p class="muted">{{ '404.not_found' | t }} Essayez une recherche ou repartez de la boutique.</p>
+
+    <form class="not-found__search" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
+      <input class="input" id="NotFoundSearch" type="search" name="q" placeholder="{{ 'search.placeholder' | t }}">
+      <button class="btn btn--primary" type="submit">{{ 'search.submit' | t }}{% render 'icon', name: 'search' %}</button>
+    </form>
+
+    <div class="not-found__links">
+      <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">{{ '404.back_to_shopping' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+      <a class="btn btn--outline" href="{{ routes.root_url }}">Accueil{% render 'icon', name: 'arrow-right' %}</a>
+    </div>
+  </div>
+
+  <div class="not-found__media frame">
+    {% render 'media', fallback: 'moonly-plumetis-noire.jpg', alt: '', sizes: '(min-width: 990px) 40vw, 100vw' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .not-found {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3rem 4rem;
+    padding-block: 4rem 6rem;
+  }
+
+  .not-found__text {
+    flex: 1.3 1 28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .not-found__title {
+    font-size: clamp(2.75rem, 5.5vw, 4.75rem);
+  }
+
+  .not-found__title em {
+    color: var(--color-accent);
+  }
+
+  .not-found__search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .not-found__search .input {
+    flex: 1 1 15rem;
+    min-height: 3.5rem;
+  }
+
+  .not-found__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .not-found__links .btn {
+    flex: 1 1 12rem;
+  }
+
+  .not-found__media {
+    flex: 1 1 20rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.404",
+  "settings": []
+}
+{% endschema %}

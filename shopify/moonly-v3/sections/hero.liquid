@@ -37,8 +37,8 @@
     <div class="hero__media frame">
       {% render 'media',
         image: section.settings.image,
-        fallback: 'moonly-plumetis-bordeaux.jpg',
-        alt: 'Culotte menstruelle bordeaux à empiècements plumetis, portée',
+        fallback: 'moonly-seconde-peau.jpg',
+        alt: 'La Seconde Peau noire portée',
         sizes: '(min-width: 990px) 50vw, 100vw',
         eager: true
       %}
@@ -64,7 +64,8 @@
   }
 
   .hero__title {
-    font-size: clamp(3.25rem, 7vw, 6.5rem);
+    font-size: clamp(2rem, 5.4vw, 5rem);
+    overflow-wrap: anywhere;
   }
 
   .hero__title em {
@@ -97,6 +98,9 @@
   }
 
   @media (max-width: 749px) {
+    .hero__title {
+      font-size: clamp(2rem, 10vw, 4rem);
+    }
     .hero__text {
       padding-block: 2.5rem 2rem;
     }

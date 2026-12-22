@@ -71,7 +71,7 @@
     </div>
   {%- endif -%}
 
-  <div class="shop__products band">
+  <div class="shop__products band" id="modeles">
     {% paginate collection.products by 24 %}
       <ul class="pgrid" role="list">
         {%- assign listed = collection.products -%}
@@ -79,7 +79,7 @@
         {%- for product in listed -%}
           {% render 'card', product: product %}
         {%- else -%}
-          {%- if settings.demo_products or request.design_mode -%}
+          {%- if settings.demo_products or request.design_mode or section.settings.demo_category != blank -%}
             {%- comment -%}
               No product yet: the demonstration models of this category
               (Theme settings › Offre et prix).
@@ -98,7 +98,7 @@
     {% endpaginate %}
   </div>
 
-  {%- if section.blocks.size > 0 -%}
+  {%- if section.blocks.size > 0 and all_products['le-trio-seconde-peau'].available -%}
     <div class="shop__packs band band--dark">
       <div class="shop__packs-inner">
         <div class="shop__packs-intro">
@@ -113,14 +113,27 @@
         </div>
         <ul class="shop__pack-list" role="list">
           {%- for block in section.blocks -%}
+            {% if block.settings.link == '/collections/trios' and all_products['le-trio-seconde-peau'] == blank and request.design_mode == false %}{% continue %}{% endif %}
             <li {{ block.shopify_attributes }}>
-              <a class="shop__pack" href="{{ block.settings.link | default: '#' }}">
+              {%- liquid
+                assign pack_url = block.settings.link | default: '#modeles'
+                if pack_url == '/collections/trios'
+                  assign pack_url = all_products['le-trio-seconde-peau'].url | default: routes.all_products_collection_url
+                endif
+              -%}
+              <a class="shop__pack" href="{{ pack_url | escape }}">
                 <span class="shop__pack-name serif">{{ block.settings.name | escape }}</span>
                 <span class="shop__pack-meta">
+                  {% if block.settings.link == '/collections/trios' %}
+                    <span class="trio-copy">{% render 'trio-price', demo: request.design_mode %}</span>
+                  {% else %}
                   {%- if block.settings.badge != blank -%}
                     <span class="shop__badge mono">{{ block.settings.badge | escape }}</span>
                   {%- endif -%}
-                  {{ block.settings.price | escape }}
+                  {% if block.id == 'single' and all_products['la-seconde-peau'].id != blank %}
+                    Dès {% render 'ovela-price', cents: all_products['la-seconde-peau'].price %}
+                  {% else %}{{ block.settings.price | escape }}{% endif %}
+                  {% endif %}
                   {% render 'icon', name: 'arrow-right' %}
                 </span>
               </a>
@@ -348,6 +361,11 @@
     text-decoration: none;
   }
 
+  .shop__pack-meta .trio-copy { padding-block: 1rem; max-width: 23rem; }
+  @media (max-width: 600px) {
+    .shop__pack { flex-direction: column; align-items: flex-start; gap: .3rem; padding-block: 1rem; }
+    .shop__pack-meta .trio-copy { padding-block: 0; }
+  }
   .shop__pack:hover {
     color: var(--color-accent-light);
   }
@@ -493,8 +511,8 @@
     { "type": "text", "id": "hint_nuit", "label": "Aide : nuit", "default": "La nuit : [votre repère issu des tests]." },
     { "type": "header", "content": "Packs" },
     { "type": "text", "id": "packs_eyebrow", "label": "Surtitre", "default": "Les packs" },
-    { "type": "text", "id": "packs_title", "label": "Titre", "default": "Un cycle entier," },
-    { "type": "text", "id": "packs_accent", "label": "Titre (italique)", "default": "sans y penser." },
+    { "type": "text", "id": "packs_title", "label": "Titre", "default": "Une pour essayer," },
+    { "type": "text", "id": "packs_accent", "label": "Titre (italique)", "default": "trois pour alterner." },
     { "type": "text", "id": "packs_note", "label": "Note", "default": "Le trio : une à porter, une au lavage, une de rechange." },
     { "type": "header", "content": "Aide" },
     { "type": "url", "id": "guide_link", "label": "Lien du guide des tailles" },

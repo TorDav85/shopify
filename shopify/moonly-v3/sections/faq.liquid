@@ -3,6 +3,7 @@
   a plus that turns into a cross, then a WhatsApp contact link.
 {% endcomment %}
 
+{% unless request.page_type == 'product' and product.tags contains 'complement' %}
 <section class="faq band full-width" id="faq">
   <div class="faq__grid">
     <h2 class="heading faq__title">
@@ -14,7 +15,7 @@
 
     <div class="faq__list">
       {%- for block in section.blocks -%}
-        <details class="faq__item {% if forloop.first %}rule-top--strong{% endif %} rule-top" {{ block.shopify_attributes }}>
+        <details {% if block.id == 'entretien' %}id="entretien"{% endif %}class="faq__item {% if forloop.first %}rule-top--strong{% endif %} rule-top" {{ block.shopify_attributes }}>
           <summary class="faq__question">
             {{ block.settings.question | escape }}
             {% render 'icon', name: 'plus', class: 'faq__plus' %}
@@ -23,8 +24,8 @@
         </details>
       {%- endfor -%}
 
-      {%- if section.settings.contact_label != blank -%}
-        <a class="faq__contact" href="{{ section.settings.contact_link | default: '#' }}">
+      {%- if section.settings.contact_label != blank and section.settings.contact_link != blank -%}
+        <a class="faq__contact" href="{{ section.settings.contact_link | escape }}">
           {% render 'icon', name: 'whatsapp' %}
           {{ section.settings.contact_label | escape }}
         </a>
@@ -32,6 +33,26 @@
     </div>
   </div>
 </section>
+{%- if section.blocks.size > 0 and template.suffix != 'apercu' -%}
+  {%- unless template.suffix contains 'demo' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | strip | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | strip | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+  {%- endunless -%}
+{%- endif -%}
+{% endunless %}
 
 {% stylesheet %}
   .faq__grid {

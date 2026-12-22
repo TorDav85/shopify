@@ -1,17 +1,35 @@
 {% comment %}
   The two ways to buy, side by side: one culotte, or the trio with its price
-  per culotte. Prices come from Theme settings › Offre et prix.
+  per culotte. Uses the two Shopify products.
 {% endcomment %}
 
+{% assign trio = all_products['le-trio-seconde-peau'] %}
+{% assign single = all_products['la-seconde-peau'] %}
+{%- liquid
+  assign single_url = nil
+  if single.id != blank
+    assign single_url = single.url
+  endif
+  assign lot_url = nil
+  if trio.id != blank
+    assign lot_url = trio.url
+  endif
+  assign preview = false
+  if request.design_mode or settings.demo_products or template.suffix == 'apercu'
+    assign preview = true
+    if single.id == blank
+      assign single_url = routes.root_url | append: '?view=demo-la-seconde-peau'
+    endif
+    if trio.id == blank
+      assign lot_url = routes.root_url | append: '?view=demo-le-trio-seconde-peau'
+    endif
+  endif
+-%}
 <section class="offer band band--surface full-width" id="offre">
   <div class="offer__grid">
     <div class="offer__media frame">
-      {% render 'media',
-        image: section.settings.image,
-        fallback: 'moonly-plumetis-noire.jpg',
-        alt: 'Culotte menstruelle noire à empiècements plumetis',
-        sizes: '(min-width: 990px) 40vw, 100vw'
-      %}
+      {% assign offer_photo = section.settings.image | default: trio.featured_image %}
+      {% render 'media', image: offer_photo, fallback: 'moonly-seconde-peau-plat.jpg', alt: 'La Seconde Peau noire du trio', sizes: '(min-width: 990px) 40vw, 100vw' %}
     </div>
 
     <div class="offer__body">
@@ -21,18 +39,28 @@
         {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
       </h2>
 
+      {% render 'rotation-guide' %}
       <div class="offer__cards">
-        <a class="offer__card" href="{{ section.settings.single_link | default: routes.all_products_collection_url }}">
-          <span class="mono muted">À l'unité</span>
-          <span class="offer__price serif"><small class="offer__from">dès</small> {{ settings.price_single }}</span>
-          <span class="offer__note muted">{{ section.settings.single_note | escape }}</span>
-        </a>
-        <a class="offer__card offer__card--best" href="{{ section.settings.trio_link | default: '/collections/trios' }}">
-          <span class="offer__badge mono">{{ settings.trio_saving }}</span>
-          <span class="mono">Le trio</span>
-          <span class="offer__price serif">{{ settings.price_trio }}</span>
-          <span class="offer__note">Soit {{ settings.price_trio_each }} la culotte. {{ section.settings.trio_note | escape }}</span>
-        </a>
+        {% if single_url != blank %}
+          <a class="offer__card" href="{{ section.settings.single_link | default: single_url }}">
+            <span class="mono muted">Seconde Peau · À l’unité</span>
+            <span class="offer__price serif">{% if single.id != blank %}{% render 'ovela-price', cents: single.price %}{% else %}{{ settings.price_single }}{% endif %}</span>
+            <span class="offer__note muted">{{ section.settings.single_note | escape }}</span>
+            <strong>{% if single.id == blank %}Aperçu{% elsif single.available %}Choisir ma taille{% else %}Épuisée{% endif %} →</strong>
+          </a>
+        {% else %}
+          <div class="offer__card"><span class="mono">La Seconde Peau</span><strong>Prochainement à l’unité</strong></div>
+        {% endif %}
+        {% if lot_url != blank %}
+          <a class="offer__card offer__card--best trio-copy" href="{{ section.settings.trio_link | default: lot_url }}">
+            <span class="mono">Trio Seconde Peau</span>
+            {% render 'trio-price', demo: preview %}
+            <span class="offer__note">{{ section.settings.trio_note | escape }}</span>
+            <strong>{% if trio.id == blank %}Aperçu{% elsif trio.available %}Choisir ma taille{% else %}Épuisé{% endif %} →</strong>
+          </a>
+        {% else %}
+          <div class="offer__card offer__card--best"><span class="mono">Trio Seconde Peau</span><strong>Prochainement en lot de trois</strong></div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -94,8 +122,10 @@
     border-color: var(--color-accent);
   }
 
+  @media (min-width: 750px) and (max-width: 1150px) { .offer__cards { grid-template-columns: 1fr; } }
+
   .offer__price {
-    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+    font-size: clamp(2rem, 3vw, 2.75rem);
     line-height: 1;
     font-variant-numeric: lining-nums;
   }
@@ -114,6 +144,7 @@
     color: var(--color-on-accent-muted);
   }
 
+  .offer__card.trio-copy { overflow-wrap: anywhere; min-width: 0; }
   .offer__badge {
     position: absolute;
     top: 1.25rem;
@@ -144,11 +175,11 @@
     { "type": "paragraph", "content": "Les prix se règlent dans Paramètres du thème › Offre et prix." },
     { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Prix simples, toute l'année" },
     { "type": "text", "id": "title", "label": "Titre", "default": "Une pour essayer," },
-    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "trois pour tout le cycle." },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "trois pour alterner." },
     { "type": "text", "id": "single_note", "label": "Texte sous le prix à l'unité", "default": "De 27,90 € à 32,40 € selon la coupe. Le bon moyen de trouver la vôtre." },
     { "type": "url", "id": "single_link", "label": "Lien de l'offre à l'unité" },
     { "type": "text", "id": "trio_note", "label": "Texte sous le prix du trio", "default": "Une à porter, une au lavage, une de rechange." },
-    { "type": "url", "id": "trio_link", "label": "Lien du trio", "info": "Vide : /collections/trios." },
+    { "type": "url", "id": "trio_link", "label": "Lien du trio", "info": "Vide : fiche du Trio Seconde Peau." },
     { "type": "image_picker", "id": "image", "label": "Image" }
   ],
   "presets": [{ "name": "Offre" }]

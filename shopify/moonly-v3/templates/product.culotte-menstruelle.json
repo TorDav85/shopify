@@ -40,13 +40,18 @@
           }
         }
       },
-      "block_order": ["composition", "lavage", "livraison", "retours"],
+      "block_order": [
+        "composition",
+        "lavage",
+        "livraison",
+        "retours"
+      ],
       "settings": {
         "sales_open": false,
         "show_quantity": false,
         "show_dynamic_checkout": false,
-        "eyebrow": "Flux [niveau] · Taille haute",
-        "reassurance": "[Délai]\n[Retours]\nSécurisé",
+        "eyebrow": "OVELA Underwear",
+        "reassurance": "Paiement sécurisé",
         "size_guide_option": "Taille",
         "size_guide_heading": "Guide des tailles"
       }
@@ -56,5 +61,8 @@
       "settings": {}
     }
   },
-  "order": ["main", "recommendations"]
+  "order": [
+    "main",
+    "recommendations"
+  ]
 }

@@ -1,6 +1,8 @@
 {% doc %}
   Outputs, as a comma-separated list, the theme photos of a Moonly model:
   used by the product page while the product has no photo of its own.
+  Only on the local preview templates (?view=demo-… and ?view=apercu): on the
+  real store it outputs nothing and the page shows the OVELA logo instead.
 
   @param {string} handle - Product handle, for example 'la-plumetis'
 
@@ -8,17 +10,25 @@
   {% capture photos %}{% render 'product-photos', handle: product.handle %}{% endcapture %}
 {% enddoc %}
 
+{%- if template.suffix contains 'demo' or template.suffix contains 'apercu' -%}
 {%- case handle -%}
   {%- when 'la-plumetis' -%}
     moonly-plumetis-noire.jpg,moonly-plumetis-bordeaux.jpg
   {%- when 'la-taille-haute-dentelle' -%}
-    moonly-dentelle-taille-haute.jpg,moonly-dentelle-asymetrique.jpg
+    moonly-dentelle-taille-haute.jpg
   {%- when 'l-asymetrique' -%}
-    moonly-dentelle-asymetrique.jpg,moonly-dentelle-taille-haute.jpg
+    moonly-dentelle-asymetrique.jpg
   {%- when 'la-seconde-peau' -%}
     moonly-seconde-peau.jpg,moonly-seconde-peau-plat.jpg
   {%- when 'le-trio-seconde-peau' -%}
     moonly-seconde-peau-plat.jpg,moonly-seconde-peau.jpg
+  {%- when 'la-bouillotte-ovela' -%}
+    ovela-bouillotte.jpg
+  {%- when 'le-maillot-menstruel-1-piece' -%}
+    ovela-maillot-1-piece.jpg
+  {%- when 'le-maillot-menstruel-2-pieces' -%}
+    ovela-maillot-2-pieces.jpg
   {%- else -%}
     moonly-classique-noire.jpg,moonly-classique-bordeaux.jpg
 {%- endcase -%}
+{%- endif -%}

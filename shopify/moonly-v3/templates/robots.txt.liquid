@@ -1,0 +1,16 @@
+{%- comment -%} Robots OVELA : règles Shopify par défaut + blocage des vues d'aperçu. {%- endcomment -%}
+{% for group in robots.default_groups %}
+  {{- group.user_agent }}
+  {%- for rule in group.rules %}
+    {{ rule }}
+  {%- endfor %}
+  {%- if group.user_agent.value == '*' %}
+    {{ 'Disallow: /*?view=demo*' }}
+    {{ 'Disallow: /*&view=demo*' }}
+    {{ 'Disallow: /*?view=apercu*' }}
+    {{ 'Disallow: /*&view=apercu*' }}
+  {%- endif %}
+  {%- if group.sitemap != blank %}
+    {{ group.sitemap }}
+  {%- endif %}
+{% endfor %}

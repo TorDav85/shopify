@@ -46,24 +46,7 @@
         "id": "free_shipping_threshold",
         "label": "Seuil de livraison offerte (€)",
         "info": "Affiche la barre « Plus que X € pour la livraison offerte ». 0 la masque.",
-        "default": 60
-      },
-      {
-        "type": "inline_richtext",
-        "id": "cart_tip",
-        "label": "Conseil dans le panier",
-        "default": "Passez au <em>trio</em> : une à porter, une au lavage, une de rechange."
-      },
-      {
-        "type": "text",
-        "id": "cart_tip_link_label",
-        "label": "Texte du lien du conseil",
-        "default": "Voir le trio · 64,90 €"
-      },
-      {
-        "type": "url",
-        "id": "cart_tip_link",
-        "label": "Lien du conseil"
+        "default": 0
       }
     ]
   },
@@ -147,18 +130,11 @@
         "default": "21,63 €"
       },
       {
-        "type": "text",
-        "id": "trio_saving",
-        "label": "Économie du trio",
-        "default": "−28 %",
-        "info": "Affiché sur l'accueil. Sur chaque fiche produit, la remise est calculée avec le prix du produit."
-      },
-      {
         "type": "checkbox",
         "id": "demo_products",
         "label": "Montrer les modèles de démonstration",
         "info": "Quand une collection est vide ou non choisie, affiche les 8 modèles du design avec leurs photos. À décocher avant d'ouvrir les ventes.",
-        "default": true
+        "default": false
       }
     ]
   },

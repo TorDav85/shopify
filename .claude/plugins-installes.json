@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "plugins": {
+    "ralph-loop@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\nicov\\.claude\\plugins\\cache\\claude-plugins-official\\ralph-loop\\1.0.1",
+        "version": "1.0.1",
+        "installedAt": "2026-01-27T19:56:11.024Z",
+        "lastUpdated": "2026-10-29T23:48:29.244Z",
+        "gitCommitSha": "e30768372b4150ca1bc0839d93283e8edc30d60d"
+      }
+    ],
+    "liquid-skills@liquid-skills": [
+      {
+        "scope": "user",
+        "installPath": "C:\\Users\\nicov\\.claude\\plugins\\cache\\liquid-skills\\liquid-skills\\1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-12-15T19:09:01.001Z",
+        "lastUpdated": "2026-12-15T19:09:01.001Z",
+        "gitCommitSha": "ae3e4cc3f454923e388bbd841fd931f0c7bf5be4",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/liquid-skills"
+        }
+      }
+    ]
+  }
+}

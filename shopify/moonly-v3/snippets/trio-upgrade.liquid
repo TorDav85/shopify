@@ -1,0 +1,38 @@
+{% doc %}
+  Offer one compatible lot for an undiscounted Seconde Peau line.
+  @param {string} surface - cart or drawer
+{% enddoc %}
+{%- liquid
+  assign trio = all_products['le-trio-seconde-peau']
+  assign count = 0
+  for line in cart.items
+    if line.product.handle == 'le-trio-seconde-peau'
+      assign has_lot = true
+    elsif line.product.handle == 'la-seconde-peau'
+      assign count = count | plus: 1
+      assign source = line
+    endif
+  endfor
+-%}
+{% if count == 1 and has_lot != true and cart.total_discount == 0 and source.quantity <= 3 and source.properties == blank and source.selling_plan_allocation == blank %}
+  {% for variant in trio.variants %}
+    {% assign separate = source.variant.price | times: 3 %}
+    {% if variant.available and variant.title == source.variant.title and variant.price < separate %}
+      <div class="{{ surface }}__tip trio-copy">
+        <span class="mono eyebrow">Trio Seconde Peau · {{ variant.title | escape }}</span>
+        {% if source.quantity == 3 %}
+          <p class="serif">Même coupe, même taille. Économisez {% assign shown_cents = source.final_line_price | minus: variant.price %}{% render 'ovela-price', cents: shown_cents %}.</p>
+          <p>Vos trois culottes séparées coûtent {% render 'ovela-price', cents: source.final_line_price %}. Le trio revient à {% render 'ovela-price', cents: variant.price %}, hors livraison.</p>
+        {% elsif variant.price > source.final_line_price %}
+          <p class="serif">Passez à trois pour {% assign shown_cents = variant.price | minus: source.final_line_price %}{% render 'ovela-price', cents: shown_cents %} de plus</p>
+          <p>Une à porter, une au lavage, une de rechange. Le lot remplace votre sélection de {{ source.quantity }} pour un total de {% render 'ovela-price', cents: variant.price %}, hors livraison.</p>
+        {% else %}
+          {% continue %}
+        {% endif %}
+        <button type="button" class="btn btn--outline" data-upgrade="{{ variant.id }}" data-source="{{ source.key | escape }}" data-count="{{ source.quantity }}" data-total="{{ cart.total_price }}" data-cart="{{ routes.cart_url }}">Remplacer par le trio</button>
+        <span role="alert"></span>
+      </div>
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}

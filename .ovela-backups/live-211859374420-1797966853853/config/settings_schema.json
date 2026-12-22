@@ -1,0 +1,186 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "OVELA",
+    "theme_version": "0.4.0",
+    "theme_author": "OVELA Underwear",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "t:general.layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "max_page_width",
+        "label": "t:labels.page_width",
+        "options": [
+          {
+            "value": "80rem",
+            "label": "t:options.page_width.narrow"
+          },
+          {
+            "value": "90rem",
+            "label": "t:options.page_width.wide"
+          }
+        ],
+        "default": "80rem"
+      },
+      {
+        "type": "range",
+        "id": "min_page_margin",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.page_margin",
+        "default": 24
+      }
+    ]
+  },
+  {
+    "name": "t:general.cart",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Seuil de livraison offerte (€)",
+        "info": "Affiche la barre « Plus que X € pour la livraison offerte ». 0 la masque.",
+        "default": 60
+      },
+      {
+        "type": "inline_richtext",
+        "id": "cart_tip",
+        "label": "Conseil dans le panier",
+        "default": "Passez au <em>trio</em> : une à porter, une au lavage, une de rechange."
+      },
+      {
+        "type": "text",
+        "id": "cart_tip_link_label",
+        "label": "Texte du lien du conseil",
+        "default": "Voir le trio · 64,90 €"
+      },
+      {
+        "type": "url",
+        "id": "cart_tip_link",
+        "label": "Lien du conseil"
+      }
+    ]
+  },
+  {
+    "name": "t:general.colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "background_color",
+        "default": "#F7F1E8",
+        "label": "t:labels.background"
+      },
+      {
+        "type": "color",
+        "id": "foreground_color",
+        "default": "#2D1728",
+        "label": "t:labels.foreground"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#2D1728",
+        "label": "t:labels.accent"
+      },
+      {
+        "type": "color",
+        "id": "accent_light_color",
+        "default": "#DCC0CB",
+        "label": "t:labels.accent_light"
+      },
+      {
+        "type": "color",
+        "id": "muted_color",
+        "default": "#6A5563",
+        "label": "t:labels.muted"
+      },
+      {
+        "type": "color",
+        "id": "line_color",
+        "default": "#E4D9C9",
+        "label": "t:labels.line"
+      },
+      {
+        "type": "color",
+        "id": "surface_color",
+        "default": "#EFE6D8",
+        "label": "t:labels.surface"
+      },
+      {
+        "type": "color",
+        "id": "placeholder_color",
+        "default": "#EAE0D0",
+        "label": "t:labels.placeholder"
+      }
+    ]
+  },
+  {
+    "name": "Offre et prix",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Prix affichés dans les sections Offre et Nos culottes. Les vrais prix de la fiche produit et du panier viennent des produits Shopify."
+      },
+      {
+        "type": "text",
+        "id": "price_single",
+        "label": "Prix d'entrée (la culotte la moins chère)",
+        "default": "27,90 €",
+        "info": "Affiché « dès … » sur l'accueil. Le prix de chaque culotte vient du produit Shopify."
+      },
+      {
+        "type": "text",
+        "id": "price_trio",
+        "label": "Prix du trio",
+        "default": "64,90 €"
+      },
+      {
+        "type": "text",
+        "id": "price_trio_each",
+        "label": "Prix par culotte dans le trio",
+        "default": "21,63 €"
+      },
+      {
+        "type": "text",
+        "id": "trio_saving",
+        "label": "Économie du trio",
+        "default": "−28 %",
+        "info": "Affiché sur l'accueil. Sur chaque fiche produit, la remise est calculée avec le prix du produit."
+      },
+      {
+        "type": "checkbox",
+        "id": "demo_products",
+        "label": "Montrer les modèles de démonstration",
+        "info": "Quand une collection est vide ou non choisie, affiche les 8 modèles du design avec leurs photos. À décocher avant d'ouvrir les ventes.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Produits complémentaires",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Bouillotte, maillots de bain… Proposés dans la section « Pour compléter », sur les fiches produit et dans le panier."
+      },
+      {
+        "type": "product_list",
+        "id": "upsell_products",
+        "label": "Produits complémentaires",
+        "limit": 6
+      },
+      {
+        "type": "checkbox",
+        "id": "upsell_in_cart",
+        "label": "Les proposer dans le panier",
+        "default": true
+      }
+    ]
+  }
+]

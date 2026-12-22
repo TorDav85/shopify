@@ -62,3 +62,50 @@
     event.target.querySelectorAll(selector).forEach((element) => element.classList.add('is-revealed'));
   });
 })();
+
+// Send the replacement together, keeping other cart lines intact.
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-upgrade]');
+  if (!button || button.disabled) return;
+  const { source, upgrade, count, total, cart } = button.dataset;
+  const error = button.nextElementSibling;
+  const root = window.Shopify?.routes?.root || '/';
+  button.disabled = true;
+  error.textContent = '';
+  try {
+    const current = await fetch(root + 'cart.js', { cache: 'no-store' }).then(r => r.json());
+    const line = current.items.find(item => item.key === source);
+    if (line?.quantity !== Number(count) || current.total_price !== Number(total) ||
+        current.total_discount || current.items.some(item => item.handle === 'le-trio-seconde-peau')) {
+      window.location.assign(cart);
+      return;
+    }
+    const response = await fetch(root + 'cart/update.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ updates: { [source]: 0, [upgrade]: 1 } })
+    });
+    const data = await response.json();
+    if (!response.ok || data.status || !data.items?.some(item => String(item.variant_id) === upgrade && item.quantity === 1) ||
+        data.items.some(item => item.key === source)) throw new Error();
+    window.location.assign(cart);
+  } catch {
+    error.textContent = 'Impossible de confirmer le changement. Actualisez le panier avant de réessayer.';
+    button.disabled = false;
+  }
+});
+
+document.addEventListener('change', event => {
+  const box = event.target.closest('.rotation');
+  if (!box) return;
+  const total = Number(box.querySelector('[data-before]').value) + Number(box.querySelector('[data-drying]').value);
+  box.querySelector('output').textContent = total === 1 ? 'Une culotte suffit pour ce rythme.' :
+    'Prévoyez ' + total + ' culottes pour ce rythme.' + (total === 3 ? ' Le trio réunit trois pièces identiques.' : '');
+});
+
+function revealCare() {
+  const care = document.getElementById('entretien');
+  if (care && location.hash === '#entretien') care.open = true;
+}
+window.addEventListener('hashchange', revealCare);
+revealCare();

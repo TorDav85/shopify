@@ -1,0 +1,187 @@
+{% comment %}
+  Sales story under the product: a large photo and three reasons to choose
+  it. Each OVELA model has its own story (snippets/product-marketing.liquid);
+  other products use the block whose category matches their type
+  (Essentielles, Plumetis, Dentelle, Sans couture, Trios).
+{% endcomment %}
+
+{%- liquid
+  assign p_handle = product.handle
+  assign type_handle = product.type | handle
+  if product == blank
+    assign p_handle = section.settings.demo_handle
+    assign type_handle = section.settings.demo_category | handle
+  endif
+
+  capture mk_raw
+    render 'product-marketing', handle: p_handle
+  endcapture
+  assign mk = mk_raw | strip | split: '~'
+
+  assign story = nil
+  for block in section.blocks
+    assign block_handle = block.settings.category | handle
+    if block_handle == type_handle
+      assign story = block
+      break
+    endif
+  endfor
+  if story == nil and request.design_mode
+    assign story = section.blocks.first
+  endif
+
+  assign has_story = false
+  if mk[4] != blank
+    assign has_story = true
+    assign s_eyebrow = mk[3]
+    assign s_title = mk[4]
+    assign s_accent = mk[5]
+    assign s_text = mk[6] | prepend: '<p>' | append: '</p>'
+    assign s_points = mk[7] | split: '^'
+    assign s_fallback = mk[8]
+    assign s_image = nil
+  elsif story
+    assign has_story = true
+    assign s_eyebrow = story.settings.category
+    assign s_title = story.settings.title
+    assign s_accent = story.settings.title_accent
+    assign s_text = story.settings.text
+    assign s_fallback = story.settings.fallback
+    assign s_image = story.settings.image
+    capture s_points_raw
+      for n in (1..3)
+        assign key_title = 'point_' | append: n | append: '_title'
+        assign key_text = 'point_' | append: n | append: '_text'
+        if story.settings[key_title] != blank
+          echo story.settings[key_title] | append: '|' | append: story.settings[key_text] | append: '^'
+        endif
+      endfor
+    endcapture
+    assign s_points = s_points_raw | split: '^'
+  endif
+
+  if s_image == blank and product.images.size > 1
+    assign s_image = product.images[1]
+  endif
+-%}
+
+{%- if has_story -%}
+  <section class="story band full-width" {{ story.shopify_attributes }}>
+    <div class="story__grid">
+      <div class="story__media frame">
+        {% render 'media',
+          image: s_image,
+          fallback: s_fallback,
+          alt: s_eyebrow,
+          sizes: '(min-width: 990px) 45vw, 100vw'
+        %}
+      </div>
+
+      <div class="story__body">
+        <p class="mono eyebrow">{{ s_eyebrow | escape }}</p>
+        <h2 class="heading">
+          {{ s_title | escape }}
+          {%- if s_accent != blank %} <em>{{ s_accent | escape }}</em>{% endif -%}
+        </h2>
+        {%- if s_text != blank -%}
+          <div class="story__intro muted">{{ s_text }}</div>
+        {%- endif -%}
+
+        <ul class="story__points" role="list">
+          {%- for point in s_points -%}
+            {%- assign point_parts = point | split: '|' -%}
+            {%- if point_parts[0] != blank -%}
+              <li class="story__point">
+                <h3 class="story__point-title serif">{{ point_parts[0] | escape }}</h3>
+                {%- if point_parts[1] != blank -%}
+                  <p class="muted">{{ point_parts[1] | escape }}</p>
+                {%- endif -%}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .story__media {
+    --ratio: 4 / 5;
+  }
+
+  .story__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .story__intro {
+    max-width: 34rem;
+    font-size: 1.125rem;
+  }
+
+  .story__points {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1rem;
+  }
+
+  .story__point {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .story__point-title {
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  @media (max-width: 749px) {
+    .story__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Argumentaire produit",
+  "settings": [
+    { "type": "paragraph", "content": "Un bloc par catégorie. La fiche affiche le bloc dont la catégorie est égale au type du produit." },
+    { "type": "text", "id": "demo_handle", "label": "Produit des pages d'aperçu", "info": "Identifiant du produit, utilisé seulement quand il n'y a pas de vrai produit." },
+    { "type": "text", "id": "demo_category", "label": "Catégorie des pages d'aperçu", "info": "Utilisée seulement quand il n'y a pas de vrai produit." }
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "Argumentaire",
+      "settings": [
+        { "type": "text", "id": "category", "label": "Catégorie (type du produit)", "default": "Essentielles" },
+        { "type": "text", "id": "title", "label": "Titre", "default": "Celle qu'on met" },
+        { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "sans y penser." },
+        { "type": "richtext", "id": "text", "label": "Introduction" },
+        { "type": "text", "id": "point_1_title", "label": "Argument 1" },
+        { "type": "text", "id": "point_1_text", "label": "Argument 1 : détail" },
+        { "type": "text", "id": "point_2_title", "label": "Argument 2" },
+        { "type": "text", "id": "point_2_text", "label": "Argument 2 : détail" },
+        { "type": "text", "id": "point_3_title", "label": "Argument 3" },
+        { "type": "text", "id": "point_3_text", "label": "Argument 3 : détail" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Vide : 2e photo du produit, sinon photo du thème." },
+        { "type": "text", "id": "fallback", "label": "Photo du thème", "default": "moonly-classique-noire.jpg" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Argumentaire produit", "blocks": [{ "type": "story" }] }]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+{% doc %}
+  Estimate the number of pieces in a wash cycle.
+{% enddoc %}
+<div class="rotation" id="rotation">
+  <h3 class="serif">Combien de culottes entre deux lessives ?</h3>
+  <div class="rotation__fields">
+    <label>Avant la lessive
+      <select aria-label="Culottes utilisées avant la lessive" data-before>
+        {% for i in (1..10) %}<option value="{{ i }}"{% if i == 2 %} selected{% endif %}>{{ i }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Pendant le séchage
+      <select aria-label="Culottes utilisées pendant le séchage" data-drying>
+        {% for i in (0..10) %}<option value="{{ i }}"{% if i == 1 %} selected{% endif %}>{{ i }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <output aria-live="polite">Prévoyez 3 culottes pour ce rythme.</output>
+</div>
+{% stylesheet %}
+  .rotation { scroll-margin-top: 7rem; border-block: 1px solid var(--color-line); padding-block: 1rem; }
+  .rotation h3 { font-size: 1.4rem; line-height: 1.25; }
+  .rotation__fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-block: .9rem; }
+  .rotation label { display: flex; flex-direction: column; justify-content: space-between; gap: .4rem; font-size: .9rem; }
+  .rotation select { color: inherit; background: var(--color-background); border: 1px solid var(--color-line); padding: .65rem; font-size: 1rem; }
+  .rotation output { font-weight: 600; }
+{% endstylesheet %}

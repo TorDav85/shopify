@@ -23,7 +23,7 @@
     {%- if page.handle contains 'contact' or section.settings.show_contact -%}
       {%- form 'contact', class: 'content-page__form' -%}
         {%- if form.posted_successfully? -%}
-          <p class="serif content-page__success" role="status">Merci, votre message est bien parti. Réponse sous [délai].</p>
+          <p class="serif content-page__success" role="status">Merci, votre message est bien parti. Nous vous répondons au plus vite par e-mail.</p>
         {%- else -%}
           {%- if form.errors -%}
             <div class="form-error" role="alert">{{ form.errors | default_errors }}</div>

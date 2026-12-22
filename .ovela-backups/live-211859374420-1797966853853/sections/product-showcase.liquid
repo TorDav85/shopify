@@ -1,0 +1,64 @@
+{% comment %}
+  Product grid for the home page: the products of the chosen collection, or
+  the eight demonstration models while the shop has none (Theme settings ›
+  Offre et prix › Montrer les modèles de démonstration).
+{% endcomment %}
+
+{%- assign c = section.settings.collection -%}
+
+<section class="showcase band full-width">
+  <div class="showcase__head">
+    <div>
+      <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="heading">
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+    </div>
+    <a class="btn btn--outline" href="{% if c != blank %}{{ c.url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}">
+      Tout voir
+      {% render 'icon', name: 'arrow-right' %}
+    </a>
+  </div>
+
+  <ul class="pgrid" role="list">
+    {%- if c != blank and c.products_count > 0 -%}
+      {%- for product in c.products limit: section.settings.limit -%}
+        {% render 'card', product: product %}
+      {%- endfor -%}
+    {%- elsif settings.demo_products or request.design_mode -%}
+      {% render 'demo-products', limit: section.settings.limit %}
+    {%- endif -%}
+  </ul>
+</section>
+
+{% stylesheet %}
+  .showcase__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .showcase__head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Nos culottes",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "La collection" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Toutes" },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "nos culottes." },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "limit", "label": "Nombre de produits", "min": 2, "max": 12, "step": 1, "default": 8 }
+  ],
+  "presets": [{ "name": "Nos culottes" }]
+}
+{% endschema %}

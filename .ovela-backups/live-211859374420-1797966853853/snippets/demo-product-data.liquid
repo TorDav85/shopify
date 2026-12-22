@@ -1,0 +1,26 @@
+{% doc %}
+  Outputs the data of a Moonly demonstration model as one string, fields
+  separated by "~": title ~ type ~ price in cents ~ colours (separated by "|") ~
+  description (HTML). Used by the product page preview while the product does
+  not exist in Shopify yet.
+
+  @param {string} handle - Model handle, for example 'la-plumetis'
+
+  @example
+  {% capture data %}{% render 'demo-product-data', handle: 'la-classique' %}{% endcapture %}
+{% enddoc %}
+
+{%- case handle -%}
+  {%- when 'la-plumetis' -%}
+    La Plumetis~Plumetis~3090~Noir|Bordeaux~<p>De la lingerie, même ces jours-là. La Plumetis garde la protection au centre et pose deux empiècements de tulle plumetis sur les hanches.</p><ul><li>Tulle plumetis transparent sur les hanches</li><li>Coupe échancrée qui allonge la jambe</li><li>En noir ou en bordeaux</li><li>Lavable et réutilisable</li></ul>
+  {%- when 'la-taille-haute-dentelle' -%}
+    La Taille Haute Dentelle~Dentelle~3190~Noir~<p>Une culotte taille haute avec une large ceinture de dentelle noire. Elle couvre le ventre et peut dépasser d’un jean ou d’un top court.</p><ul><li>Taille haute</li><li>Large ceinture en dentelle noire</li><li>Lavable et réutilisable</li></ul>
+  {%- when 'l-asymetrique' -%}
+    L’Asymétrique~Dentelle~3240~Noir~<p>La plus habillée de la collection : une dentelle noire posée en biais sur l’avant, sur une coupe taille haute.</p><ul><li>Dentelle noire posée en biais</li><li>Coupe taille haute</li><li>Lavable et réutilisable</li></ul>
+  {%- when 'la-seconde-peau' -%}
+    La Seconde Peau~Sans couture~2790~Noir~<p>La plus discrète de la collection. Bords coupés à vif, sans élastique apparent : rien ne marque sous un pantalon ajusté ou une robe près du corps.</p><ul><li>Bords coupés à vif, sans élastique apparent</li><li>Coupe échancrée</li><li>Lavable et réutilisable</li></ul>
+  {%- when 'le-trio-seconde-peau' -%}
+    Le Trio Seconde Peau~Trios~6490~Noir~<p>Trois Seconde Peau noires, dans la même taille : une à porter, une au lavage, une de rechange.</p><ul><li>3 culottes Seconde Peau noires</li><li>{{ settings.price_trio }} les trois, soit {{ settings.price_trio_each }} la culotte</li><li>Livrées ensemble</li></ul>
+  {%- else -%}
+    La Classique~Essentielles~2990~Noir|Bordeaux~<p>La culotte de tous les jours, en version menstruelle. Une coupe classique qui couvre bien sans remonter, et un petit nœud ton sur ton à la taille.</p><ul><li>Coupe classique, ni haute ni échancrée</li><li>Petit nœud ton sur ton à la taille</li><li>En noir ou en bordeaux</li><li>Lavable et réutilisable</li></ul>
+{%- endcase -%}

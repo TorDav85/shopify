@@ -35,6 +35,11 @@
     -%}
     {% render 'upsell-card', product: product, form_prefix: form_prefix, compact: compact %}
   {%- endfor -%}
+{%- elsif all_products['la-bouillotte-ovela'] != blank -%}
+  {% assign bottle = all_products['la-bouillotte-ovela'] %}
+  {% unless in_cart contains bottle.id or bottle.handle == exclude_handle or bottle.available == false %}
+    {% render 'upsell-card', product: bottle, form_prefix: form_prefix, compact: compact %}
+  {% endunless %}
 {%- elsif settings.demo_products or request.design_mode -%}
   {%- liquid
     assign names = 'La Bouillotte OVELA|Le Maillot menstruel 1 pièce|Le Maillot menstruel 2 pièces' | split: '|'

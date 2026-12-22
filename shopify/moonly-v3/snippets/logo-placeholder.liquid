@@ -1,0 +1,19 @@
+{% doc %}
+  Stands in for a missing photo: the OVELA logo, centred on the surface
+  colour. Fills a `.frame` (absolute) or takes a 4:5 box elsewhere.
+
+  @param {string} [alt] - What the missing photo shows; empty for a decorative one
+
+  @example
+  {% render 'logo-placeholder', alt: product.title %}
+{% enddoc %}
+
+<span
+  class="logo-ph"
+  {% if alt != blank %}
+    role="img" aria-label="{{ alt | escape }}"
+  {% else %}
+    aria-hidden="true"
+  {% endif %}
+  style="--wordmark-src: url('{{ 'ovela-logo.png' | asset_url }}');"
+></span>

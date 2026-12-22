@@ -1,0 +1,107 @@
+{% comment %}
+  "Pour compléter" upsell: the complementary products (hot water bottle,
+  swimsuits…) with a quick add button, to raise the average order. Products
+  come from Theme settings › Produits complémentaires; on a product page the
+  current product and the products already in the cart are left out.
+{% endcomment %}
+
+{%- liquid
+  assign exclude_handle = product.handle
+  if product == blank
+    assign exclude_handle = ''
+  endif
+-%}
+
+<section class="upsell band full-width" id="completer">
+  <div class="upsell__grid">
+    <div class="upsell__intro">
+      <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="heading">
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      {%- if section.settings.text != blank -%}
+        <p class="upsell__text muted">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ul class="upsell__list" role="list">
+      {% render 'upsell-list', form_prefix: section.id, limit: section.settings.limit, exclude_handle: exclude_handle %}
+    </ul>
+  </div>
+</section>
+
+{% stylesheet %}
+  .upsell__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .upsell__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    position: sticky;
+    top: 7rem;
+  }
+
+  .upsell__text {
+    max-width: 22rem;
+  }
+
+  .upsell__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 989px) {
+    .upsell__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .upsell__intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .upsell__list {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(var(--page-margin) * -1);
+      padding-inline: var(--page-margin);
+      scrollbar-width: none;
+    }
+
+    .upsell__list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .upsell__list > .ucard {
+      flex: 0 0 72%;
+      scroll-snap-align: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Pour compléter",
+  "settings": [
+    { "type": "paragraph", "content": "Les produits se choisissent dans Paramètres du thème › Produits complémentaires." },
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Pour compléter" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Tout pour vos règles," },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "même à la plage." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Une bouillotte pour les jours difficiles, un maillot de bain pour l'été. Ajoutez-les en un clic à votre commande." },
+    { "type": "range", "id": "limit", "label": "Nombre de produits", "min": 1, "max": 6, "step": 1, "default": 3 }
+  ],
+  "presets": [{ "name": "Pour compléter" }]
+}
+{% endschema %}

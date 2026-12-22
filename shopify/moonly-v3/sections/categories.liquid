@@ -20,13 +20,38 @@
         assign c = block.settings.collection
         assign cat_url = routes.collections_url | append: '/' | append: block.settings.handle
         if collections[block.settings.handle].id == blank
-          assign cat_url = routes.all_products_collection_url | append: '?view=demo-' | append: block.settings.handle
+          assign cat_url = routes.all_products_collection_url
+          if settings.demo_products or request.design_mode
+            assign cat_url = cat_url | append: '?view=demo-' | append: block.settings.handle
+          endif
         endif
         assign cat_title = block.settings.title
         if c != blank
           assign cat_url = c.url
           if cat_title == blank
             assign cat_title = c.title
+          endif
+        endif
+        assign model = block.settings.handle
+        case block.settings.handle
+          when 'essentielles'
+            assign model = 'la-classique'
+          when 'sans-couture'
+            assign model = 'la-seconde-peau'
+          when 'plumetis'
+            assign model = 'la-plumetis'
+          when 'dentelle'
+            assign model = 'la-taille-haute-dentelle'
+          when 'trios'
+            assign model = 'le-trio-seconde-peau'
+        endcase
+        if c == blank
+          if all_products[model].id != blank
+            assign cat_url = all_products[model].url
+          elsif settings.demo_products or request.design_mode or template.suffix == 'apercu'
+            assign cat_url = routes.root_url | append: '?view=demo-' | append: model
+          elsif collections[block.settings.handle].id == blank
+            assign cat_url = routes.root_url | append: '#faq'
           endif
         endif
         assign cat_image = block.settings.image

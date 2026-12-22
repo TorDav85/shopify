@@ -1,0 +1,245 @@
+{% comment %}
+  "Le secret : la capillarité inversée": explanation, three benefits and a
+  button back to the options of the product page (#choisir).
+
+  Optional parts stay hidden while empty: a test video or photo, a customer
+  review, and the laboratory results (one block per result).
+{% endcomment %}
+
+{%- liquid
+  assign type_handle = product.type | handle
+  assign points = section.blocks | where: 'type', 'point'
+  assign proofs = section.blocks | where: 'type', 'proof'
+  assign has_media = false
+  if section.settings.video != blank or section.settings.image != blank
+    assign has_media = true
+  endif
+-%}
+
+{%- unless type_handle == 'complement' or product.tags contains 'complement' -%}
+  <section class="capi band band--dark full-width">
+    <div class="capi__grid">
+      <div class="capi__intro">
+        <h2 class="heading">
+          {{ section.settings.title | escape }}
+          {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+        </h2>
+        {%- if section.settings.text != blank -%}
+          <div class="capi__text muted">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a class="btn capi__cta" href="#choisir">
+            {{ section.settings.button_label | escape }}
+            {% render 'icon', name: 'arrow-right' %}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="capi__body">
+        {%- if has_media -%}
+          <div class="capi__media frame">
+            {%- if section.settings.video != blank -%}
+              {{ section.settings.video | video_tag: controls: true, muted: true, loop: true, preload: 'none' }}
+            {%- else -%}
+              {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 45vw, 100vw' }}
+            {%- endif -%}
+            {%- if section.settings.media_label != blank -%}
+              <span class="capi__badge mono">{{ section.settings.media_label | escape }}</span>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <ul class="capi__points" role="list">
+          {%- for block in points -%}
+            <li class="capi__point" {{ block.shopify_attributes }}>
+              {% render 'icon', name: block.settings.icon, size: 24 %}
+              <span>{{ block.settings.text | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if section.settings.review_text != blank -%}
+          <figure class="capi__review">
+            <blockquote class="serif">{{ section.settings.review_text | escape }}</blockquote>
+            {%- if section.settings.review_author != blank -%}
+              <figcaption class="muted">{{ section.settings.review_author | escape }}</figcaption>
+            {%- endif -%}
+          </figure>
+        {%- endif -%}
+
+        {%- if proofs.size > 0 -%}
+          <div class="capi__proofs">
+            <h3 class="capi__proofs-title">
+              {% render 'icon', name: 'lock', size: 20 %}
+              {{ section.settings.proofs_title | escape }}
+            </h3>
+            <ul role="list">
+              {%- for block in proofs -%}
+                <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endunless -%}
+
+{% stylesheet %}
+  .capi__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .capi__intro,
+  .capi__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .capi__text {
+    max-width: 34rem;
+    font-size: 1.125rem;
+  }
+
+  .capi__cta {
+    align-self: flex-start;
+    border-color: var(--color-background);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .capi__cta:hover {
+    border-color: var(--color-accent-light);
+    background: var(--color-accent-light);
+    color: var(--color-foreground);
+  }
+
+  .capi :focus-visible {
+    outline-color: var(--color-accent-light);
+  }
+
+  .capi__media {
+    --ratio: 4 / 3;
+  }
+
+  .capi__media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .capi__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .capi__point {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 1.125rem;
+  }
+
+  .capi__point:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .capi__point .icon {
+    color: var(--color-accent-light);
+  }
+
+  .capi__review {
+    margin: 0;
+  }
+
+  .capi__review blockquote {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .capi__proofs {
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-photo);
+  }
+
+  .capi__proofs-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 749px) {
+    .capi__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .capi__cta {
+      align-self: stretch;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Capillarité inversée",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Le secret :" },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "la capillarité inversée" },
+    { "type": "richtext", "id": "text", "label": "Texte" },
+    { "type": "text", "id": "button_label", "label": "Bouton", "info": "Ramène au choix de la couleur, de la taille et du pack.", "default": "Choisir mon pack" },
+    { "type": "header", "content": "Test filmé" },
+    { "type": "video", "id": "video", "label": "Vidéo du test" },
+    { "type": "image_picker", "id": "image", "label": "Ou photo du test" },
+    { "type": "text", "id": "media_label", "label": "Étiquette", "default": "Test en temps réel" },
+    { "type": "header", "content": "Avis cliente" },
+    { "type": "textarea", "id": "review_text", "label": "Avis", "info": "Uniquement un avis réel, reçu d'une cliente. Vide : rien ne s'affiche." },
+    { "type": "text", "id": "review_author", "label": "Signature" },
+    { "type": "header", "content": "Résultats de laboratoire" },
+    { "type": "text", "id": "proofs_title", "label": "Titre", "info": "Affiché seulement s'il y a au moins un résultat visible.", "default": "Testée et validée en laboratoire" }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Atout",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icône", "default": "drop",
+          "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "lock", "label": "Cadenas" }, { "value": "return", "label": "Retour" }, { "value": "ruler", "label": "Mètre" }]
+        },
+        { "type": "text", "id": "text", "label": "Texte", "default": "Aucune sensation de « mouillé »" }
+      ]
+    },
+    {
+      "type": "proof",
+      "name": "Résultat de laboratoire",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Résultat", "info": "À afficher seulement avec le rapport de test en main." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Capillarité inversée", "blocks": [{ "type": "point" }] }]
+}
+{% endschema %}

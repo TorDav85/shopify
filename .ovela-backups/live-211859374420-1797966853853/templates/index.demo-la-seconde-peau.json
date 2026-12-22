@@ -1,0 +1,262 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "composition": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Composition",
+            "content": "<p>[Composition de chaque couche en %, comme sur l'étiquette]</p>",
+            "open": true
+          }
+        },
+        "lavage": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Lavage et entretien",
+            "content": "<p>Rincez-la à l'eau froide, puis [vos consignes de lavage].</p>",
+            "open": false
+          }
+        },
+        "livraison": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Livraison",
+            "content": "<p>[Vos modes et tarifs de livraison]</p>",
+            "open": false
+          }
+        },
+        "retours": {
+          "type": "product-accordion",
+          "settings": {
+            "heading": "Retours",
+            "content": "<p>[Vos conditions de retour, adaptées à l'hygiène]</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "composition",
+        "lavage",
+        "livraison",
+        "retours"
+      ],
+      "settings": {
+        "demo_handle": "la-seconde-peau"
+      }
+    },
+    "story": {
+      "type": "product-story",
+      "blocks": {
+        "essentielles": {
+          "type": "story",
+          "settings": {
+            "category": "Essentielles",
+            "title": "Celle qu’on met",
+            "title_accent": "sans y penser.",
+            "text": "<p>La coupe que vous portez déjà tous les jours, en version menstruelle. Rien à apprendre, rien à ajuster.</p>",
+            "point_1_title": "Une coupe classique",
+            "point_1_text": "Ni trop haute ni trop échancrée : elle couvre bien et se fait oublier sous tous les vêtements.",
+            "point_2_title": "Un détail discret",
+            "point_2_text": "Un petit nœud ton sur ton à la taille, pour que ça reste de la lingerie.",
+            "point_3_title": "Noir ou bordeaux",
+            "point_3_text": "Deux couleurs foncées, qui se lavent et se portent cycle après cycle.",
+            "fallback": "moonly-classique-bordeaux.jpg"
+          }
+        },
+        "plumetis": {
+          "type": "story",
+          "settings": {
+            "category": "Plumetis",
+            "title": "De la lingerie,",
+            "title_accent": "même ces jours-là.",
+            "text": "<p>Les règles ne sont pas une raison de porter une culotte triste. La Plumetis garde la protection au centre et met la transparence sur les côtés.</p>",
+            "point_1_title": "Tulle plumetis sur les hanches",
+            "point_1_text": "Deux empiècements légers et transparents, semés de petits pois.",
+            "point_2_title": "Une coupe échancrée",
+            "point_2_text": "Elle dégage les hanches et allonge la jambe.",
+            "point_3_title": "Noir ou bordeaux",
+            "point_3_text": "Le noir pour tous les jours, le bordeaux pour changer.",
+            "fallback": "moonly-plumetis-noire.jpg"
+          }
+        },
+        "dentelle": {
+          "type": "story",
+          "settings": {
+            "category": "Dentelle",
+            "title": "La dentelle,",
+            "title_accent": "au premier jour aussi.",
+            "text": "<p>Deux coupes taille haute, chacune avec sa dentelle noire. On peut la laisser dépasser d’un jean ou d’un top court.</p>",
+            "point_1_title": "Taille haute",
+            "point_1_text": "Elle couvre le ventre, pour celles qui préfèrent une culotte qui monte.",
+            "point_2_title": "Dentelle noire",
+            "point_2_text": "En ceinture sur La Taille Haute Dentelle, posée en biais sur L’Asymétrique.",
+            "point_3_title": "Lavable et réutilisable",
+            "point_3_text": "Rincée à l’eau froide, lavée, puis reportée au cycle suivant.",
+            "fallback": "moonly-dentelle-asymetrique.jpg"
+          }
+        },
+        "sans-couture": {
+          "type": "story",
+          "settings": {
+            "category": "Sans couture",
+            "title": "Invisible",
+            "title_accent": "sous les vêtements.",
+            "text": "<p>La plus discrète de la collection : bords coupés à vif, rien qui marque sous un pantalon ajusté ou une robe près du corps.</p>",
+            "point_1_title": "Bords coupés à vif",
+            "point_1_text": "Pas d’élastique apparent à la taille ni aux cuisses.",
+            "point_2_title": "Une coupe échancrée",
+            "point_2_text": "Elle suit la ligne de l’aine et disparaît sous les vêtements.",
+            "point_3_title": "Noire, toute simple",
+            "point_3_text": "La base à avoir en plusieurs exemplaires.",
+            "fallback": "moonly-seconde-peau-plat.jpg"
+          }
+        },
+        "trios": {
+          "type": "story",
+          "settings": {
+            "category": "Trios",
+            "title": "Trois culottes,",
+            "title_accent": "tout le cycle couvert.",
+            "text": "<p>Une à porter, une au lavage, une de rechange : avec trois culottes, il y en a toujours une propre.</p>",
+            "point_1_title": "21,63 € la culotte",
+            "point_1_text": "64,90 € les trois, au lieu de 89,70 € à l’unité.",
+            "point_2_title": "Le même modèle en trois exemplaires",
+            "point_2_text": "Trois Seconde Peau noires, dans la même taille.",
+            "point_3_title": "Une seule commande",
+            "point_3_text": "Les trois arrivent ensemble, prêtes pour votre prochain cycle.",
+            "fallback": "moonly-seconde-peau.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "essentielles",
+        "plumetis",
+        "dentelle",
+        "sans-couture",
+        "trios"
+      ],
+      "settings": {
+        "demo_handle": "la-seconde-peau",
+        "demo_category": "Sans couture"
+      }
+    },
+    "layers": {
+      "type": "layers",
+      "blocks": {
+        "l1": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche en contact",
+            "text": "[Matière et rôle]"
+          }
+        },
+        "l2": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche absorbante",
+            "text": "[Matière et rôle]"
+          }
+        },
+        "l3": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche anti-fuites",
+            "text": "[Matière et rôle]"
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "l2",
+        "l3"
+      ],
+      "settings": {
+        "number": ""
+      }
+    },
+    "cross": {
+      "type": "product-showcase",
+      "settings": {
+        "eyebrow": "Pour compléter",
+        "title": "À glisser dans",
+        "title_accent": "votre panier",
+        "limit": 4
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "Combien de temps peut-on la porter ?",
+            "answer": "<p>[Selon vos tests et la notice]</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Comment la laver ?",
+            "answer": "<p>Rinçage à l'eau froide, puis [vos consignes de lavage].</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle taille choisir ?",
+            "answer": "<p>Mesurez votre tour de taille et de hanches, puis reportez-vous au guide des tailles.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je la retourner ?",
+            "answer": "<p>Pour des raisons d'hygiène : [vos conditions, par exemple produit non porté et sous emballage scellé].</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {
+        "number": "",
+        "title": "Vos questions"
+      }
+    },
+    "referral": {
+      "type": "referral",
+      "settings": {}
+    },
+    "upsell": {
+      "type": "upsell",
+      "settings": {
+        "eyebrow": "Souvent ajoutés",
+        "title": "Pour compléter",
+        "title_accent": "votre commande."
+      }
+    }
+  },
+  "order": [
+    "main",
+    "upsell",
+    "story",
+    "layers",
+    "cross",
+    "referral",
+    "faq"
+  ]
+}

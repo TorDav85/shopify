@@ -48,9 +48,9 @@
 
     <div class="mp__price">
       <s class="mp__compare" data-compare-price {% unless has_compare %}hidden{% endunless %}>
-        {%- if has_compare -%}{{ current_variant.compare_at_price | money }}{%- endif -%}
+        {%- if has_compare -%}{% render 'ovela-price', cents: current_variant.compare_at_price %}{%- endif -%}
       </s>
-      <span class="mp__price-current" data-price>{{ current_variant.price | money }}</span>
+      <span class="mp__price-current" data-price>{% render 'ovela-price', cents: current_variant.price %}</span>
       {%- if shop.taxes_included -%}
         <span class="mp__tax">{{ 'products.menstrual.tax_included' | t }}</span>
       {%- endif -%}
@@ -58,9 +58,9 @@
 
     {%- if section.settings.show_trio_line -%}
       {%- assign type_handle = product.type | handle -%}
-      {%- if type_handle != 'trios' -%}
-        <a class="mp__trio" href="{{ section.settings.trio_link | default: '/collections/trios' }}">
-          Ou <strong>{{ settings.price_trio }} le trio</strong>, soit {{ settings.price_trio_each }} la culotte
+      {%- if product.handle == 'la-seconde-peau' and all_products['le-trio-seconde-peau'] != blank -%}
+        <a class="mp__trio" href="{{ section.settings.trio_link | default: all_products['le-trio-seconde-peau'].url }}">
+          {% render 'trio-price' %}
           {% render 'icon', name: 'arrow-right', size: 14 %}
         </a>
       {%- endif -%}

@@ -14,9 +14,9 @@
     "footer": {
       "type": "footer",
       "blocks": {
-        "shop": { "type": "menu", "settings": { "heading": "Boutique", "menu": "" } },
-        "help": { "type": "menu", "settings": { "heading": "Aide", "menu": "" } },
-        "legal": { "type": "menu", "settings": { "heading": "Légal", "menu": "" } }
+        "shop": { "type": "menu", "settings": { "heading": "Boutique", "menu": "footer" } },
+        "help": { "type": "menu", "settings": { "heading": "Aide", "menu": "footer-aide" } },
+        "legal": { "type": "menu", "settings": { "heading": "Légal", "menu": "footer-legal" } }
       },
       "block_order": ["shop", "help", "legal"],
       "settings": {

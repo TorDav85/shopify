@@ -33,7 +33,7 @@
         <div class="drawer__shipping">
           <p class="mono">
             {%- if remaining > 0 -%}
-              Plus que {{ remaining | money }} pour la livraison offerte
+              Plus que {% render 'ovela-price', cents: remaining %} pour la livraison offerte
             {%- else -%}
               La livraison est offerte
             {%- endif -%}
@@ -44,6 +44,7 @@
         </div>
       {%- endif -%}
 
+      <p class="form-error" data-drawer-error role="alert" hidden></p>
       <div class="drawer__body">
         {%- if cart.item_count > 0 -%}
           <ul class="drawer__items" role="list">
@@ -54,6 +55,7 @@
                 </a>
                 <div class="drawer__details">
                   <a class="drawer__name serif" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {% if item.product.handle == 'le-trio-seconde-peau' %}<span class="muted">1 lot = 3 culottes · {{ item.quantity | times: 3 }} au total</span>{% endif %}
                   {%- unless item.product.has_only_default_variant -%}
                     <span class="mono muted">{{ item.variant.title | escape }}</span>
                   {%- endunless -%}
@@ -79,27 +81,16 @@
                         {% render 'icon', name: 'plus', size: 16 %}
                       </button>
                     </div>
-                    <span class="drawer__price">{{ item.final_line_price | money }}</span>
+                    <span class="drawer__price">{% render 'ovela-price', cents: item.final_line_price %}</span>
                   </div>
                 </div>
               </li>
             {%- endfor -%}
           </ul>
 
-          {%- if settings.cart_tip != blank -%}
-            <div class="drawer__tip">
-              <span class="mono eyebrow">Conseil</span>
-              <p class="serif">{{ settings.cart_tip }}</p>
-              {%- if settings.cart_tip_link != blank -%}
-                <a href="{{ settings.cart_tip_link }}">
-                  {{- settings.cart_tip_link_label | default: 'Voir' | escape -}}
-                  {% render 'icon', name: 'arrow-right', size: 18 %}
-                </a>
-              {%- endif -%}
-            </div>
-          {%- endif -%}
+          {% render 'trio-upgrade', surface: 'drawer' %}
 
-          {%- if settings.upsell_in_cart -%}
+        {%- if settings.upsell_in_cart -%}
             {%- capture upsell_cards -%}{% render 'upsell-list', form_prefix: 'drawer', limit: 2, compact: true %}{%- endcapture -%}
             {%- if upsell_cards != blank -%}
               <div class="drawer__upsell">
@@ -124,7 +115,7 @@
           <div class="drawer__subtotal">
             <span class="mono">Sous-total</span>
             <span class="drawer__total serif">
-              {{ cart.total_price | money }}
+              {% render 'ovela-price', cents: cart.total_price %}
               {%- if cart.taxes_included %} <span class="mono muted">TTC</span>{% endif -%}
             </span>
           </div>
@@ -329,6 +320,7 @@
     font-weight: 500;
   }
 
+  [data-drawer-error]:not([hidden]) { padding: .8rem 1.25rem; }
   .drawer__footer {
     display: flex;
     flex-direction: column;
@@ -457,16 +449,23 @@
             error.textContent = data.description || data.message || 'Impossible d’ajouter ce produit.';
             return;
           }
+          if (!data.sections?.['cart-drawer']) {
+            window.location.assign((window.Shopify?.routes?.root || '/') + 'cart');
+            return;
+          }
           this.render(data.sections);
           this.open();
         } catch (e) {
-          form.submit();
+          error.textContent = 'Ajout non confirmé. Consultez votre panier avant de réessayer.';
         } finally {
           if (button) button.removeAttribute('aria-busy');
         }
       }
 
       async changeLine(key, quantity) {
+        if (this.getAttribute('aria-busy') === 'true') return;
+        const error = this.querySelector('[data-drawer-error]');
+        error.hidden = true;
         this.setAttribute('aria-busy', 'true');
         try {
           const response = await fetch((window.Shopify?.routes?.root || '/') + 'cart/change.js', {
@@ -475,7 +474,13 @@
             body: JSON.stringify({ id: key, quantity: Math.max(0, quantity), sections: ['cart-drawer'], sections_url: window.location.pathname })
           });
           const data = await response.json();
-          if (data.sections) this.render(data.sections);
+          if (!response.ok || data.status || !data.sections?.['cart-drawer']) {
+            throw new Error(data.description || 'Quantité indisponible. Vérifiez votre panier.');
+          }
+          this.render(data.sections);
+        } catch (reason) {
+          error.textContent = reason instanceof TypeError ? 'Modification non confirmée. Actualisez le panier.' : reason.message;
+          error.hidden = false;
         } finally {
           this.removeAttribute('aria-busy');
         }

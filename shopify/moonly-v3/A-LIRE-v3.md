@@ -1,3 +1,13 @@
+# Mise à jour OVELA · 22 décembre 2026
+
+Le lancement utilise le produit le-trio-seconde-peau à 64,90 € pour trois pièces noires de même taille. Une unité du lot contient trois pièces. Aucune remise automatique ×3 n’est nécessaire. Désactiver les anciennes promotions concurrentes dans l’administration si elles existent. Les variantes des deux références doivent partager les mêmes options Couleur et Taille, dans le même ordre. Configurer le stock du lot selon le stock réellement réservé ou lié aux composants.
+
+Le prix de vente vient des variantes Shopify. Le panier suggère le remplacement d’une, deux ou trois pièces identiques sans remise. Les produits du CSV restent en brouillon. L’accueil de démonstration est accessible à /?view=apercu. Les correspondances de stock et le pilote de réachat sont documentés dans ../OVELA-activation.md. La barre de port est désactivée tant que les tarifs de livraison ne sont pas confirmés. Les politiques publiées dans Shopify alimentent les liens. Le niveau de flux repose sur custom.absorption, entier de 1 à 4 à renseigner uniquement avec une donnée vérifiée.
+
+Les anciennes consignes ci-dessous restent historiques et sont remplacées par cette mise à jour pour les offres, le panier et les promesses techniques.
+
+---
+
 # OVELA Underwear : thème Shopify
 
 Le dossier s'appelle encore `moonly-v3` (l'aperçu local en dépend), mais le thème est **OVELA**.

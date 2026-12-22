@@ -1,0 +1,116 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "categories": {
+      "type": "categories",
+      "blocks": {
+        "c1": {
+          "type": "category",
+          "settings": {
+            "title": "Essentielles",
+            "handle": "essentielles",
+            "fallback": "moonly-classique-noire.jpg",
+            "text": "La coupe classique, en noir ou bordeaux."
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "title": "Plumetis",
+            "handle": "plumetis",
+            "fallback": "moonly-plumetis-bordeaux.jpg",
+            "text": "Des empiècements de tulle plumetis sur les hanches."
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "title": "Dentelle",
+            "handle": "dentelle",
+            "fallback": "moonly-dentelle-taille-haute.jpg",
+            "text": "Taille haute ou asymétrique, en dentelle noire."
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "title": "Sans couture",
+            "handle": "sans-couture",
+            "fallback": "moonly-seconde-peau.jpg",
+            "text": "Bords coupés à vif, invisible sous les vêtements."
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "title": "Trios",
+            "handle": "trios",
+            "fallback": "moonly-seconde-peau-plat.jpg",
+            "text": "Trois culottes, 21,63 € pièce."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {
+        "eyebrow": "Les catégories",
+        "title": "Par",
+        "title_accent": "coupe."
+      }
+    },
+    "main": {
+      "type": "collection",
+      "blocks": {
+        "single": {
+          "type": "pack",
+          "settings": {
+            "name": "À l'unité",
+            "price": "dès 27,90 €"
+          }
+        },
+        "trio": {
+          "type": "pack",
+          "settings": {
+            "name": "Le trio",
+            "badge": "−28 %",
+            "price": "64,90 € · 21,63 € la culotte",
+            "link": "/collections/trios"
+          }
+        }
+      },
+      "block_order": [
+        "single",
+        "trio"
+      ],
+      "settings": {
+        "packs_eyebrow": "L'offre",
+        "packs_title": "Une pour essayer,",
+        "packs_accent": "trois pour tout le cycle.",
+        "packs_note": "Le trio : une à porter, une au lavage, une de rechange.",
+        "demo_category": "essentielles",
+        "demo_title": "Essentielles",
+        "text": "La coupe classique, en noir ou bordeaux.",
+        "eyebrow": "Catégorie"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "categories"
+  ]
+}
+
+

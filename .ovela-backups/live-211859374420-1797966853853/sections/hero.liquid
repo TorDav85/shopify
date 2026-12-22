@@ -1,0 +1,137 @@
+{% comment %}
+  Home hero: eyebrow, very large serif title with an accent italic end,
+  intro, two buttons, and a tall picture on the right (below on mobile).
+{% endcomment %}
+
+<section class="hero band band--flush full-width">
+  <div class="hero__grid">
+    <div class="hero__text">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="hero__title display">
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %}
+          <em>{{ section.settings.title_accent | escape }}</em>
+        {%- endif -%}
+      </h1>
+      {%- if section.settings.text != blank -%}
+        <div class="hero__intro muted">{{ section.settings.text }}</div>
+      {%- endif -%}
+      <div class="hero__actions">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="btn btn--primary" href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}">
+            {{- section.settings.primary_label | escape -}}
+            {% render 'icon', name: 'arrow-right' %}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="btn btn--outline" href="{{ section.settings.secondary_link | default: '#categories' }}">
+            {{- section.settings.secondary_label | escape -}}
+            {% render 'icon', name: 'arrow-up-right' %}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="hero__media frame">
+      {% render 'media',
+        image: section.settings.image,
+        fallback: 'moonly-plumetis-bordeaux.jpg',
+        alt: 'Culotte menstruelle bordeaux à empiècements plumetis, portée',
+        sizes: '(min-width: 990px) 50vw, 100vw',
+        eager: true
+      %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero__grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: calc(var(--page-margin) * -1);
+  }
+
+  .hero__text {
+    flex: 1 1 27.5rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding: 4.5rem var(--page-margin) 3.5rem;
+  }
+
+  .hero__title {
+    font-size: clamp(3.25rem, 7vw, 6.5rem);
+  }
+
+  .hero__title em {
+    color: var(--color-accent);
+  }
+
+  .hero__intro {
+    max-width: 28.75rem;
+    font-size: 1.125rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__actions .btn--primary {
+    flex: 0 1 16.25rem;
+  }
+
+  .hero__actions .btn--outline {
+    flex: 0 1 13.75rem;
+  }
+
+  .hero__media {
+    flex: 1 1 30rem;
+    min-height: 38.75rem;
+    aspect-ratio: auto;
+  }
+
+  @media (max-width: 749px) {
+    .hero__text {
+      padding-block: 2.5rem 2rem;
+    }
+
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+
+    .hero__media {
+      min-height: 0;
+      aspect-ratio: 4 / 5;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Héro",
+  "class": "section-hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Culotte menstruelle lavable · Taille haute" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "La culotte menstruelle" },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique, couleur d'accent)", "default": "qui se fait oublier." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Texte",
+      "default": "<p>Lavable, réutilisable, pensée pour être portée du matin au soir. Toute sa composition est affichée, couche par couche.</p>"
+    },
+    { "type": "text", "id": "primary_label", "label": "Bouton principal", "default": "Découvrir la culotte" },
+    { "type": "url", "id": "primary_link", "label": "Lien du bouton principal" },
+    { "type": "text", "id": "secondary_label", "label": "Bouton secondaire", "default": "Trouver mon flux" },
+    { "type": "url", "id": "secondary_link", "label": "Lien du bouton secondaire", "info": "Vide : descend vers la section « Quel flux êtes-vous ? »." },
+    { "type": "image_picker", "id": "image", "label": "Image" }
+  ],
+  "presets": [{ "name": "Héro" }]
+}
+{% endschema %}

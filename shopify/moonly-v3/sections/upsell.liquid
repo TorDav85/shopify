@@ -12,6 +12,8 @@
   endif
 -%}
 
+{% capture cards %}{% render 'upsell-list', form_prefix: section.id, limit: section.settings.limit, exclude_handle: exclude_handle %}{% endcapture %}
+{% if cards != blank %}
 <section class="upsell band full-width" id="completer">
   <div class="upsell__grid">
     <div class="upsell__intro">
@@ -26,10 +28,11 @@
     </div>
 
     <ul class="upsell__list" role="list">
-      {% render 'upsell-list', form_prefix: section.id, limit: section.settings.limit, exclude_handle: exclude_handle %}
+      {{ cards }}
     </ul>
   </div>
 </section>
+{% endif %}
 
 {% stylesheet %}
   .upsell__grid {
@@ -97,9 +100,9 @@
   "settings": [
     { "type": "paragraph", "content": "Les produits se choisissent dans Paramètres du thème › Produits complémentaires." },
     { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Pour compléter" },
-    { "type": "text", "id": "title", "label": "Titre", "default": "Tout pour vos règles," },
-    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "même à la plage." },
-    { "type": "text", "id": "text", "label": "Texte", "default": "Une bouillotte pour les jours difficiles, un maillot de bain pour l'été. Ajoutez-les en un clic à votre commande." },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Un peu de chaleur" },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "à la maison." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Découvrez la bouillotte OVELA pour vos moments de repos." },
     { "type": "range", "id": "limit", "label": "Nombre de produits", "min": 1, "max": 6, "step": 1, "default": 3 }
   ],
   "presets": [{ "name": "Pour compléter" }]

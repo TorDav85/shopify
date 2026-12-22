@@ -1,0 +1,222 @@
+{% comment %}
+  Referral programme: title with the amount in italics, the three steps
+  (share your code, your friend orders, you get the amount off your next
+  order), a button and the conditions.
+
+  Personal codes and the credit come from a referral app: its block can be
+  added to this section, and the button can point to the app's page.
+  A signed-in customer is greeted by first name.
+{% endcomment %}
+
+<section class="referral band band--surface full-width" id="parrainage">
+  <div class="referral__grid">
+    <div class="referral__intro">
+      <span class="referral__icon">{% render 'icon', name: 'gift', size: 28 %}</span>
+      <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="heading">
+        {{ section.settings.title | escape }}
+        {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+      </h2>
+      {%- if section.settings.text != blank -%}
+        <p class="referral__text muted">
+          {%- if customer and customer.first_name != blank -%}Bonjour {{ customer.first_name | escape }}. {% endif -%}
+          {{ section.settings.text | escape }}
+        </p>
+      {%- endif -%}
+
+      <div class="referral__actions">
+        {%- if section.settings.button_label != blank -%}
+          {%- liquid
+            assign referral_url = section.settings.button_link
+            if referral_url == blank
+              if customer
+                assign referral_url = routes.account_url
+              else
+                assign referral_url = routes.account_login_url
+              endif
+            endif
+          -%}
+          <a class="btn btn--primary" href="{{ referral_url }}">
+            {{- section.settings.button_label | escape -}}
+            {% render 'icon', name: 'arrow-right' %}
+          </a>
+        {%- endif -%}
+        {%- unless customer -%}
+          {%- if section.settings.login_note != blank -%}
+            <p class="referral__login muted">{{ section.settings.login_note | escape }}</p>
+          {%- endif -%}
+        {%- endunless -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="referral__app">
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <ol class="referral__steps" role="list">
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign key_title = 'step_' | append: i | append: '_title'
+          assign key_text = 'step_' | append: i | append: '_text'
+        -%}
+        {%- if section.settings[key_title] != blank -%}
+          <li class="referral__step">
+            <span class="referral__num serif">{{ i }}</span>
+            <div>
+              <h3 class="referral__step-title serif">{{ section.settings[key_title] | escape }}</h3>
+              {%- if section.settings[key_text] != blank -%}
+                <p class="muted">{{ section.settings[key_text] | escape }}</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+  </div>
+
+  {%- if section.settings.conditions != blank -%}
+    <p class="referral__conditions muted">{{ section.settings.conditions | escape }}</p>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .referral__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .referral__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .referral__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-accent);
+  }
+
+  .referral__text {
+    max-width: 30rem;
+    font-size: 1.125rem;
+  }
+
+  .referral__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+  }
+
+  .referral__login {
+    font-size: 0.875rem;
+  }
+
+  .referral__app:empty {
+    display: none;
+  }
+
+  .referral__steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .referral__step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .referral__step:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .referral__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 1.375rem;
+  }
+
+  .referral__step-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .referral__conditions {
+    margin-top: 2rem;
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 749px) {
+    .referral__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .referral__intro {
+      min-width: 0;
+    }
+
+    .referral__actions,
+    .referral__actions .btn {
+      width: 100%;
+    }
+
+    .referral__actions .btn {
+      white-space: normal;
+      letter-spacing: 0.08em;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Parrainage",
+  "class": "section-referral",
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    { "type": "paragraph", "content": "Les codes personnels et le crédit de 10 € viennent d'une app de parrainage (Smile, ReferralCandy, Social Snowball…). Ajoutez son bloc ici, ou mettez le lien de sa page sur le bouton." },
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Parrainage" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Invitez une amie," },
+    { "type": "text", "id": "title_accent", "label": "Titre (italique)", "default": "gagnez 10 €." },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Partagez votre code de parrainage : à chaque amie qui passe commande avec, vous recevez 10 € sur votre prochaine commande." },
+    { "type": "text", "id": "button_label", "label": "Bouton", "default": "Obtenir mon code de parrainage" },
+    { "type": "url", "id": "button_link", "label": "Lien du bouton", "info": "Vide : le compte client (connexion si besoin)." },
+    { "type": "text", "id": "login_note", "label": "Note pour les visiteuses non connectées", "default": "Connectez-vous à votre compte pour retrouver votre code." },
+    { "type": "header", "content": "Les 3 étapes" },
+    { "type": "text", "id": "step_1_title", "label": "Étape 1", "default": "Partagez votre code" },
+    { "type": "text", "id": "step_1_text", "label": "Étape 1 : détail", "default": "Envoyez-le à une amie par message, par e-mail ou sur les réseaux." },
+    { "type": "text", "id": "step_2_title", "label": "Étape 2", "default": "Elle passe commande" },
+    { "type": "text", "id": "step_2_text", "label": "Étape 2 : détail", "default": "Votre amie saisit votre code au moment de payer sa première commande." },
+    { "type": "text", "id": "step_3_title", "label": "Étape 3", "default": "Vous recevez 10 €" },
+    { "type": "text", "id": "step_3_text", "label": "Étape 3 : détail", "default": "10 € à déduire de votre prochaine commande, pour chaque amie parrainée." },
+    { "type": "text", "id": "conditions", "label": "Conditions", "default": "Offre réservée à la première commande d'une nouvelle cliente. Les 10 € s'utilisent sur votre prochaine commande." }
+  ],
+  "presets": [{ "name": "Parrainage" }]
+}
+{% endschema %}

@@ -39,6 +39,8 @@
             loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
           >
         </li>
+      {%- else -%}
+        <li class="mp-gallery__slide">{% render 'logo-placeholder', alt: product.title %}</li>
       {%- endfor -%}
     {%- endfor -%}
   </ul>

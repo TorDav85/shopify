@@ -1,0 +1,11 @@
+{% doc %}
+  French euro format for prices in cents. Other currencies retain the store format.
+  @param {number} cents - Price in the current currency's subunits.
+{% enddoc %}
+{%- assign currency = cart.currency.iso_code | default: localization.country.currency.iso_code -%}
+{%- if currency == 'EUR' -%}
+  {%- assign fraction = cents | modulo: 100 | prepend: '0' | slice: -2, 2 -%}
+  {{- cents | divided_by: 100 | floor -}},{{ fraction }} €
+{%- else -%}
+  {{- cents | money -}}
+{%- endif -%}

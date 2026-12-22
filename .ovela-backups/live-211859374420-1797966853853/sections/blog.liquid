@@ -1,0 +1,117 @@
+{% comment %}
+  This section is used in the blog template to render the blog page listing all
+  articles within a blog.
+
+  Moonly layout: the latest article large, the others in a three-column grid.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
+{% endcomment %}
+
+<header class="page-head">
+  <p class="mono eyebrow">Le journal</p>
+  <h1 class="page-head__title display">{{ blog.title | escape }}</h1>
+</header>
+
+<div class="blog-page">
+  {% paginate blog.articles by 13 %}
+    <ul class="blog-page__grid" role="list">
+      {%- for article in blog.articles -%}
+        {%- assign blog_index = forloop.index0 | modulo: 3 | plus: 1 -%}
+        {%- assign blog_fallback = 'moonly-journal-' | append: blog_index | append: '.jpg' -%}
+        <li class="blog-card {% if forloop.first and paginate.current_page == 1 %}blog-card--lead{% endif %}">
+          <a href="{{ article.url }}">
+            <span class="blog-card__frame frame">
+              {% render 'media', image: article.image, fallback: blog_fallback, alt: article.title, width: 1400, sizes: '(min-width: 990px) 50vw, 100vw' %}
+            </span>
+            <span class="blog-card__text">
+              <span class="mono eyebrow">
+                {%- if article.tags.size > 0 -%}{{ article.tags.first | escape }} · {% endif -%}
+                {{- article.published_at | date: '%d.%m.%Y' -}}
+              </span>
+              <span class="blog-card__title serif">{{ article.title | escape }}</span>
+              {%- if article.excerpt != blank -%}
+                <span class="muted">{{ article.excerpt | strip_html | truncatewords: 26 }}</span>
+              {%- endif -%}
+            </span>
+          </a>
+        </li>
+      {%- else -%}
+        <li class="muted">Aucun article pour le moment.</li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if paginate.pages > 1 -%}
+      <nav class="pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>
+    {%- endif -%}
+  {% endpaginate %}
+</div>
+
+{% stylesheet %}
+  .blog-page {
+    padding-block: 3rem 6rem;
+  }
+
+  .blog-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr));
+    gap: 3rem 1.5rem;
+  }
+
+  .blog-card a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    text-decoration: none;
+  }
+
+  .blog-card__frame {
+    --ratio: 3 / 2;
+    display: block;
+  }
+
+  .blog-card__frame img {
+    transition: transform 0.5s ease;
+  }
+
+  .blog-card a:hover .blog-card__frame img {
+    transform: scale(1.03);
+  }
+
+  .blog-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .blog-card__title {
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  @media (min-width: 990px) {
+    .blog-card--lead {
+      grid-column: 1 / -1;
+    }
+
+    .blog-card--lead a {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      align-items: end;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--color-foreground);
+    }
+
+    .blog-card--lead .blog-card__title {
+      font-size: 3.25rem;
+      line-height: 0.95;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.blog",
+  "settings": []
+}
+{% endschema %}

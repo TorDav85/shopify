@@ -1,0 +1,359 @@
+{% comment %}
+  This section is used in the cart template to render /cart page with an
+  overview of the items in customer's cart.
+
+  Moonly layout: title with the item count, free-shipping progress bar,
+  one row per item with a − / + quantity stepper, an upsell tip in black,
+  then subtotal and checkout. Quantity buttons post the cart form, so the
+  page works without JavaScript; with it, changes submit right away.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+{% endcomment %}
+
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | times: 100
+  assign remaining = threshold | minus: cart.total_price
+  assign progress = 100
+  if threshold > 0 and remaining > 0
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+  endif
+-%}
+
+<cart-page class="cart">
+  <div class="cart__header">
+    <h1 class="cart__title">
+      {{ 'cart.title' | t }}
+      <span class="mono eyebrow">({{ cart.item_count }})</span>
+    </h1>
+    <a class="mono" href="{{ routes.all_products_collection_url }}">{{ '404.back_to_shopping' | t }}</a>
+  </div>
+
+  {%- if cart.item_count > 0 -%}
+    <form class="cart__layout" action="{{ routes.cart_url }}" method="post" id="CartForm">
+      <div class="cart__main">
+        {%- if threshold > 0 -%}
+          <div class="cart__shipping">
+            <p class="mono">
+              {%- if remaining > 0 -%}
+                Plus que {{ remaining | money }} pour la livraison offerte
+              {%- else -%}
+                La livraison est offerte
+              {%- endif -%}
+            </p>
+            <div class="cart__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}" aria-label="Progression vers la livraison offerte">
+              <span style="width: {{ progress }}%"></span>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <ul class="cart__items" role="list">
+          {%- for item in cart.items -%}
+            <li class="cart__item">
+              <a class="cart__frame frame" href="{{ item.url }}">
+                {% render 'media', image: item.image, fallback: 'moonly-seconde-peau-plat.jpg', alt: item.product.title, width: 300, sizes: '96px' %}
+              </a>
+
+              <div class="cart__details">
+                <a class="cart__name serif" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <span class="mono muted">{{ item.variant.title | escape }}</span>
+                {%- endunless -%}
+                {%- for property in item.properties -%}
+                  {%- unless property.last == blank or property.first contains '_' -%}
+                    <span class="mono muted">{{ property.first | escape }} : {{ property.last | escape }}</span>
+                  {%- endunless -%}
+                {%- endfor -%}
+
+                <div class="cart__row">
+                  <div class="cart__stepper">
+                    <button
+                      class="icon-btn"
+                      type="submit"
+                      name="updates[{{ item.key }}]"
+                      value="{{ item.quantity | minus: 1 }}"
+                      aria-label="Retirer un article : {{ item.product.title | escape }}"
+                    >
+                      {% render 'icon', name: 'minus', size: 16 %}
+                    </button>
+                    <span class="cart__qty" aria-label="Quantité">{{ item.quantity }}</span>
+                    <button
+                      class="icon-btn"
+                      type="submit"
+                      name="updates[{{ item.key }}]"
+                      value="{{ item.quantity | plus: 1 }}"
+                      aria-label="Ajouter un article : {{ item.product.title | escape }}"
+                    >
+                      {% render 'icon', name: 'plus', size: 16 %}
+                    </button>
+                  </div>
+                  <span class="cart__price">{{ item.final_line_price | money }}</span>
+                </div>
+                <a class="cart__remove mono muted" href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+
+      <aside class="cart__aside">
+        {%- if settings.cart_tip != blank -%}
+          <div class="cart__tip">
+            <span class="mono eyebrow">Conseil</span>
+            <p class="cart__tip-title serif">{{ settings.cart_tip }}</p>
+            {%- if settings.cart_tip_link_label != blank -%}
+              <a href="{{ settings.cart_tip_link | default: routes.all_products_collection_url }}">
+                {{- settings.cart_tip_link_label | escape -}}
+                {% render 'icon', name: 'arrow-right', size: 18 %}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="cart__summary">
+          <div class="cart__subtotal">
+            <span class="mono">Sous-total</span>
+            <span class="cart__total serif">
+              {{ cart.total_price | money }}
+              {%- if cart.taxes_included %} <span class="mono muted">TTC</span>{% endif -%}
+            </span>
+          </div>
+          <p class="cart__note muted">Frais de livraison calculés au paiement.</p>
+          <button class="btn btn--primary btn--block" type="submit" name="checkout">
+            {{- 'cart.checkout' | t -}}
+            {% render 'icon', name: 'lock' %}
+          </button>
+        </div>
+      </aside>
+    </form>
+  {%- else -%}
+    <div class="cart__empty">
+      <p class="serif">Votre panier est vide.</p>
+      <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">
+        {{- '404.back_to_shopping' | t -}}
+        {% render 'icon', name: 'arrow-right' %}
+      </a>
+    </div>
+  {%- endif -%}
+</cart-page>
+
+{% stylesheet %}
+  .cart {
+    display: flex;
+    flex-direction: column;
+    padding-block: 2.5rem 6rem;
+  }
+
+  .cart__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-foreground);
+  }
+
+  .cart__header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .cart__title {
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .cart__title .mono {
+    vertical-align: top;
+  }
+
+  .cart__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 2rem 4rem;
+  }
+
+  .cart__main {
+    flex: 1.6 1 32rem;
+    min-width: 0;
+  }
+
+  .cart__aside {
+    flex: 1 1 20rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+  }
+
+  .cart__shipping {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .cart__bar {
+    height: 2px;
+    background: var(--color-line);
+  }
+
+  .cart__bar span {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    background: var(--color-accent);
+    transition: width 0.3s ease;
+  }
+
+  .cart__item {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.875rem;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .cart__frame {
+    --ratio: 3 / 4;
+  }
+
+  .cart__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .cart__name {
+    font-size: 1.375rem;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+
+  .cart__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+
+  .cart__stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-foreground);
+  }
+
+  .cart__qty {
+    min-width: 1.375rem;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .cart__price {
+    font-weight: 500;
+  }
+
+  .cart__remove {
+    align-self: flex-start;
+    padding-block: 0.5rem;
+  }
+
+  .cart__tip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.125rem;
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .cart__tip .eyebrow {
+    color: var(--color-accent-light);
+  }
+
+  .cart__tip-title {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .cart__tip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .cart__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .cart__total {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .cart__note {
+    font-size: 0.8125rem;
+  }
+
+  .cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding-block: 4rem;
+  }
+
+  .cart__empty .serif {
+    font-size: 2rem;
+  }
+
+  .cart[aria-busy='true'] .cart__layout {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('cart-page')) {
+    // Shows the cart as busy while a quantity change reloads the page.
+    class CartPage extends HTMLElement {
+      connectedCallback() {
+        this.handleSubmit = () => this.setAttribute('aria-busy', 'true');
+        this.addEventListener('submit', this.handleSubmit);
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('submit', this.handleSubmit);
+      }
+    }
+
+    customElements.define('cart-page', CartPage);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Le seuil de livraison offerte et le conseil se règlent dans Paramètres du thème › Panier."
+    }
+  ]
+}
+{% endschema %}

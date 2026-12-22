@@ -1,0 +1,297 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "OVELA Underwear · Cinq coupes",
+        "title": "Culottes",
+        "title_accent": "menstruelles lavables",
+        "text": "<p>Le legging est choisi. La culotte aussi. Découvrez les bords fins de La Seconde Peau ou le tulle à pois de La Plumetis.</p>",
+        "primary_label": "Comparer les cinq coupes",
+        "secondary_label": "Combien de culottes prévoir ?",
+        "primary_link": "#categories",
+        "secondary_link": "#rotation"
+      }
+    },
+    "marquee": {
+      "type": "marquee",
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Culotte menstruelle lavable"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Une à porter, une au lavage, une de rechange"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Trio Seconde Peau · trois pièces de même taille"
+          }
+        },
+        "m4": {
+          "type": "item",
+          "settings": {
+            "text": "Noir ou bordeaux"
+          }
+        },
+        "m5": {
+          "type": "item",
+          "settings": {
+            "text": "Rincée, lavée, reportée"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5"
+      ],
+      "settings": {}
+    },
+    "categories": {
+      "type": "categories",
+      "blocks": {
+        "c1": {
+          "type": "category",
+          "settings": {
+            "title": "La Classique",
+            "handle": "essentielles",
+            "fallback": "moonly-classique-noire.jpg",
+            "text": "La coupe classique, en noir ou bordeaux."
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "title": "La Plumetis",
+            "handle": "plumetis",
+            "fallback": "moonly-plumetis-bordeaux.jpg",
+            "text": "Choisie pour son plumetis. Menstruelle aussi."
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "title": "Taille Haute Dentelle",
+            "handle": "dentelle",
+            "fallback": "moonly-dentelle-taille-haute.jpg",
+            "text": "Une large ceinture en dentelle noire."
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "title": "La Seconde Peau",
+            "handle": "sans-couture",
+            "fallback": "moonly-seconde-peau.jpg",
+            "text": "Des bords fins pour limiter les marques sous un legging."
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "title": "Asymétrique",
+            "handle": "l-asymetrique",
+            "fallback": "moonly-dentelle-asymetrique.jpg",
+            "text": "Une taille haute et une dentelle en diagonale."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {
+        "title": "Cinq coupes,",
+        "title_accent": "laquelle vous ressemble ?"
+      }
+    },
+    "showcase": {
+      "type": "product-showcase",
+      "settings": {}
+    },
+    "offer": {
+      "type": "offer",
+      "settings": {
+        "title_accent": "trois pour alterner.",
+        "single_note": "Essayez la coupe échancrée et ses bords fins sous vos vêtements ajustés.",
+        "trio_note": "Trois Seconde Peau noires de même taille. Une à porter, une au lavage, une de rechange.",
+        "eyebrow": "La Seconde Peau · Noir",
+        "title": "Une pour essayer,"
+      }
+    },
+    "reassurance": {
+      "type": "reassurance",
+      "blocks": {
+        "r1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "text": ""
+          }
+        },
+        "r2": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "text": ""
+          }
+        },
+        "r3": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "text": ""
+          }
+        },
+        "r4": {
+          "type": "item",
+          "settings": {
+            "icon": "drop",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {},
+      "disabled": true
+    },
+    "layers": {
+      "type": "layers",
+      "blocks": {
+        "l1": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche en contact",
+            "text": ""
+          }
+        },
+        "l2": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche absorbante",
+            "text": ""
+          }
+        },
+        "l3": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche anti-fuites",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "l2",
+        "l3"
+      ],
+      "settings": {},
+      "disabled": true
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle culotte menstruelle choisir sous un legging ?",
+            "answer": "<p>La Seconde Peau a des bords coupés à vif, sans élastique apparent. Cette finition limite les marques sous les vêtements ajustés.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle différence entre La Plumetis et La Classique ?",
+            "answer": "<p>La Plumetis a une coupe échancrée et des empiècements de tulle sur les hanches. La Classique garde une ligne plus simple. Les deux existent en noir et en bordeaux.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Quels modèles ont une taille haute ?",
+            "answer": "<p>La Taille Haute Dentelle a une large ceinture en dentelle. Sur L’Asymétrique, la dentelle dessine une diagonale. Les deux modèles sont noirs.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Que contient le Trio Seconde Peau ?",
+            "answer": "<p>Le trio réunit trois exemplaires de La Seconde Peau, la culotte menstruelle noire sans couture. Vous pouvez en porter une, en laver une et garder la troisième en réserve.</p>"
+          }
+        },
+        "rotation": {
+          "type": "question",
+          "settings": {
+            "question": "Combien de culottes prévoir selon votre rythme de lavage ?",
+            "answer": "<p>Comptez les culottes que vous utilisez entre deux lessives, puis celles dont vous aurez besoin pendant le séchage. Par exemple, si vous en utilisez deux avant la lessive et une pendant le séchage, prévoyez trois pièces. Gardez une rechange si votre rythme varie.</p>"
+          }
+        },
+        "entretien": {
+          "type": "question",
+          "settings": {
+            "question": "Comment laver et sécher ma culotte menstruelle ?",
+            "answer": "<p>Rincez-la à l’eau froide après utilisation. Suivez les indications de lavage sur l’étiquette de votre modèle et laissez-la sécher complètement à l’air libre avant de la reporter.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "rotation",
+        "entretien"
+      ],
+      "settings": {
+        "title": "Choisir sa culotte menstruelle"
+      }
+    },
+    "referral": {
+      "type": "referral",
+      "settings": {},
+      "disabled": true
+    },
+    "upsell": {
+      "type": "upsell",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "marquee",
+    "categories",
+    "showcase",
+    "offer",
+    "upsell",
+    "reassurance",
+    "layers",
+    "referral",
+    "faq"
+  ]
+}

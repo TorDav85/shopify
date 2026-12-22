@@ -1,0 +1,28 @@
+{% doc %}
+  Displays the Seconde Peau lot and its like-for-like comparison.
+  @param {boolean} [demo] - Use the example prices in product previews.
+  @param {boolean} [details_only] - The lot price is already shown.
+{% enddoc %}
+{%- liquid
+  assign trio = all_products['le-trio-seconde-peau']
+  assign single = all_products['la-seconde-peau']
+  assign total = trio.price
+  assign unit = single.price
+  if demo and trio.id == blank
+    assign total = 6490
+    assign unit = 2790
+  endif
+  assign saving = 0
+  if unit != blank and total != blank
+    assign saving = unit | times: 3 | minus: total
+  endif
+-%}
+{% if total != blank and trio.price_varies != true %}
+  {% unless details_only %}<strong class="serif trio-total">{% render 'ovela-price', cents: total %} les 3</strong>{% endunless %}
+  <span>Soit environ {% assign shown_cents = total | divided_by: 3.0 | round %}{% render 'ovela-price', cents: shown_cents %} par culotte.</span>
+  {% if unit != blank and single.price_varies != true and saving > 0 %}
+    <span><strong>{% render 'ovela-price', cents: saving %} d’économie</strong> par rapport à trois Seconde Peau à {% render 'ovela-price', cents: unit %} chacune.</span>
+  {% endif %}
+{% elsif trio != blank %}
+  {% unless details_only %}<strong class="serif trio-total">Dès {% render 'ovela-price', cents: total %} les 3</strong>{% endunless %}
+{% endif %}

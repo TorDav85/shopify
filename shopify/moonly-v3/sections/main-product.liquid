@@ -3,7 +3,7 @@
 
   Desktop: thumbnails and a large photo on the left; on the right the path,
   title, price, three benefits, short description ("Lire plus"), colour and
-  size chips, the "x1 / x3" offer tiles, quantity, add to cart and the
+  size chips, the link to the Seconde Peau lot, quantity, add to cart and the
   collapsible rows. A reassurance strip runs under both columns.
   Mobile: the photos swipe, everything else follows in one column.
 
@@ -33,7 +33,6 @@
     assign p_title = demo_fields[0]
     assign p_type = demo_fields[1]
     assign p_price_cents = demo_fields[2] | times: 1
-    assign p_price = p_price_cents | money
     assign demo_colors = demo_fields[3] | split: '|'
     assign p_description = demo_fields[4]
     assign demo_sizes = 'XS/34,S/36,M/38,L/40,XL/42,2XL/44' | split: ','
@@ -43,7 +42,6 @@
     assign p_title = product.title
     assign p_type = product.type
     assign p_price_cents = current_variant.price
-    assign p_price = current_variant.price | money
     assign p_description = product.description
   endif
 
@@ -62,11 +60,45 @@
   endcapture
   assign fallback_photos = fallback_raw | strip | split: ','
 
-  assign show_pack = false
-  if section.settings.show_pack and type_handle != 'trios'
-    assign show_pack = true
+  # Infographics (comparison, care, 3 layers) always sit in 3rd, 4th and 5th
+  # place on menstrual underwear and swimwear: after the first two photos,
+  # or right after the photos when there are fewer.
+  assign infographics = '' | split: ''
+  assign show_infographics = demo
+  if product.tags contains 'culotte-menstruelle' or p_handle contains 'maillot'
+    assign show_infographics = true
+  endif
+  if show_infographics
+    assign infographics = "culotte-menstruelle-vs-serviette-tampon-comparatif-ovela.jpg|Comparatif culotte menstruelle OVELA, serviette et tampon : rien à insérer, pas d'effet couche, ne bouge pas, réutilisable, se porte comme une vraie culotte.^culotte-menstruelle-entretien-lavage-ovela.jpg|Entretien de la culotte menstruelle OVELA : rincer à l'eau froide, laver en machine à 30° sans adoucissant, sécher à l'air libre.^culotte-menstruelle-3-couches-anti-fuite-ovela.jpg|Culotte menstruelle OVELA en 3 couches anti-fuite : couche drainante, cœur absorbant et membrane imperméable." | split: '^'
   endif
 
+  assign photo_count = fallback_photos.size
+  assign logo_slide = false
+  if gallery_images.size > 0
+    assign photo_count = gallery_images.size
+  elsif fallback_photos.size == 0
+    assign logo_slide = true
+    assign photo_count = 1
+  endif
+  assign info_start = photo_count | at_most: 2
+  assign info_end = info_start | plus: infographics.size
+  assign gallery_last = photo_count | plus: infographics.size | minus: 1
+
+  assign trio = all_products['le-trio-seconde-peau']
+  assign trio_url = trio.url
+  unless trio.available
+    assign trio_url = nil
+  endunless
+  if demo and trio.id == blank
+    assign trio_url = routes.root_url | append: '?view=demo-le-trio-seconde-peau'
+  endif
+  if guide_html == blank and type_handle != 'complement'
+    assign guide_html = '<p>Mesurez en centimètres votre tour de taille au creux de la taille, puis votre tour de bassin à l’endroit le plus large des hanches, debout, les pieds joints. Gardez le mètre horizontal, sans serrer.</p><p>Tailles françaises : XS / 34, S / 36, M / 38, L / 40, XL / 42, 2XL / 44. Entre deux tailles, indiquez-nous ces deux mesures et la coupe souhaitée pour un conseil personnalisé.</p>'
+  endif
+
+  if product.metafields.custom.guide_tailles.value != blank
+    assign guide_html = product.metafields.custom.guide_tailles.value.content
+  endif
   assign form_id = 'ProductForm-' | append: section.id
 
   # Marketing of this model (snippets/product-marketing.liquid): tagline,
@@ -77,11 +109,6 @@
   assign mk = mk_raw | strip | split: '~'
   assign mk_benefits = mk[2] | split: '^'
 
-  # Trio saving against this product's own price: (3 × price − trio) / (3 × price).
-  assign trio_cents = settings.price_trio | remove: '€' | strip | replace: ',', '.' | times: 100 | round
-  assign three_cents = p_price_cents | times: 3
-  assign saving_cents = three_cents | minus: trio_cents
-  assign saving_pct = saving_cents | times: 100.0 | divided_by: three_cents | round
 -%}
 
 <moonly-product class="pp full-width" data-section="{{ section.id }}"{% if demo %} data-demo{% endif %}>
@@ -89,23 +116,29 @@
     {%- comment -%} Gallery {%- endcomment -%}
     <div class="pp__gallery">
       <ul class="pp__thumbs" role="list">
-        {%- if gallery_images.size > 0 -%}
-          {%- for media in gallery_images -%}
-            <li>
-              <button type="button" class="pp__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="Photo {{ forloop.index }}">
-                {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
-              </button>
-            </li>
-          {%- endfor -%}
-        {%- else -%}
-          {%- for photo in fallback_photos -%}
-            <li>
-              <button type="button" class="pp__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="Photo {{ forloop.index }}">
-                <img src="{{ photo | strip | asset_url }}" alt="" width="160" height="200" loading="lazy">
-              </button>
-            </li>
-          {%- endfor -%}
-        {%- endif -%}
+        {%- for pos in (0..gallery_last) -%}
+          {%- liquid
+            assign info_pos = pos | minus: info_start
+            assign photo_index = pos
+            if pos >= info_end
+              assign photo_index = pos | minus: infographics.size
+            endif
+          -%}
+          <li>
+            <button type="button" class="pp__thumb{% if pos == 0 %} is-active{% endif %}" data-thumb="{{ pos }}" aria-label="Photo {{ pos | plus: 1 }}">
+              {%- if pos >= info_start and pos < info_end -%}
+                {%- assign info = infographics[info_pos] | split: '|' -%}
+                <img src="{{ info[0] | asset_url }}" alt="" width="160" height="200" loading="lazy">
+              {%- elsif gallery_images.size > 0 -%}
+                {{ gallery_images[photo_index].preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              {%- elsif logo_slide -%}
+                {% render 'logo-placeholder', alt: '' %}
+              {%- else -%}
+                <img src="{{ fallback_photos[photo_index] | strip | asset_url }}" alt="" width="160" height="200" loading="lazy">
+              {%- endif -%}
+            </button>
+          </li>
+        {%- endfor -%}
       </ul>
 
       <div class="pp__stage">
@@ -113,37 +146,48 @@
           <span class="pp__badge mono">{{ p_type | escape }}</span>
         {%- endif -%}
         <ul class="pp__track" role="list" tabindex="0" aria-label="Photos de {{ p_title | escape }}" data-track>
-          {%- if gallery_images.size > 0 -%}
-            {%- for media in gallery_images -%}
+          {%- for pos in (0..gallery_last) -%}
+            {%- liquid
+              assign info_pos = pos | minus: info_start
+              assign photo_index = pos
+              if pos >= info_end
+                assign photo_index = pos | minus: infographics.size
+              endif
+              assign loading = 'lazy'
+              if pos == 0
+                assign loading = 'eager'
+              endif
+            -%}
+            {%- if pos >= info_start and pos < info_end -%}
+              {%- assign info = infographics[info_pos] | split: '|' -%}
+              <li class="pp__slide pp__slide--info">
+                <img src="{{ info[0] | asset_url }}" alt="{{ info[1] | escape }}" width="941" height="1672" loading="lazy">
+              </li>
+            {%- elsif gallery_images.size > 0 -%}
+              {%- assign media = gallery_images[photo_index] -%}
               <li class="pp__slide" data-media-id="{{ media.id }}">
-                {%- liquid
-                  assign loading = 'lazy'
-                  if forloop.first
-                    assign loading = 'eager'
-                  endif
-                -%}
                 {{ media.preview_image | image_url: width: 1400 | image_tag: loading: loading, sizes: '(min-width: 990px) 55vw, 100vw', alt: media.alt | default: p_title }}
               </li>
-            {%- endfor -%}
-          {%- else -%}
-            {%- for photo in fallback_photos -%}
+            {%- elsif logo_slide -%}
+              <li class="pp__slide">{% render 'logo-placeholder', alt: p_title %}</li>
+            {%- else -%}
               {%- liquid
                 assign slide_color = ''
                 if demo and demo_colors.size > 1
-                  assign slide_color = demo_colors[forloop.index0]
+                  assign slide_color = demo_colors[photo_index]
                 endif
               -%}
               <li class="pp__slide" data-color="{{ slide_color | escape }}">
                 <img
-                  src="{{ photo | strip | asset_url }}"
+                  src="{{ fallback_photos[photo_index] | strip | asset_url }}"
                   alt="{{ p_title | escape }}{% if slide_color != blank %}, {{ slide_color | downcase }}{% endif %}"
                   width="1080"
                   height="1350"
-                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  loading="{{ loading }}"
                 >
               </li>
-            {%- endfor -%}
-          {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
         </ul>
         <button type="button" class="pp__arrow pp__arrow--prev" data-prev aria-label="Photo précédente">{% render 'icon', name: 'arrow-left', size: 18 %}</button>
         <button type="button" class="pp__arrow pp__arrow--next" data-next aria-label="Photo suivante">{% render 'icon', name: 'arrow-right', size: 18 %}</button>
@@ -169,9 +213,9 @@
       {%- endif -%}
 
       <div class="pp__price-row">
-        <span class="pp__price" data-price>{{ p_price }}</span>
+        <span class="pp__price" data-price>{% render 'ovela-price', cents: p_price_cents %}</span>
         {%- if demo == false and current_variant.compare_at_price > current_variant.price -%}
-          <s class="pp__compare muted">{{ current_variant.compare_at_price | money }}</s>
+          <s class="pp__compare muted">{% render 'ovela-price', cents: current_variant.compare_at_price %}</s>
         {%- endif -%}
         <span class="pp__tax mono muted">TTC</span>
         {%- if mk[1] != blank -%}
@@ -179,6 +223,7 @@
         {%- endif -%}
       </div>
 
+      {% unless type_handle == 'complement' %}
       <ul class="pp__benefits" role="list">
         {%- for i in (1..3) -%}
           {%- liquid
@@ -202,6 +247,7 @@
         {%- endfor -%}
       </ul>
 
+      {% endunless %}
       {%- if p_description != blank -%}
         <div class="pp__desc" data-desc>
           <div class="pp__desc-text rte">{{ p_description }}</div>
@@ -210,7 +256,7 @@
       {%- endif -%}
 
       {%- comment -%} Options: colour and size {%- endcomment -%}
-      <div class="pp__options">
+      <div class="pp__options" id="choisir">
         {%- if demo -%}
           {%- if demo_colors.size > 0 -%}
             <fieldset class="pp__option" data-option="0">
@@ -274,30 +320,54 @@
         {%- endif -%}
       </div>
 
-      {%- comment -%} Offer tiles: one, or three at the trio price {%- endcomment -%}
-      {%- if show_pack -%}
-        <fieldset class="pp__pack">
-          <legend class="pp__legend">Offre</legend>
-          <div class="pp__pack-grid">
-            <label class="pp__pack-tile">
-              <input type="radio" name="pack-{{ section.id }}" value="1" checked data-pack>
-              <span class="pp__pack-qty mono">×1</span>
-              <span class="pp__pack-price serif" data-price>{{ p_price }}</span>
-              <span class="pp__pack-note muted">la culotte</span>
-            </label>
-            <label class="pp__pack-tile">
-              <input type="radio" name="pack-{{ section.id }}" value="3" data-pack>
-              <span class="pp__pack-badge mono">−{{ saving_pct }} %</span>
-              <span class="pp__pack-qty mono">×3</span>
-              <span class="pp__pack-price serif">{{ settings.price_trio_each }}</span>
-              <span class="pp__pack-note muted">la culotte, soit {{ settings.price_trio }}</span>
-            </label>
+      {% if p_handle == 'le-trio-seconde-peau' %}
+        <div class="trio-copy">
+          <strong>1 lot = 3 Seconde Peau noires de même taille</strong>
+          {% render 'trio-price', demo: demo, details_only: true %}
+        </div>
+      {% elsif section.settings.show_pack and trio_url != blank and type_handle != 'complement' %}
+        {% if p_handle == 'la-seconde-peau' %}
+          <div class="pp__pack">
+            <p class="pp__legend">À l’unité ou par trois</p>
+            <div class="pp__pack-grid">
+              <div class="pp__pack-tile is-single">
+                <span class="mono">×1 · À l’unité</span>
+                <span class="pp__pack-price serif" data-price>{% render 'ovela-price', cents: p_price_cents %}</span>
+                <span class="pp__pack-note">Votre sélection</span>
+              </div>
+              <a class="pp__pack-tile trio-copy" href="{{ trio_url }}" data-trio-link>
+                <span class="mono">×3 · Même taille</span>
+                {% render 'trio-price', demo: demo %}
+                <strong>Voir le trio →</strong>
+              </a>
+            </div>
+            {% if trio.id != blank %}
+              <script type="application/json" data-trio-urls>[
+                {% for v in trio.variants %}{"price":{{ v.price }},"title":{{ v.title | json }},"url":{{ v.url | json }},"available":{{ v.available | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+              ]</script>
+            {% endif %}
           </div>
-          {%- if section.settings.pack_note != blank -%}
-            <p class="pp__pack-legal muted">{{ section.settings.pack_note | escape }}</p>
-          {%- endif -%}
-        </fieldset>
-      {%- endif -%}
+        {% else %}
+          <a class="pp__pack-legal" href="{{ trio_url }}">Autre modèle · Découvrir le Trio Seconde Peau noir →</a>
+        {% endif %}
+      {% endif %}
+      {% if p_handle == 'la-seconde-peau' and trio_url != blank and section.settings.show_pack %}
+        <p class="pp__notice" hidden data-trio-notice role="status">
+          <span></span> <a href="{{ trio_url }}">Voir le trio dans cette taille →</a>
+        </p>
+      {% endif %}
+      {% if p_handle == 'la-seconde-peau' and customer and customer.tags contains 'ovela-duo-actif' and customer.metafields.custom.code_duo.value != blank and product.price == 2790 and product.price_varies == false and cart.currency.iso_code == 'EUR' and product.available %}
+        <aside class="pp__notice" id="duo">
+          <strong>Votre première Seconde Peau vous convient ?</strong>
+          <p>Complétez votre trio avec deux culottes pour 37 € hors livraison. Sélectionnez votre taille et une quantité de deux, puis utilisez votre code personnel au paiement.</p>
+          <p>Code à usage unique et non cumulable · <strong>{{ customer.metafields.custom.code_duo.value | escape }}</strong></p>
+        </aside>
+      {% endif %}
+      <div class="pp__policies">
+        {% if type_handle != 'complement' %}<a href="mailto:{{ shop.email | escape }}?subject={{ p_title | url_encode }}">Un doute sur la taille ?</a>{% endif %}
+        {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Livraison et délais</a>{% endif %}
+        {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Échanges et retours</a>{% endif %}
+      </div>
 
       {%- if section.settings.delivery_text != blank -%}
         <p class="pp__delivery">{% render 'icon', name: 'truck', size: 18 %}<span>{{ section.settings.delivery_text | escape }}</span></p>
@@ -447,6 +517,11 @@
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
+  }
+
+  /* Infographics are taller than photos: shown whole, never cropped. */
+  .pp__slide--info img {
+    object-fit: contain;
   }
 
   .pp__badge {
@@ -608,6 +683,7 @@
   }
 
   .pp__options {
+    scroll-margin-top: 6rem;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -726,12 +802,19 @@
     cursor: pointer;
   }
 
-  .pp__pack-tile:has(input:checked) {
+  .pp__pack-tile.is-single {
     border-color: var(--color-accent);
     box-shadow: inset 0 0 0 1px var(--color-accent);
     background: color-mix(in srgb, var(--color-accent) 5%, var(--color-background));
   }
 
+  .pp__pack-tile.is-single { cursor: default; }
+  .pp__pack-grid:has([data-trio-link][hidden]) { grid-template-columns: 1fr; }
+  .pp__pack-tile[hidden] { display: none; }
+  .pp__notice { padding: 1rem; border-left: 3px solid var(--color-accent); background: var(--color-surface); }
+  .pp__notice a { display: block; text-decoration: underline; font-weight: 600; }
+  .pp__policies { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .875rem; text-decoration: underline; }
+  .pp__policies:empty { display: none; }
   .pp__pack-price {
     font-size: 1.75rem;
     line-height: 1.1;
@@ -902,6 +985,8 @@
       const variantsEl = this.querySelector('[data-variants]');
       this.variants = variantsEl ? JSON.parse(variantsEl.textContent) : null;
 
+      this.syncTrio();
+      this.addEventListener('input', event => { if (event.target === this.qty) this.syncTrio(); });
       const total = this.querySelector('[data-total]');
       if (total) total.textContent = this.slides.length;
 
@@ -970,20 +1055,48 @@
       if (event.target.matches('dialog[data-guide]')) event.target.close();
     }
 
+    syncTrio() {
+      const link = this.querySelector('[data-trio-link]');
+      const urls = this.querySelector('[data-trio-urls]');
+      const notice = this.querySelector('[data-trio-notice]');
+      if (notice) notice.hidden = true;
+      if (!link) return;
+      if (!urls) {
+        if (notice && Number(this.qty.value) === 3 && this.hasAttribute('data-demo')) {
+          notice.querySelector('span').textContent = 'Trois pièces séparées coûtent 83,70 €. Le lot vous fait économiser 18,80 €.';
+          notice.hidden = false;
+        }
+        return;
+      }
+      const title = [...this.querySelectorAll('[data-option] input:checked')].map(el => el.value).join(' / ');
+      const match = JSON.parse(urls.textContent).find(v => v.title === title);
+      link.hidden = !match?.available;
+      if (!match?.available) return;
+      link.href = match.url;
+      const single = this.variants?.find(v => v.options.join(' / ') === title);
+      if (!notice || !single || Number(this.qty.value) !== 3 || single.price * 3 <= match.price) return;
+      const show = cents => new Intl.NumberFormat('fr-FR', {
+        style: 'currency', currency: window.Shopify?.currency?.active || 'EUR'
+      }).format(cents / 100);
+      notice.querySelector('span').textContent = 'Trois pièces séparées coûtent ' + show(single.price * 3) +
+        '. Économisez ' + show(single.price * 3 - match.price) + ' avec le lot.';
+      notice.querySelector('a').href = match.url;
+      notice.hidden = false;
+    }
+
     setQty(value) {
       if (!this.qty) return;
       this.qty.value = Math.max(1, value || 1);
-      const pack = this.querySelector(`[data-pack][value="${this.qty.value}"]`);
-      this.querySelectorAll('[data-pack]').forEach((input) => (input.checked = input === pack));
+      this.syncTrio();
     }
 
     onChange(event) {
       const input = event.target;
-      if (input.matches('[data-pack]')) return this.setQty(Number(input.value));
       if (input.matches('[data-qty]')) return this.setQty(Number(input.value));
 
       const fieldset = input.closest('[data-option]');
       if (!fieldset) return;
+      this.syncTrio();
       const label = fieldset.querySelector('[data-option-value]');
       if (label) label.textContent = input.value;
 
@@ -1010,7 +1123,7 @@
       this.querySelector('[data-variant-id]').value = variant.id;
       button.disabled = !variant.available;
       buttonLabel.textContent = variant.available ? 'Ajouter au panier' : 'Épuisée';
-      const price = new Intl.NumberFormat(document.documentElement.lang || 'fr', {
+      const price = new Intl.NumberFormat(window.Shopify?.currency?.active === 'EUR' ? 'fr-FR' : document.documentElement.lang || 'fr', {
         style: 'currency',
         currency: window.Shopify?.currency?.active || 'EUR',
       }).format(variant.price / 100);
@@ -1070,16 +1183,14 @@
     {
       "type": "checkbox",
       "id": "show_pack",
-      "label": "Afficher les tuiles ×1 / ×3",
-      "info": "×3 met la quantité à 3. Le prix par culotte vient de Paramètres du thème › Offre et prix. Il faut une remise automatique Shopify pour que le panier applique ce prix.",
+      "label": "Lien vers le Trio Seconde Peau",
       "default": true
     },
-    { "type": "text", "id": "pack_note", "label": "Mention sous l'offre", "default": "Le prix trio s'applique dès 3 culottes, modèles et couleurs mélangés." },
-    { "type": "text", "id": "delivery_text", "label": "Ligne de livraison", "default": "Expédiée sous [délai] · Retours [conditions]" },
+    { "type": "text", "id": "delivery_text", "label": "Ligne de livraison" },
     { "type": "header", "content": "Guide des tailles" },
     { "type": "text", "id": "size_guide_option", "label": "Option qui affiche le guide", "default": "Taille" },
     { "type": "text", "id": "size_guide_heading", "label": "Titre du guide", "default": "Guide des tailles" },
-    { "type": "richtext", "id": "size_guide_content", "label": "Contenu du guide", "default": "<p>Prenez votre tour de taille et votre tour de hanches, mètre ruban à plat, sans serrer.</p>" },
+    { "type": "richtext", "id": "size_guide_content", "label": "Contenu du guide" },
     { "type": "page", "id": "size_guide_page", "label": "Ou une page", "info": "Remplace le contenu ci-dessus." },
     { "type": "header", "content": "Bandeau de réassurance" },
     {
@@ -1091,12 +1202,12 @@
       "type": "select", "id": "strip_2_icon", "label": "Icône 2", "default": "truck",
       "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
     },
-    { "type": "text", "id": "strip_2_text", "label": "Texte 2", "default": "Livraison offerte dès [X] €" },
+    { "type": "text", "id": "strip_2_text", "label": "Texte 2" },
     {
       "type": "select", "id": "strip_3_icon", "label": "Icône 3", "default": "return",
       "options": [{ "value": "drop", "label": "Goutte" }, { "value": "moon", "label": "Lune" }, { "value": "ruler", "label": "Mètre" }, { "value": "return", "label": "Retour" }, { "value": "truck", "label": "Camion" }, { "value": "lock", "label": "Cadenas" }, { "value": "gift", "label": "Cadeau" }]
     },
-    { "type": "text", "id": "strip_3_text", "label": "Texte 3", "default": "Retours [conditions]" }
+    { "type": "text", "id": "strip_3_text", "label": "Texte 3" }
   ],
   "presets": [{ "name": "Fiche produit" }]
 }

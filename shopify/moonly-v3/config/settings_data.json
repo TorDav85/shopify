@@ -9,6 +9,11 @@
  */
 {
   "current": {
-    "demo_products": true
+    "demo_products": false,
+    "upsell_products": [
+      "la-bouillotte-ovela",
+      "le-maillot-menstruel-1-piece",
+      "le-maillot-menstruel-2-pieces"
+    ]
   }
 }

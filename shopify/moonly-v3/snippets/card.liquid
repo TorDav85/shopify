@@ -59,11 +59,26 @@
     {%- if card_color != blank -%}
       <span class="pcard__color muted">{{ card_color | escape }}</span>
     {%- endif -%}
+    {% if product %}
+      {% for option in product.options_with_values %}
+        {% if option.name == 'Taille' %}
+          <span class="pcard__color muted">Tailles disponibles ·
+          {% assign pos = option.position | minus: 1 %}{% assign sizes = '' %}
+          {% for v in product.variants %}
+            {% if v.available %}{% assign sizes = sizes | append: v.options[pos] | append: '|' %}{% endif %}
+          {% endfor %}
+          {% if sizes == blank %}Épuisé{% else %}{{ sizes | split: '|' | uniq | join: ' · ' | escape }}{% endif %}</span>
+        {% endif %}
+      {% endfor %}
+      {% assign levels = 'Léger|Moyen|Abondant|Très abondant' | split: '|' %}
+      {% assign idx = product.metafields.custom.absorption.value | default: 0 | minus: 1 %}
+      {% if idx >= 0 and idx < 4 %}<span class="pcard__color muted">Flux {{ levels[idx] | downcase }}</span>{% endif %}
+    {% endif %}
     <span class="pcard__price">
       {%- if product -%}
         {%- if product.price_varies -%}Dès {% endif -%}
-        {{ product.price_min | money }}
-        {%- if product.compare_at_price > product.price %} <s class="muted">{{ product.compare_at_price | money }}</s>{% endif -%}
+        {% render 'ovela-price', cents: product.price_min %}
+        {%- if product.compare_at_price > product.price %} <s class="muted">{% render 'ovela-price', cents: product.compare_at_price %}</s>{% endif -%}
       {%- else -%}
         {{ price }}
       {%- endif -%}

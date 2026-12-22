@@ -1,0 +1,265 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "Culottes menstruelles lavables",
+        "title": "Cinq coupes,",
+        "title_accent": "zéro compromis.",
+        "text": "<p>Classique, plumetis, dentelle ou sans couture : la culotte menstruelle OVELA se porte comme votre lingerie de tous les jours. Dès 27,90 € la culotte, 64,90 € le trio.</p>",
+        "primary_label": "Voir la collection",
+        "secondary_label": "Choisir ma coupe"
+      }
+    },
+    "marquee": {
+      "type": "marquee",
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Culotte menstruelle lavable"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Culottes dès 27,90 €"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Le trio 64,90 €"
+          }
+        },
+        "m4": {
+          "type": "item",
+          "settings": {
+            "text": "Noir ou bordeaux"
+          }
+        },
+        "m5": {
+          "type": "item",
+          "settings": {
+            "text": "Rincée, lavée, reportée"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5"
+      ],
+      "settings": {}
+    },
+    "categories": {
+      "type": "categories",
+      "blocks": {
+        "c1": {
+          "type": "category",
+          "settings": {
+            "title": "Essentielles",
+            "handle": "essentielles",
+            "fallback": "moonly-classique-noire.jpg",
+            "text": "La coupe classique, en noir ou bordeaux."
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "title": "Plumetis",
+            "handle": "plumetis",
+            "fallback": "moonly-plumetis-bordeaux.jpg",
+            "text": "Des empiècements de tulle plumetis sur les hanches."
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "title": "Dentelle",
+            "handle": "dentelle",
+            "fallback": "moonly-dentelle-taille-haute.jpg",
+            "text": "Taille haute ou asymétrique, en dentelle noire."
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "title": "Sans couture",
+            "handle": "sans-couture",
+            "fallback": "moonly-seconde-peau.jpg",
+            "text": "Bords coupés à vif, invisible sous les vêtements."
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "title": "Trios",
+            "handle": "trios",
+            "fallback": "moonly-seconde-peau-plat.jpg",
+            "text": "Trois culottes, 21,63 € pièce."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {}
+    },
+    "showcase": {
+      "type": "product-showcase",
+      "settings": {}
+    },
+    "offer": {
+      "type": "offer",
+      "settings": {}
+    },
+    "reassurance": {
+      "type": "reassurance",
+      "blocks": {
+        "r1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "text": "Livraison en France [délai]"
+          }
+        },
+        "r2": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "text": "Retours [conditions hygiène]"
+          }
+        },
+        "r3": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "text": "Paiement sécurisé ou en 4x"
+          }
+        },
+        "r4": {
+          "type": "item",
+          "settings": {
+            "icon": "drop",
+            "text": "Composition affichée"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {}
+    },
+    "layers": {
+      "type": "layers",
+      "blocks": {
+        "l1": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche en contact",
+            "text": "[Matière et rôle]"
+          }
+        },
+        "l2": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche absorbante",
+            "text": "[Matière et rôle]"
+          }
+        },
+        "l3": {
+          "type": "layer",
+          "settings": {
+            "title": "Couche anti-fuites",
+            "text": "[Matière et rôle]"
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "l2",
+        "l3"
+      ],
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "Combien de temps peut-on la porter ?",
+            "answer": "<p>[Selon vos tests et la notice]</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Comment la laver ?",
+            "answer": "<p>Rinçage à l'eau froide, puis [vos consignes de lavage].</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Quelle taille choisir ?",
+            "answer": "<p>Mesurez votre tour de taille et de hanches, puis reportez-vous au guide des tailles.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je la retourner ?",
+            "answer": "<p>Pour des raisons d'hygiène : [vos conditions, par exemple produit non porté et sous emballage scellé].</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {}
+    },
+    "referral": {
+      "type": "referral",
+      "settings": {}
+    },
+    "upsell": {
+      "type": "upsell",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "marquee",
+    "categories",
+    "showcase",
+    "upsell",
+    "offer",
+    "reassurance",
+    "layers",
+    "referral",
+    "faq"
+  ]
+}

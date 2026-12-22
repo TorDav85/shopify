@@ -30,10 +30,13 @@
                 {%- for policy in shop.policies -%}
                   <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
                 {%- else -%}
-                  <a href="{{ routes.root_url }}policies/terms-of-service">CGV</a>
-                  <a href="{{ routes.root_url }}policies/privacy-policy">Confidentialité</a>
+                  <a href="mailto:{{ shop.email | escape }}">Contacter OVELA</a>
                 {%- endfor -%}
               {%- elsif heading contains 'aide' -%}
+                <a href="{{ routes.root_url }}#faq">Questions fréquentes</a>
+                {% if pages.contact != blank %}<a href="{{ pages.contact.url }}">Contact</a>{% else %}<a href="mailto:{{ shop.email | escape }}">Contact</a>{% endif %}
+                {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Livraison</a>{% endif %}
+                {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Retours</a>{% endif %}
                 <a href="{{ routes.search_url }}">Rechercher</a>
                 <a href="{{ routes.cart_url }}">Panier</a>
                 {%- if shop.customer_accounts_enabled -%}
@@ -41,7 +44,11 @@
                 {%- endif -%}
               {%- else -%}
                 <a href="{{ routes.all_products_collection_url }}">Tous les modèles</a>
-                <a href="{{ routes.collections_url }}">Collections</a>
+                <a href="{{ routes.root_url }}#categories">Comparer les coupes</a>
+                {% assign swim_one = all_products['le-maillot-menstruel-1-piece'] %}
+                {% assign swim_two = all_products['le-maillot-menstruel-2-pieces'] %}
+                {% if swim_one != blank %}<a href="{{ swim_one.url }}">Baignade · Une pièce</a>{% endif %}
+                {% if swim_two != blank %}<a href="{{ swim_two.url }}">Baignade · Deux pièces</a>{% endif %}
               {%- endif -%}
             {%- endif -%}
           </nav>

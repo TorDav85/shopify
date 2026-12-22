@@ -1,0 +1,2 @@
+- [Boutique OVELA Shopify](ovela-boutique-shopify.md) — store domain, live theme, trio bundle, stock 100, DA colours, no illustration photos on live
+- [Search Console MCP](search-console-mcp.md) — use https://searchconsole.googleapis.com/mcp for Search Console tasks

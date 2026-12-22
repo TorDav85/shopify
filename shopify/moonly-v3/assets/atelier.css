@@ -201,34 +201,15 @@ h3 em,
   }
 }
 
-/** OVELA Underwear logo (snippets/wordmark.liquid), per the brand guide:
- * OVELA in Cormorant Garamond SemiBold, capitals, tracking 0.08em;
- * UNDERWEAR in Montserrat Medium, capitals, tracking 0.30em. */
+/** OVELA Underwear logo (snippets/wordmark.liquid): the brand logo file used
+ * as a mask, so it takes the text colour of the header and the footer. */
 .wordmark {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.12em;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.wordmark__name {
-  font-family: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, serif;
-  font-weight: 600;
-  font-size: 1em;
-  letter-spacing: 0.08em;
-  margin-right: -0.08em;
-  text-transform: uppercase;
-}
-
-.wordmark__sub {
-  font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif;
-  font-weight: 500;
-  font-size: 0.22em;
-  letter-spacing: 0.3em;
-  margin-right: -0.3em;
-  text-transform: uppercase;
+  display: inline-block;
+  height: 1.45em;
+  aspect-ratio: 800 / 220;
+  background-color: currentcolor;
+  -webkit-mask: var(--wordmark-src) center / contain no-repeat;
+  mask: var(--wordmark-src) center / contain no-repeat;
 }
 
 .wordmark--small {
@@ -241,10 +222,6 @@ h3 em,
 
 .wordmark--large {
   font-size: clamp(3rem, 8vw, 5.5rem);
-}
-
-.wordmark--small .wordmark__sub {
-  font-size: 0.26em;
 }
 
 .site-header__logo,
@@ -371,4 +348,39 @@ h3 em,
 
 .ucard--compact .ucard__form {
   padding-top: 0.25rem;
+}
+
+.trio-copy { display: flex; flex-direction: column; gap: .55rem; line-height: 1.45; font-size: .94rem; }
+.trio-total { display: block; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; }
+.pp__pack-grid .trio-copy { font-size: .85rem; padding: 1rem; }
+.pp__pack-grid .trio-total { font-size: 1.65rem; }
+.trio-copy [data-upgrade] { background: var(--color-background); color: var(--color-foreground); white-space: normal; }
+.trio-copy [role=alert]:empty { display: none; }
+@media (max-width: 480px) { .pp .pp__pack-grid { grid-template-columns: 1fr; } }
+
+/** Missing photo (snippets/logo-placeholder.liquid): the OVELA logo, prune on the surface colour. */
+.logo-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--color-surface);
+}
+
+.frame > .logo-ph,
+.frame .logo-ph:only-child {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.logo-ph::before {
+  content: '';
+  width: min(62%, 16rem);
+  aspect-ratio: 800 / 220;
+  background-color: var(--color-foreground);
+  -webkit-mask: var(--wordmark-src) center / contain no-repeat;
+  mask: var(--wordmark-src) center / contain no-repeat;
 }

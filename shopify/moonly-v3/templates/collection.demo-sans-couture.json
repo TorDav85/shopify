@@ -6,7 +6,7 @@
         "c1": {
           "type": "category",
           "settings": {
-            "title": "Essentielles",
+            "title": "La Classique",
             "handle": "essentielles",
             "fallback": "moonly-classique-noire.jpg",
             "text": "La coupe classique, en noir ou bordeaux."
@@ -24,28 +24,28 @@
         "c3": {
           "type": "category",
           "settings": {
-            "title": "Dentelle",
+            "title": "Taille Haute Dentelle",
             "handle": "dentelle",
             "fallback": "moonly-dentelle-taille-haute.jpg",
-            "text": "Taille haute ou asymétrique, en dentelle noire."
+            "text": "Une large ceinture en dentelle noire."
           }
         },
         "c4": {
           "type": "category",
           "settings": {
-            "title": "Sans couture",
+            "title": "La Seconde Peau",
             "handle": "sans-couture",
             "fallback": "moonly-seconde-peau.jpg",
-            "text": "Bords coupés à vif, invisible sous les vêtements."
+            "text": "Bords fins pour limiter les marques sous les vêtements."
           }
         },
         "c5": {
           "type": "category",
           "settings": {
-            "title": "Trios",
-            "handle": "trios",
-            "fallback": "moonly-seconde-peau-plat.jpg",
-            "text": "Trois culottes, 21,63 € pièce."
+            "title": "Asymétrique",
+            "handle": "l-asymetrique",
+            "fallback": "moonly-dentelle-asymetrique.jpg",
+            "text": "Une taille haute et une dentelle en diagonale."
           }
         }
       },
@@ -58,8 +58,8 @@
       ],
       "settings": {
         "eyebrow": "Les catégories",
-        "title": "Par",
-        "title_accent": "coupe."
+        "title": "Cinq coupes,",
+        "title_accent": "laquelle vous ressemble ?"
       }
     },
     "main": {
@@ -75,9 +75,9 @@
         "trio": {
           "type": "pack",
           "settings": {
-            "name": "Le trio",
-            "badge": "−28 %",
-            "price": "64,90 € · 21,63 € la culotte",
+            "name": "Trio Seconde Peau",
+            "badge": "18,80 € d’économie",
+            "price": "64,90 € les 3 · soit environ 21,63 € pièce",
             "link": "/collections/trios"
           }
         }
@@ -89,11 +89,11 @@
       "settings": {
         "packs_eyebrow": "L'offre",
         "packs_title": "Une pour essayer,",
-        "packs_accent": "trois pour tout le cycle.",
-        "packs_note": "Le trio : une à porter, une au lavage, une de rechange.",
+        "packs_accent": "trois pour alterner.",
+        "packs_note": "Trois Seconde Peau noires de même taille. Une à porter, une au lavage, une de rechange.",
         "demo_category": "sans-couture",
         "demo_title": "Sans couture",
-        "text": "Bords coupés à vif, invisible sous les vêtements.",
+        "text": "Bords fins pour limiter les marques sous les vêtements.",
         "eyebrow": "Catégorie"
       }
     }
@@ -103,5 +103,3 @@
     "categories"
   ]
 }
-
-

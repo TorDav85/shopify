@@ -1,7 +1,7 @@
 {% doc %}
-  Renders the OVELA Underwear logo as text: "OVELA" in the display serif,
-  "UNDERWEAR" in widely spaced small capitals underneath. Colour follows the
-  surrounding text, so it works on light and dark backgrounds.
+  Renders the OVELA Underwear logo (assets/ovela-logo.png) as a mask filled
+  with the surrounding text colour: prune on light backgrounds, ivory on the
+  dark footer. The brand name stays readable for screen readers.
 
   @param {string} [size] - 'small' (header), 'large' (footer); medium by default
 
@@ -9,7 +9,9 @@
   {% render 'wordmark', size: 'small' %}
 {% enddoc %}
 
-<span class="wordmark wordmark--{{ size | default: 'medium' }}" role="img" aria-label="OVELA Underwear">
-  <span class="wordmark__name" aria-hidden="true">OVELA</span>
-  <span class="wordmark__sub" aria-hidden="true">Underwear</span>
-</span>
+<span
+  class="wordmark wordmark--{{ size | default: 'medium' }}"
+  role="img"
+  aria-label="OVELA Underwear"
+  style="--wordmark-src: url('{{ 'ovela-logo.png' | asset_url }}');"
+></span>

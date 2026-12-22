@@ -1,0 +1,241 @@
+{% comment %}
+  "Technologie LeakProof": the layers visual next to the three layers, then
+  the composition and the certifications.
+
+  A composition row can be limited to one product type (tulle only exists on
+  Plumetis). Certifications without a visible block are not shown at all.
+{% endcomment %}
+
+{%- liquid
+  assign type_handle = product.type | handle
+  if product == blank
+    assign type_handle = section.settings.demo_category | handle
+  endif
+  assign layers = section.blocks | where: 'type', 'layer'
+  assign materials = section.blocks | where: 'type', 'material'
+  assign certs = section.blocks | where: 'type', 'certification'
+-%}
+
+{%- unless type_handle == 'complement' or product.tags contains 'complement' -%}
+  <section class="leak band full-width">
+    <div class="leak__inner">
+      <div class="leak__grid">
+        <div class="leak__media">
+          {%- if section.settings.image != blank -%}
+            {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 40vw, 100vw' }}
+          {%- else -%}
+            <img
+              src="{{ 'culotte-menstruelle-3-couches-anti-fuite-ovela.jpg' | asset_url }}"
+              alt="Culotte menstruelle OVELA en 3 couches anti-fuite : couche drainante, cœur absorbant et membrane imperméable."
+              width="941"
+              height="1672"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- endif -%}
+        </div>
+
+        <div class="leak__body">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="mono eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="heading">
+            {{ section.settings.title | escape }}
+            {%- if section.settings.title_accent != blank %} <em>{{ section.settings.title_accent | escape }}</em>{% endif -%}
+          </h2>
+          {%- if section.settings.text != blank -%}
+            <div class="leak__text muted">{{ section.settings.text }}</div>
+          {%- endif -%}
+
+          <ol class="leak__layers" role="list">
+            {%- for block in layers -%}
+              <li class="leak__layer" {{ block.shopify_attributes }}>
+                <span class="leak__digit serif" aria-hidden="true">{{ forloop.index }}</span>
+                <div>
+                  <p class="mono eyebrow">Couche {{ forloop.index }} · {{ block.settings.role | escape }}</p>
+                  <h3 class="serif">{{ block.settings.title | escape }}</h3>
+                  <p class="muted">{{ block.settings.text | escape }}</p>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ol>
+        </div>
+      </div>
+
+      {%- if materials.size > 0 or certs.size > 0 -%}
+        <div class="leak__facts">
+          {%- if materials.size > 0 -%}
+            <div>
+              <h3 class="leak__facts-title serif">{{ section.settings.composition_title | escape }}</h3>
+              <dl class="leak__materials">
+                {%- for block in materials -%}
+                  {%- assign only_type = block.settings.category | handle -%}
+                  {%- if only_type == blank or only_type == type_handle -%}
+                    <div {{ block.shopify_attributes }}>
+                      <dt>{{ block.settings.name | escape }}</dt>
+                      <dd class="muted">{{ block.settings.value | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </dl>
+            </div>
+          {%- endif -%}
+          {%- if certs.size > 0 -%}
+            <ul class="leak__certs" role="list">
+              {%- for block in certs -%}
+                <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endunless -%}
+
+{% stylesheet %}
+  .leak__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .leak__media img {
+    width: 100%;
+    border-radius: var(--radius-photo);
+  }
+
+  .leak__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .leak__text {
+    max-width: 34rem;
+    font-size: 1.125rem;
+  }
+
+  .leak__layers {
+    margin-top: 1rem;
+  }
+
+  .leak__layer {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .leak__layer h3 {
+    margin-block: 0.375rem 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .leak__digit {
+    font-size: 3.5rem;
+    line-height: 0.85;
+    color: var(--color-accent);
+  }
+
+  .leak__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .leak__facts-title {
+    margin-bottom: 1rem;
+    font-size: 1.75rem;
+  }
+
+  .leak__materials {
+    margin: 0;
+  }
+
+  .leak__materials > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .leak__materials dt {
+    font-weight: 500;
+  }
+
+  .leak__materials dd {
+    margin: 0;
+  }
+
+  .leak__certs {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.625rem;
+  }
+
+  .leak__certs li {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 749px) {
+    .leak__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Technologie LeakProof",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Surtitre", "default": "Technologie LeakProof™" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "3 couches. Moins de 2 mm." },
+    { "type": "text", "id": "title_accent", "label": "Fin du titre (italique)", "default": "Zéro fuite." },
+    { "type": "richtext", "id": "text", "label": "Texte" },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Vide : infographie des 3 couches fournie avec le thème." },
+    { "type": "text", "id": "composition_title", "label": "Titre de la composition", "default": "Composition" },
+    { "type": "text", "id": "demo_category", "label": "Catégorie des pages d'aperçu", "info": "Utilisée seulement quand il n'y a pas de vrai produit." }
+  ],
+  "blocks": [
+    {
+      "type": "layer",
+      "name": "Couche",
+      "settings": [
+        { "type": "text", "id": "role", "label": "Rôle", "default": "Drainante" },
+        { "type": "text", "id": "title", "label": "Matière" },
+        { "type": "textarea", "id": "text", "label": "Texte" }
+      ]
+    },
+    {
+      "type": "material",
+      "name": "Composition",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Nom", "default": "Matière 1" },
+        { "type": "text", "id": "value", "label": "Composition" },
+        { "type": "text", "id": "category", "label": "Seulement pour ce type de produit", "info": "Exemple : Plumetis. Vide : toutes les culottes." }
+      ]
+    },
+    {
+      "type": "certification",
+      "name": "Certification",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Texte", "info": "À afficher seulement avec le certificat en main." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Technologie LeakProof", "blocks": [{ "type": "layer" }] }]
+}
+{% endschema %}
